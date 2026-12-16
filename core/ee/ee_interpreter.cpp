@@ -22,230 +22,112 @@ static inline int32_t sign16(uint32_t v) { return static_cast<int32_t>(static_ca
 
 StepResult EEInterpreter::step() {
     StepResult r;
-    const uint32_t instr = mem_.read32(regs_.pc);
-    const uint32_t op = (instr >> 26) & 0x3F;
-    const uint32_t rs = (instr >> 21) & 0x1F;
-    const uint32_t rt = (instr >> 16) & 0x1F;
-    const uint32_t rd = (instr >> 11) & 0x1F;
-    const uint32_t shamt = (instr >> 6) & 0x1F;
-    const uint32_t funct = instr & 0x3F;
-    const uint32_t imm = instr & 0xFFFF;
-    const uint32_t uimm = imm;
-    const int32_t simm = sign16(imm);
+    const uint32_t pc = regs_.pc;
+    const uint32_t instr = mem_.read32(pc);
+    uint32_t branchTarget = 0;
+    bool didBranch = false;
 
-    uint32_t nextPc = regs_.pc + 4;
-
-    auto branchTo = [&](uint32_t target) { nextPc = target; r.branched = true; };
-
-    if (instr == 0) {
-        // NOP
-    } else if (op == 0x00) {
-        // SPECIAL
-        switch (funct) {
-            case 0x00: // SLL
-                setReg(rd, getReg(rt) << shamt);
-                break;
-            case 0x02: // SRL
-                setReg(rd, getReg(rt) >> shamt);
-                break;
-            case 0x03: // SRA
-                setReg(rd, static_cast<uint32_t>(static_cast<int32_t>(getReg(rt)) >> shamt));
-                break;
-            case 0x08: // JR
-                branchTo(getReg(rs));
-                break;
-            case 0x09: // JALR
-                setReg(rd == 0 ? 31 : rd, regs_.pc + 8);
-                branchTo(getReg(rs));
-                break;
-            case 0x10: // MFHI
-                setReg(rd, regs_.hi);
-                break;
-            case 0x11: // MTHI
-                regs_.hi = getReg(rs);
-                break;
-            case 0x12: // MFLO
-                setReg(rd, regs_.lo);
-                break;
-            case 0x13: // MTLO
-                regs_.lo = getReg(rs);
-                break;
-            case 0x19: { // MULTU
-                uint64_t p = static_cast<uint64_t>(getReg(rs)) * static_cast<uint64_t>(getReg(rt));
-                regs_.lo = static_cast<uint32_t>(p & 0xFFFFFFFFu);
-                regs_.hi = static_cast<uint32_t>((p >> 32) & 0xFFFFFFFFu);
-                break;
+    auto execOne = [&](uint32_t instr2, uint32_t pc2, bool allowBranch) -> bool {
+        const uint32_t op2 = (instr2 >> 26) & 0x3F;
+        const uint32_t rs2 = (instr2 >> 21) & 0x1F;
+        const uint32_t rt2 = (instr2 >> 16) & 0x1F;
+        const uint32_t rd2 = (instr2 >> 11) & 0x1F;
+        const uint32_t sh2 = (instr2 >> 6) & 0x1F;
+        const uint32_t fn2 = instr2 & 0x3F;
+        const uint32_t imm2 = instr2 & 0xFFFF;
+        const uint32_t uimm2 = imm2;
+        const int32_t simm2 = sign16(imm2);
+        auto takeBranch = [&](uint32_t target) -> bool {
+            if (!allowBranch) { r.ok=false; r.error="Branch/jump in delay slot not supported (simplified)."; return false; }
+            didBranch = true; branchTarget = target; r.branched = true; return true;
+        };
+        auto noTakeBranch = [&]() -> bool {
+            if (!allowBranch) { r.ok=false; r.error="Branch/jump in delay slot not supported (simplified)."; return false; }
+            // MIPS delay slot executes even when conditional branch is not taken.
+            didBranch = true; branchTarget = pc2 + 8; r.branched = false; return true;
+        };
+        if (instr2 == 0) return true; // NOP
+        if (op2 == 0x00) {
+            switch (fn2) {
+                case 0x00: setReg(rd2, getReg(rt2) << sh2); return true;
+                case 0x02: setReg(rd2, getReg(rt2) >> sh2); return true;
+                case 0x03: setReg(rd2, static_cast<uint32_t>(static_cast<int32_t>(getReg(rt2)) >> sh2)); return true;
+                case 0x08: return takeBranch(getReg(rs2)); // JR
+                case 0x09: setReg(rd2 == 0 ? 31 : rd2, pc2 + 8); return takeBranch(getReg(rs2)); // JALR
+                case 0x0C: r.ok=false; r.error="SYSCALL encountered (not implemented)."; return false;
+                case 0x0D: r.ok=false; r.error="BREAK encountered (not implemented)."; return false;
+                case 0x10: setReg(rd2, regs_.hi); return true;
+                case 0x11: regs_.hi = getReg(rs2); return true;
+                case 0x12: setReg(rd2, regs_.lo); return true;
+                case 0x13: regs_.lo = getReg(rs2); return true;
+                case 0x19: { uint64_t p=(uint64_t)getReg(rs2)*(uint64_t)getReg(rt2); regs_.lo=(uint32_t)p; regs_.hi=(uint32_t)(p>>32); return true; }
+                case 0x1B: { uint32_t d=getReg(rt2); if(d==0){regs_.lo=0xFFFFFFFFu; regs_.hi=getReg(rs2);} else {regs_.lo=getReg(rs2)/d; regs_.hi=getReg(rs2)%d;} return true; }
+                case 0x21: setReg(rd2, getReg(rs2)+getReg(rt2)); return true;
+                case 0x23: setReg(rd2, getReg(rs2)-getReg(rt2)); return true;
+                case 0x24: setReg(rd2, getReg(rs2)&getReg(rt2)); return true;
+                case 0x25: setReg(rd2, getReg(rs2)|getReg(rt2)); return true;
+                case 0x26: setReg(rd2, getReg(rs2)^getReg(rt2)); return true;
+                case 0x27: setReg(rd2, ~(getReg(rs2)|getReg(rt2))); return true;
+                case 0x2A: setReg(rd2, ((int32_t)getReg(rs2) < (int32_t)getReg(rt2))?1u:0u); return true;
+                case 0x2B: setReg(rd2, (getReg(rs2) < getReg(rt2))?1u:0u); return true;
+                default: { std::ostringstream oss; oss<<"Unimplemented SPECIAL funct=0x"<<std::hex<<fn2<<" at pc=0x"<<pc2; r.ok=false; r.error=oss.str(); return false; }
             }
-            case 0x1B: { // DIVU
-                uint32_t denom = getReg(rt);
-                if (denom == 0) { regs_.lo = 0xFFFFFFFFu; regs_.hi = getReg(rs); }
-                else { regs_.lo = getReg(rs) / denom; regs_.hi = getReg(rs) % denom; }
-                break;
-            }
-            case 0x21: // ADDU
-                setReg(rd, getReg(rs) + getReg(rt));
-                break;
-            case 0x23: // SUBU
-                setReg(rd, getReg(rs) - getReg(rt));
-                break;
-            case 0x24: // AND
-                setReg(rd, getReg(rs) & getReg(rt));
-                break;
-            case 0x25: // OR
-                setReg(rd, getReg(rs) | getReg(rt));
-                break;
-            case 0x26: // XOR
-                setReg(rd, getReg(rs) ^ getReg(rt));
-                break;
-            case 0x27: // NOR
-                setReg(rd, ~(getReg(rs) | getReg(rt)));
-                break;
-            case 0x0C: // SYSCALL (stub: report, do not crash host)
-                r.ok = false; r.error = "SYSCALL encountered (not implemented)."; return r;
-            case 0x0D: // BREAK
-                r.ok = false; r.error = "BREAK encountered (not implemented)."; return r;
-            case 0x2A: // SLT
-                setReg(rd, (static_cast<int32_t>(getReg(rs)) < static_cast<int32_t>(getReg(rt))) ? 1u : 0u);
-                break;
-            case 0x2B: // SLTU
-                setReg(rd, (getReg(rs) < getReg(rt)) ? 1u : 0u);
-                break;
-            default: {
-                std::ostringstream oss;
-                oss << "Unimplemented SPECIAL funct=0x" << std::hex << funct << " at pc=0x" << regs_.pc;
-                r.ok = false; r.error = oss.str();
-                return r;
-            }
-        }
-    } else if (op == 0x10) {
-        // COP0 (minimal stub)
-        // rs==0 MFC0, rs==4 MTC0. Full COP0 registers/exceptions not implemented.
-        if (rs == 0x00) { // MFC0
-            setReg(rt, 0); // stub value
-        } else if (rs == 0x04) { // MTC0
-            // ignore for now
+        } else if (op2 == 0x10) { // COP0 minimal stub
+            if (rs2 == 0x00) { setReg(rt2, 0); return true; } // MFC0
+            if (rs2 == 0x04) { return true; } // MTC0 ignore
+            std::ostringstream oss; oss<<"Unimplemented COP0 rs=0x"<<std::hex<<rs2<<" at pc=0x"<<pc2; r.ok=false; r.error=oss.str(); return false;
+        } else if (op2 == 0x01) { // REGIMM
+            const uint32_t target = pc2 + 4 + ((uint32_t)simm2 << 2);
+            if (rt2 == 0x00) { if ((int32_t)getReg(rs2) < 0) return takeBranch(target); return noTakeBranch(); } // BLTZ
+            if (rt2 == 0x01) { if ((int32_t)getReg(rs2) >= 0) return takeBranch(target); return noTakeBranch(); } // BGEZ
+            std::ostringstream oss; oss<<"Unimplemented REGIMM rt=0x"<<std::hex<<rt2<<" at pc=0x"<<pc2; r.ok=false; r.error=oss.str(); return false;
         } else {
-            std::ostringstream oss;
-            oss << "Unimplemented COP0 rs=0x" << std::hex << rs << " at pc=0x" << regs_.pc;
-            r.ok = false; r.error = oss.str();
-            return r;
-        }
-    } else if (op == 0x01) {
-        // REGIMM
-        const uint32_t bfunct = rt;
-        switch (bfunct) {
-            case 0x00: // BLTZ
-                if (static_cast<int32_t>(getReg(rs)) < 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
-                break;
-            case 0x01: // BGEZ
-                if (static_cast<int32_t>(getReg(rs)) >= 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
-                break;
-            default: {
-                std::ostringstream oss;
-                oss << "Unimplemented REGIMM rt=0x" << std::hex << bfunct << " at pc=0x" << regs_.pc;
-                r.ok = false; r.error = oss.str();
-                return r;
+            const uint32_t target = pc2 + 4 + ((uint32_t)simm2 << 2);
+            switch (op2) {
+                case 0x02: return takeBranch((pc2 & 0xF0000000u) | ((instr2 & 0x03FFFFFFu) << 2)); // J
+                case 0x03: setReg(31, pc2 + 8); return takeBranch((pc2 & 0xF0000000u) | ((instr2 & 0x03FFFFFFu) << 2)); // JAL
+                case 0x04: if (getReg(rs2)==getReg(rt2)) return takeBranch(target); return noTakeBranch(); // BEQ
+                case 0x05: if (getReg(rs2)!=getReg(rt2)) return takeBranch(target); return noTakeBranch(); // BNE
+                case 0x06: if ((int32_t)getReg(rs2)<=0) return takeBranch(target); return noTakeBranch(); // BLEZ
+                case 0x07: if ((int32_t)getReg(rs2)>0) return takeBranch(target); return noTakeBranch(); // BGTZ
+                case 0x08: case 0x09: setReg(rt2, (uint32_t)((int32_t)getReg(rs2)+simm2)); return true; // ADDI/ADDIU
+                case 0x0A: setReg(rt2, ((int32_t)getReg(rs2) < simm2)?1u:0u); return true; // SLTI
+                case 0x0B: setReg(rt2, (getReg(rs2) < (uint32_t)simm2)?1u:0u); return true; // SLTIU
+                case 0x0C: setReg(rt2, getReg(rs2) & uimm2); return true; // ANDI
+                case 0x0D: setReg(rt2, getReg(rs2) | uimm2); return true; // ORI
+                case 0x0E: setReg(rt2, getReg(rs2) ^ uimm2); return true; // XORI
+                case 0x0F: setReg(rt2, uimm2 << 16); return true; // LUI
+                case 0x20: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); setReg(rt2,(uint32_t)(int32_t)(int8_t)mem_.read8(a)); return true; }
+                case 0x21: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); setReg(rt2,(uint32_t)(int32_t)(int16_t)mem_.read16(a)); return true; }
+                case 0x23: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); setReg(rt2, mem_.read32(a)); return true; }
+                case 0x24: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); setReg(rt2, mem_.read8(a)); return true; }
+                case 0x25: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); setReg(rt2, mem_.read16(a)); return true; }
+                case 0x28: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); mem_.write8(a,(uint8_t)(getReg(rt2)&0xFF)); return true; }
+                case 0x29: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); mem_.write16(a,(uint16_t)(getReg(rt2)&0xFFFF)); return true; }
+                case 0x2B: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); mem_.write32(a,getReg(rt2)); return true; }
+                default: { std::ostringstream oss; oss<<"Unimplemented opcode=0x"<<std::hex<<op2<<" instr=0x"<<instr2<<" at pc=0x"<<pc2; r.ok=false; r.error=oss.str(); return false; }
             }
         }
-    } else {
-        switch (op) {
-            case 0x02: { // J
-                uint32_t target = (regs_.pc & 0xF0000000u) | ((instr & 0x03FFFFFFu) << 2);
-                branchTo(target);
-                break;
-            }
-            case 0x03: { // JAL
-                setReg(31, regs_.pc + 8);
-                uint32_t target = (regs_.pc & 0xF0000000u) | ((instr & 0x03FFFFFFu) << 2);
-                branchTo(target);
-                break;
-            }
-            case 0x04: // BEQ
-                if (getReg(rs) == getReg(rt)) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
-                break;
-            case 0x05: // BNE
-                if (getReg(rs) != getReg(rt)) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
-                break;
-            case 0x06: // BLEZ
-                if (static_cast<int32_t>(getReg(rs)) <= 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
-                break;
-            case 0x07: // BGTZ
-                if (static_cast<int32_t>(getReg(rs)) > 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
-                break;
-            case 0x08: // ADDI (same as ADDIU for this simplified no-trap foundation)
-            case 0x09: // ADDIU
-                setReg(rt, static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm));
-                break;
-            case 0x0A: // SLTI
-                setReg(rt, (static_cast<int32_t>(getReg(rs)) < simm) ? 1u : 0u);
-                break;
-            case 0x0B: // SLTIU
-                setReg(rt, (getReg(rs) < static_cast<uint32_t>(simm)) ? 1u : 0u);
-                break;
-            case 0x0C: // ANDI
-                setReg(rt, getReg(rs) & uimm);
-                break;
-            case 0x0D: // ORI
-                setReg(rt, getReg(rs) | uimm);
-                break;
-            case 0x0E: // XORI
-                setReg(rt, getReg(rs) ^ uimm);
-                break;
-            case 0x0F: // LUI
-                setReg(rt, uimm << 16);
-                break;
-            case 0x20: { // LB
-                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
-                int8_t v = static_cast<int8_t>(mem_.read8(addr));
-                setReg(rt, static_cast<uint32_t>(static_cast<int32_t>(v)));
-                break;
-            }
-            case 0x21: { // LH
-                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
-                int16_t v = static_cast<int16_t>(mem_.read16(addr));
-                setReg(rt, static_cast<uint32_t>(static_cast<int32_t>(v)));
-                break;
-            }
-            case 0x23: { // LW
-                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
-                setReg(rt, mem_.read32(addr));
-                break;
-            }
-            case 0x24: { // LBU
-                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
-                setReg(rt, mem_.read8(addr));
-                break;
-            }
-            case 0x25: { // LHU
-                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
-                setReg(rt, mem_.read16(addr));
-                break;
-            }
-            case 0x28: { // SB
-                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
-                mem_.write8(addr, static_cast<uint8_t>(getReg(rt) & 0xFF));
-                break;
-            }
-            case 0x29: { // SH
-                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
-                mem_.write16(addr, static_cast<uint16_t>(getReg(rt) & 0xFFFF));
-                break;
-            }
-            case 0x2B: { // SW
-                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
-                mem_.write32(addr, getReg(rt));
-                break;
-            }
-            default: {
-                std::ostringstream oss;
-                oss << "Unimplemented opcode=0x" << std::hex << op << " instr=0x" << instr << " at pc=0x" << regs_.pc;
-                r.ok = false; r.error = oss.str();
-                return r;
-            }
-        }
+    };
+
+    if (!execOne(instr, pc, true)) return r;
+
+    if (didBranch) {
+        // Execute delay slot (MIPS). Branches inside delay slot are not supported in this simplified model.
+        const uint32_t delayPc = pc + 4;
+        const uint32_t delayInstr = mem_.read32(delayPc);
+        const uint32_t savedTarget = branchTarget;
+        const bool taken = r.branched;
+        didBranch = false; r.branched = false;
+        if (!execOne(delayInstr, delayPc, false)) return r;
+        if (didBranch) { r.ok=false; r.error="Branch in delay slot not supported (simplified)."; return r; }
+        regs_.pc = savedTarget;
+        r.branched = taken;
+        regs_.cycles += 2; // branch + delay slot
+        return r;
     }
 
-    regs_.pc = nextPc;
+    regs_.pc = pc + 4;
     regs_.cycles++;
     return r;
 }

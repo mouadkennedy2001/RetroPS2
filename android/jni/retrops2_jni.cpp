@@ -6,6 +6,7 @@
 #include <cstring>
 #include <sstream>
 #include <android/log.h>
+#include <cstdio>
 
 #include "bios/bios_validator.h"
 #include "loader/iso_loader.h"
@@ -232,10 +233,26 @@ JNIEXPORT jint JNICALL Java_com_retrops2_NativeBridge_nativeStepEE(JNIEnv*, jobj
     return (jint)g_emulator.stepEE((int)steps);
 }
 
+JNIEXPORT jint JNICALL Java_com_retrops2_NativeBridge_nativeRunEEUntilError(JNIEnv*, jobject, jint maxSteps) {
+    return (jint)g_emulator.runEEUntilError((int)maxSteps);
+}
+
 JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetLastError(JNIEnv* env, jobject) {
     const auto& st = g_emulator.status();
     std::string msg = st.lastError.empty() ? g_lastError : st.lastError;
     return env->NewStringUTF(msg.c_str());
+}
+
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetCpuState(JNIEnv* env, jobject) {
+    char buf[256];
+    const auto& st = g_emulator.status();
+    unsigned int pc = (unsigned int)g_emulator.eePc();
+    unsigned int v0 = (unsigned int)g_emulator.eeReg(2);
+    unsigned int v1 = (unsigned int)g_emulator.eeReg(3);
+    unsigned int ra = (unsigned int)g_emulator.eeReg(31);
+    snprintf(buf, sizeof(buf), "state=%d pc=0x%08X v0=0x%08X v1=0x%08X ra=0x%08X err=%s",
+             (int)st.state, pc, v0, v1, ra, st.lastError.c_str());
+    return env->NewStringUTF(buf);
 }
 
 JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeSetRenderer(JNIEnv*, jobject, jint renderer) {

@@ -46,6 +46,12 @@ class DiagnosticsActivity : AppCompatActivity() {
         layout.addView(btn("Step 1") { step(1) })
         layout.addView(btn("Step 100") { step(100) })
         layout.addView(btn("Step 1000") { step(1000) })
+        layout.addView(btn("Run 10000 (until error)") {
+            val done = try { NativeBridge.nativeRunEEUntilError(10000) } catch (e: Throwable) { append("run error: ${e.message}"); return@btn }
+            append("run(10000) => executed=$done")
+            append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
+        })
+        layout.addView(btn("Show CPU state") { append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable") })
         layout.addView(btn("Show last error") { append("lastError=${safe { NativeBridge.nativeGetLastError() }}") })
         layout.addView(out)
 

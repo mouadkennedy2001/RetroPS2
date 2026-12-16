@@ -130,17 +130,56 @@ static void test_ee_interpreter_jal_and_bytes() {
     retrops2::ee::EEInterpreter ee(mem);
     ee.reset(0);
     mem.write32(0, 0x0C000004);  // JAL 0x10
-    mem.write32(4, 0x24010001);  // delay/simple next slot in our simplified model (executes after jump target not modeled; step executes sequentially by PC)
+    mem.write32(4, 0x24010001);  // delay slot: ADDIU r1,r0,1 (must execute)
     mem.write32(0x10, 0x24020005); // ADDIU r2,r0,5
     mem.write32(0x14, 0xA0020100); // SB r2,0x100(r0)
     mem.write32(0x18, 0x80030100); // LB r3,0x100(r0)
     auto r0 = ee.step(); CHECK(r0.ok && r0.branched, "JAL branches");
     CHECK(ee.regs().gpr[31] == 8, "JAL sets RA");
+    CHECK(ee.regs().gpr[1] == 1, "JAL delay slot executed");
+    CHECK(ee.regs().pc == 0x10, "JAL lands at target after delay slot");
     auto r1 = ee.step(); CHECK(r1.ok, "step after jump ok");
     auto r2 = ee.step(); CHECK(r2.ok, "SB step ok");
     auto r3 = ee.step(); CHECK(r3.ok, "LB step ok");
     CHECK(mem.read8(0x100) == 5, "SB stored byte");
     CHECK(ee.regs().gpr[3] == 5, "LB loaded byte");
+}
+
+static void test_ee_delay_slot_basic() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0);
+    // BEQ r0,r0,+2 (skip over next instruction) ; delay slot sets r1=7
+    // encoding: BEQ rs=0 rt=0 off=2 -> 0x10000002
+    mem.write32(0, 0x10000002); // BEQ to pc+4 + 2*4 = 12 (0x0C)
+    mem.write32(4, 0x24010007); // delay slot: ADDIU r1,r0,7
+    mem.write32(8, 0x24020063); // should be skipped: ADDIU r2,r0,99
+    mem.write32(12, 0x24030005); // target: ADDIU r3,r0,5
+    auto r = ee.step();
+    CHECK(r.ok && r.branched, "BEQ taken");
+    CHECK(ee.regs().gpr[1] == 7, "delay slot executed");
+    CHECK(ee.regs().gpr[2] == 0, "skipped instruction not executed");
+    CHECK(ee.regs().pc == 12, "PC at branch target");
+    auto r2 = ee.step();
+    CHECK(r2.ok, "step at target ok");
+    CHECK(ee.regs().gpr[3] == 5, "target instruction executed");
+}
+
+static void test_ee_delay_slot_not_taken() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0);
+    // BNE r0,r0,+2 (not taken) ; delay slot still executes
+    mem.write32(0, 0x14000002); // BNE r0,r0, +2
+    mem.write32(4, 0x24010009); // delay slot: ADDIU r1,r0,9
+    mem.write32(8, 0x24020002); // next sequential: ADDIU r2,r0,2
+    auto r = ee.step();
+    CHECK(r.ok && !r.branched, "BNE not taken reports not branched");
+    CHECK(ee.regs().gpr[1] == 9, "delay slot executed even when not taken");
+    CHECK(ee.regs().pc == 8, "PC falls through to pc+8");
+    auto r2 = ee.step();
+    CHECK(r2.ok, "next step ok");
+    CHECK(ee.regs().gpr[2] == 2, "fallthrough instruction executed");
 }
 
 static void test_ee_interpreter_more_ops() {
@@ -251,6 +290,8 @@ int main() {
     test_ee_interpreter_basic_ops();
     test_ee_interpreter_more_ops();
     test_ee_interpreter_jal_and_bytes();
+    test_ee_delay_slot_basic();
+    test_ee_delay_slot_not_taken();
     test_elf_loader_loads_pt_load();
     test_ee_runs_elf_entry_instructions();
     std::cout << "Failures: " << g_fail << "\n";

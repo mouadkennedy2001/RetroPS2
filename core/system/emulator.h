@@ -52,8 +52,14 @@ public:
     // Not a full PS2 boot. Returns number of steps executed.
     int stepEE(int steps);
 
+    // Run until error or maxSteps. Returns steps executed. Stops on first error.
+    int runEEUntilError(int maxSteps);
+
     // Load an ELF (homebrew diagnostic path) and set PC to entry.
     bool loadElf(const std::string& path);
+
+    uint32_t eePc() const { return ee_.regs().pc; }
+    uint32_t eeReg(uint32_t idx) const { return ee_.regs().gpr[idx & 31]; }
 
     EmulatorStatus status() const;
 

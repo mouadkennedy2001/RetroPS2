@@ -98,6 +98,24 @@ int Emulator::stepEE(int steps) {
     return done;
 }
 
+int Emulator::runEEUntilError(int maxSteps) {
+    if (maxSteps <= 0) return 0;
+    int done = 0;
+    for (int i = 0; i < maxSteps; ++i) {
+        auto r = ee_.step();
+        if (!r.ok) {
+            status_.state = EmulatorState::Error;
+            status_.lastError = r.error;
+            break;
+        }
+        done++;
+    }
+    if (done == maxSteps && status_.state != EmulatorState::Error) {
+        // stopped due to limit, keep state as-is
+    }
+    return done;
+}
+
 bool Emulator::loadElf(const std::string& path) {
     auto r = retrops2::loader::loadElf32IntoMemory(path, memory_);
     if (!r.success) {
