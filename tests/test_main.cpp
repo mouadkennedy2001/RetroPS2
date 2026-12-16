@@ -545,6 +545,32 @@ static void test_timer_mmio_regs() {
     CHECK(!timers.mmioWrite(0x10001800u, 1), "T3 MMIO not handled by 3-channel model");
 }
 
+static void test_emulator_mmio_log_names() {
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "emulator init for MMIO log names");
+    emu.setMmioLogging(true);
+    // Trigger INTC MMIO access via ELF: read INTC_MASK.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,12); write_u32le(elf,ph+20,12);
+    write_u32le(elf,0x80,0x3C011000); // LUI r1,0x1000
+    write_u32le(elf,0x84,0x3421F010); // ORI r1,r1,0xF010
+    write_u32le(elf,0x88,0x8C220000); // LW r2,0(r1)
+    const char* path = "tmp_mmio_name.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+    CHECK(emu.loadElf(path), "emulator loads MMIO name ELF");
+    std::remove(path);
+    emu.stepEE(3);
+    std::string log = emu.mmioLogText(16);
+    CHECK(log.find("INTC_MASK") != std::string::npos, "MMIO log includes INTC_MASK name");
+}
+
 static void test_emulator_intc_mmio_wired() {
     // ELF writes INTC_MASK via MMIO then reads it back.
     std::vector<uint8_t> elf(0x100, 0);
@@ -689,6 +715,7 @@ int main() {
     test_mmio_logging_records_unmapped_access();
     test_memory_intc_mmio_handler();
     test_timer_mmio_regs();
+    test_emulator_mmio_log_names();
     test_emulator_intc_mmio_wired();
     test_emulator_exception_does_not_poison_status();
     test_emulator_run_diagnostic_summary();

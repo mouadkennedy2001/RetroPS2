@@ -276,23 +276,80 @@ std::string Emulator::runSummaryText() const {
     return std::string(buf);
 }
 
+static const char* mmioName(uint32_t addr) {
+    switch (addr & ~3u) {
+        case 0x1000F000u: return "INTC_STAT";
+        case 0x1000F010u: return "INTC_MASK";
+        case 0x1000F200u: return "SIF_MSMAIL";
+        case 0x1000F210u: return "SIF_SMMAIL";
+        case 0x1000F220u: return "SIF_MSFLAG";
+        case 0x1000F230u: return "SIF_SMFLAG";
+        case 0x1000F240u: return "SIF_CTRL";
+        case 0x1000F260u: return "SIF_BD6";
+        case 0x1000E000u: return "DMAC_CTRL";
+        case 0x1000E010u: return "DMAC_STAT";
+        case 0x1000E020u: return "DMAC_PCR";
+        case 0x1000E030u: return "DMAC_SQWC";
+        case 0x1000E040u: return "DMAC_RBSR";
+        case 0x1000E050u: return "DMAC_RBOR";
+        case 0x1000F520u: return "DMAC_ENABLER";
+        case 0x1000F590u: return "DMAC_ENABLEW";
+        case 0x10003000u: return "GIF_CTRL";
+        case 0x10003010u: return "GIF_MODE";
+        case 0x10003020u: return "GIF_STAT";
+        case 0x10003040u: return "GIF_TAG0";
+        case 0x10003050u: return "GIF_TAG1";
+        case 0x10003060u: return "GIF_TAG2";
+        case 0x10003070u: return "GIF_TAG3";
+        case 0x10003080u: return "GIF_CNT";
+        case 0x10003090u: return "GIF_P3CNT";
+        case 0x100030A0u: return "GIF_P3TAG";
+        case 0x10003C00u: return "VIF0_STAT";
+        case 0x10003C20u: return "VIF0_ERR";
+        case 0x10003C80u: return "VIF1_STAT";
+        case 0x10003CA0u: return "VIF1_ERR";
+        case 0x12001000u: return "GS_CSR";
+        case 0x12001010u: return "GS_IMR";
+        case 0x12001020u: return "GS_BUSDIR";
+        default: break;
+    }
+    // Timers
+    if (addr >= 0x10000000u && addr <= 0x10001FFFu) {
+        static thread_local char tbuf[16];
+        const uint32_t idx = (addr - 0x10000000u) / 0x800u;
+        const uint32_t reg = (addr - 0x10000000u) % 0x800u;
+        const char* r = (reg==0x00)?"COUNT":(reg==0x10)?"MODE":(reg==0x20)?"COMP":(reg==0x30)?"HOLD":"REG";
+        std::snprintf(tbuf, sizeof(tbuf), "T%u_%s", (unsigned)idx, r);
+        return tbuf;
+    }
+    return nullptr;
+}
+
 std::string Emulator::mmioLogText(size_t maxItems) const {
     const auto& log = memory_.mmioLog();
     std::string out;
-    char line[160];
+    char line[200];
     const size_t total = log.size();
     const size_t start = (total > maxItems) ? (total - maxItems) : 0;
     std::snprintf(line, sizeof(line), "mmio_count=%u dropped=%u\n", (unsigned)total, (unsigned)memory_.mmioLogDropped());
     out += line;
     for (size_t i = start; i < total; ++i) {
         const auto& a = log[i];
-        std::snprintf(line, sizeof(line), "%s %s pc=0x%08X addr=0x%08X size=%u value=0x%08X\n",
-            a.known ? "K" : "U",
-            a.write ? "WR" : "RD",
-            (unsigned)a.pc, (unsigned)a.address, (unsigned)a.size, (unsigned)a.value);
+        const char* name = mmioName(a.address);
+        if (name) {
+            std::snprintf(line, sizeof(line), "%s %s pc=0x%08X addr=0x%08X (%s) size=%u value=0x%08X\n",
+                a.known ? "K" : "U",
+                a.write ? "WR" : "RD",
+                (unsigned)a.pc, (unsigned)a.address, name, (unsigned)a.size, (unsigned)a.value);
+        } else {
+            std::snprintf(line, sizeof(line), "%s %s pc=0x%08X addr=0x%08X size=%u value=0x%08X\n",
+                a.known ? "K" : "U",
+                a.write ? "WR" : "RD",
+                (unsigned)a.pc, (unsigned)a.address, (unsigned)a.size, (unsigned)a.value);
+        }
         out += line;
     }
-    if (total == 0) out += "(no unmapped MMIO accesses recorded)\n";
+    if (total == 0) out += "(no unmapped/MMIO accesses recorded)\n";
     return out;
 }
 
