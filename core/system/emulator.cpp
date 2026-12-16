@@ -6,7 +6,7 @@
 
 namespace retrops2::system {
 
-Emulator::Emulator() = default;
+Emulator::Emulator() : ee_(memory_) {}
 Emulator::~Emulator() { shutdown(); }
 
 bool Emulator::init() {
@@ -31,7 +31,6 @@ bool Emulator::loadBios(const std::string& path) {
         status_.lastError = "BIOS invalid: " + r.error;
         return false;
     }
-    // Load bytes into memory map (BIOS ROM region) for future boot work.
     std::ifstream f(path, std::ios::binary | std::ios::ate);
     if (!f) { status_.state = EmulatorState::Error; status_.lastError = "Cannot open BIOS file."; return false; }
     std::streamsize sz = f.tellg();
@@ -45,6 +44,8 @@ bool Emulator::loadBios(const std::string& path) {
         return false;
     }
     status_.biosPath = path;
+    // PS2 reset vector (EE) is at 0xBFC00000 (KSEG1 BIOS). This is a diagnostic starting point only.
+    ee_.reset(0xBFC00000);
     status_.state = EmulatorState::BiosLoaded;
     status_.lastError.clear();
     return true;
@@ -81,6 +82,35 @@ void Emulator::pause() { if (status_.state == EmulatorState::Running) status_.st
 void Emulator::resume() { /* no-op until running is possible */ }
 void Emulator::reset() { status_.state = status_.biosPath.empty() ? EmulatorState::Ready : EmulatorState::BiosLoaded; status_.gamePath.clear(); }
 void Emulator::stop() { status_.state = status_.biosPath.empty() ? EmulatorState::Ready : EmulatorState::BiosLoaded; status_.gamePath.clear(); status_.fps = 0; status_.speedPercent = 0; }
+
+int Emulator::stepEE(int steps) {
+    if (steps <= 0) return 0;
+    int done = 0;
+    for (int i = 0; i < steps; ++i) {
+        auto r = ee_.step();
+        if (!r.ok) {
+            status_.state = EmulatorState::Error;
+            status_.lastError = r.error;
+            break;
+        }
+        done++;
+    }
+    return done;
+}
+
+bool Emulator::loadElf(const std::string& path) {
+    auto r = retrops2::loader::loadElf32IntoMemory(path, memory_);
+    if (!r.success) {
+        status_.state = EmulatorState::Error;
+        status_.lastError = "ELF load failed: " + r.error;
+        return false;
+    }
+    ee_.reset(r.entryPoint);
+    status_.gamePath = path;
+    status_.state = EmulatorState::GameLoaded;
+    status_.lastError.clear();
+    return true;
+}
 
 EmulatorStatus Emulator::status() const { return status_; }
 

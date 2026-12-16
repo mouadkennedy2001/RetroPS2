@@ -189,6 +189,35 @@ static void test_elf_loader_loads_pt_load() {
     CHECK(mem.read32(0x00100008) == 0x00000000, "ELF BSS zeroed");
 }
 
+static void test_ee_runs_elf_entry_instructions() {
+    // ELF with code: ADDIU r1,r0,5; ADDIU r2,r0,7; ADDU r3,r1,r2; NOP
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,16); write_u32le(elf,ph+20,16);
+    auto put32=[&](size_t o,uint32_t v){ elf[o]=v&0xFF; elf[o+1]=(v>>8)&0xFF; elf[o+2]=(v>>16)&0xFF; elf[o+3]=(v>>24)&0xFF; };
+    put32(0x80, 0x24010005); // ADDIU r1,r0,5
+    put32(0x84, 0x24020007); // ADDIU r2,r0,7
+    put32(0x88, 0x00221821); // ADDU r3,r1,r2
+    put32(0x8C, 0x00000000); // NOP
+
+    retrops2::memory::Memory mem;
+    auto r = retrops2::loader::loadElf32IntoMemory(elf.data(), elf.size(), mem);
+    CHECK(r.success, "ELF for execution loads");
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(r.entryPoint);
+    for(int i=0;i<4;i++){ auto s=ee.step(); CHECK(s.ok, "EE executes ELF instruction"); }
+    CHECK(ee.regs().gpr[1]==5, "ELF code sets r1");
+    CHECK(ee.regs().gpr[2]==7, "ELF code sets r2");
+    CHECK(ee.regs().gpr[3]==12, "ELF code computes r3");
+}
+
+
 int main() {
     std::cout << "RetroPS2 basic tests\n";
     test_bios_validator_rejects_bad_size();
@@ -203,6 +232,7 @@ int main() {
     test_ee_interpreter_basic_ops();
     test_ee_interpreter_more_ops();
     test_elf_loader_loads_pt_load();
+    test_ee_runs_elf_entry_instructions();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;
 }

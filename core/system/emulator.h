@@ -4,6 +4,8 @@
 #include <string>
 #include <cstdint>
 #include "core/memory/memory.h"
+#include "core/ee/ee_interpreter.h"
+#include "loader/elf_loader.h"
 
 namespace retrops2::system {
 
@@ -46,11 +48,19 @@ public:
     void reset();
     void stop();
 
+    // Diagnostic stepping (real execution of currently implemented EE subset).
+    // Not a full PS2 boot. Returns number of steps executed.
+    int stepEE(int steps);
+
+    // Load an ELF (homebrew diagnostic path) and set PC to entry.
+    bool loadElf(const std::string& path);
+
     EmulatorStatus status() const;
 
 private:
     EmulatorStatus status_;
     retrops2::memory::Memory memory_;
+    retrops2::ee::EEInterpreter ee_;
 };
 
 } // namespace retrops2::system
