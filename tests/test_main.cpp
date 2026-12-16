@@ -545,6 +545,19 @@ static void test_timer_mmio_regs() {
     CHECK(!timers.mmioWrite(0x10001800u, 1), "T3 MMIO not handled by 3-channel model");
 }
 
+static void test_ee_sync_cache_pref_noop() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0);
+    mem.write32(0, 0x0000000F); // SYNC
+    mem.write32(4, 0xBC000000); // CACHE 0,0(r0) (no-op stub)
+    mem.write32(8, 0xCC000000); // PREF 0,0(r0)  (no-op stub)
+    auto r1 = ee.step(); CHECK(r1.ok && !r1.exceptionTaken, "SYNC is accepted as no-op");
+    auto r2 = ee.step(); CHECK(r2.ok && !r2.exceptionTaken, "CACHE is accepted as no-op");
+    auto r3 = ee.step(); CHECK(r3.ok && !r3.exceptionTaken, "PREF is accepted as no-op");
+    CHECK(ee.regs().pc == 12, "PC advances past SYNC/CACHE/PREF");
+}
+
 static void test_emulator_mmio_log_names() {
     retrops2::system::Emulator emu;
     CHECK(emu.init(), "emulator init for MMIO log names");
@@ -569,6 +582,36 @@ static void test_emulator_mmio_log_names() {
     emu.stepEE(3);
     std::string log = emu.mmioLogText(16);
     CHECK(log.find("INTC_MASK") != std::string::npos, "MMIO log includes INTC_MASK name");
+}
+
+static void test_emulator_sif_dmac_mmio_stub() {
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,36); write_u32le(elf,ph+20,36);
+    auto put32=[&](size_t o,uint32_t v){ write_u32le(elf,o,v); };
+    put32(0x80, 0x3C011000); // LUI r1,0x1000
+    put32(0x84, 0x3421F520); // ORI r1,r1,0xF520 (DMAC_ENABLER)
+    put32(0x88, 0x8C220000); // LW r2,0(r1)
+    put32(0x8C, 0x3C031000); // LUI r3,0x1000
+    put32(0x90, 0x3463F200); // ORI r3,r3,0xF200 (SIF_MSMAIL)
+    put32(0x94, 0x3C041234); // LUI r4,0x1234
+    put32(0x98, 0x34845678); // ORI r4,r4,0x5678
+    put32(0x9C, 0xAC640000); // SW r4,0(r3)
+    put32(0xA0, 0x8C650000); // LW r5,0(r3)
+    const char* path = "tmp_sif_dmac.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "emulator loads SIF/DMAC MMIO ELF");
+    std::remove(path);
+    emu.stepEE(9);
+    CHECK(emu.eeReg(2) == 0x1201u, "DMAC_ENABLER default readable via MMIO stub");
+    CHECK(emu.eeReg(5) == 0x12345678u, "SIF_MSMAIL MMIO readback works");
 }
 
 static void test_emulator_intc_mmio_wired() {
@@ -705,6 +748,7 @@ int main() {
     test_ee_exception_in_delay_slot_sets_bd();
     test_ee_eret_restores_status();
     test_ee_unimplemented_raises_ri();
+    test_ee_sync_cache_pref_noop();
     test_intc_raise_mask_ack();
     test_timers_raise_intc_line();
     test_ee_takes_interrupt();
@@ -716,6 +760,7 @@ int main() {
     test_memory_intc_mmio_handler();
     test_timer_mmio_regs();
     test_emulator_mmio_log_names();
+    test_emulator_sif_dmac_mmio_stub();
     test_emulator_intc_mmio_wired();
     test_emulator_exception_does_not_poison_status();
     test_emulator_run_diagnostic_summary();

@@ -126,6 +126,7 @@ StepResult EEInterpreter::step() {
                 case 0x0D: // BREAK -> exception
                     raiseException(EXC_BREAK, inDelaySlot, pc2);
                     return true;
+                case 0x0F: return true; // SYNC (treated as no-op in this simplified model)
                 case 0x10: setReg(rd2, regs_.hi); return true; // MFHI
                 case 0x11: regs_.hi = getReg(rs2); return true; // MTHI
                 case 0x12: setReg(rd2, regs_.lo); return true; // MFLO
@@ -226,7 +227,9 @@ StepResult EEInterpreter::step() {
                 case 0x25: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); setReg(rt2, mem_.read16(a)); return true; }
                 case 0x28: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); mem_.write8(a,(uint8_t)(getReg(rt2)&0xFF)); return true; }
                 case 0x29: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); mem_.write16(a,(uint16_t)(getReg(rt2)&0xFFFF)); return true; }
-                case 0x2B: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); mem_.write32(a,getReg(rt2)); return true; }
+                case 0x2B: { uint32_t a=(uint32_t)((int32_t)getReg(rs2)+simm2); mem_.write32(a,getReg(rt2)); return true; } // SW
+                case 0x2F: return true; // CACHE (no-op stub for BIOS bring-up)
+                case 0x33: return true; // PREF  (no-op stub)
                 default: // Reserved Instruction exception
                     raiseException(EXC_RI, inDelaySlot, pc2);
                     return true;

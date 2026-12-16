@@ -14,17 +14,45 @@ namespace {
 struct CoreMmioHandler final : retrops2::memory::IMmioHandler {
     retrops2::sched::InterruptController& intc;
     retrops2::sched::Timers& timers;
-    CoreMmioHandler(retrops2::sched::InterruptController& i, retrops2::sched::Timers& t) : intc(i), timers(t) {}
+    std::unordered_map<uint32_t, uint32_t> regs;
+    CoreMmioHandler(retrops2::sched::InterruptController& i, retrops2::sched::Timers& t) : intc(i), timers(t) {
+        // Conservative defaults for BIOS polling (stubs, not full device models).
+        regs[0x1000F520u] = 0x1201u; // DMAC_ENABLER (common reset value observed on PS2)
+        regs[0x1000F590u] = 0x0000u; // DMAC_ENABLEW
+    }
     bool mmioRead(uint32_t phys, uint32_t& value) override {
         if (phys == 0x1000F000u) { value = intc.status(); return true; } // INTC_STAT
         if (phys == 0x1000F010u) { value = intc.mask(); return true; }   // INTC_MASK
         if (timers.mmioRead(phys, value)) return true;
+        // SIF + DMAC + GIF/VIF basic stored registers (stub).
+        switch (phys) {
+            case 0x1000F200u: case 0x1000F210u: case 0x1000F220u: case 0x1000F230u:
+            case 0x1000F240u: case 0x1000F260u:
+            case 0x1000E000u: case 0x1000E010u: case 0x1000E020u: case 0x1000E030u:
+            case 0x1000E040u: case 0x1000E050u: case 0x1000F520u: case 0x1000F590u:
+            case 0x10003020u: case 0x10003C00u: case 0x10003C80u:
+                value = regs.count(phys) ? regs[phys] : 0u;
+                return true;
+            default:
+                break;
+        }
         return false;
     }
     bool mmioWrite(uint32_t phys, uint32_t value) override {
         if (phys == 0x1000F000u) { intc.acknowledgeMask(static_cast<uint16_t>(value & 0xFFFFu)); return true; } // write-1-to-clear
         if (phys == 0x1000F010u) { intc.toggleMask(static_cast<uint16_t>(value & 0xFFFFu)); return true; }      // write-1-to-toggle
         if (timers.mmioWrite(phys, value)) return true;
+        switch (phys) {
+            case 0x1000F200u: case 0x1000F210u: case 0x1000F220u: case 0x1000F230u:
+            case 0x1000F240u: case 0x1000F260u:
+            case 0x1000E000u: case 0x1000E010u: case 0x1000E020u: case 0x1000E030u:
+            case 0x1000E040u: case 0x1000E050u: case 0x1000F520u: case 0x1000F590u:
+            case 0x10003020u: case 0x10003C00u: case 0x10003C80u:
+                regs[phys] = value;
+                return true;
+            default:
+                break;
+        }
         return false;
     }
 };
