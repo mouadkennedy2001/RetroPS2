@@ -84,7 +84,7 @@ class DiagnosticsActivity : AppCompatActivity() {
                 append("lastError=${safe { NativeBridge.nativeGetLastError() }}")
                 return@btn
             }
-            try { NativeBridge.nativeSetMmioLogging(true) } catch (_: Throwable) {}
+            try { NativeBridge.nativeSetMmioLogging(true) } catch (ignored: Throwable) {}
             val done = try { NativeBridge.nativeRunEEUntilError(50000) } catch (e: Throwable) {
                 append("run error: ${e.message}"); return@btn
             }
@@ -140,5 +140,5 @@ class DiagnosticsActivity : AppCompatActivity() {
     }
 
     private fun append(msg: String) { out.text = out.text.toString() + "\n" + msg }
-    private fun <T> safe(f: () -> T): T? = try { f() } catch (_: Throwable) { null }
+    private fun <T> safe(f: () -> T): T? = try { f() } catch (ignored: Throwable) { null }
 }

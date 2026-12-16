@@ -74,7 +74,26 @@ jobs:
 
       - name: Build debug APK
         working-directory: android
-        run: ./gradlew :app:assembleDebug
+        run: |
+          set +e
+          ./gradlew :app:assembleDebug --stacktrace > ../gradle_build.log 2>&1
+          build_status=$?
+          tail -n 120 ../gradle_build.log
+          grep -E "error:|FAILURE|Execution failed|What went wrong|e: " ../gradle_build.log | tail -n 60 >> "$GITHUB_STEP_SUMMARY" || true
+          if [ "$build_status" -ne 0 ]; then
+            while IFS= read -r message; do
+              echo "::error::$message"
+            done < <(grep -E "error:|FAILURE|Execution failed|What went wrong|e: " ../gradle_build.log | tail -n 60)
+            exit "$build_status"
+          fi
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-build-log
+          path: gradle_build.log
+          if-no-files-found: ignore
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7

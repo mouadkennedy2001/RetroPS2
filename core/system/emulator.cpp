@@ -315,7 +315,7 @@ static const char* mmioName(uint32_t addr) {
     }
     // Timers
     if (addr >= 0x10000000u && addr <= 0x10001FFFu) {
-        static thread_local char tbuf[16];
+        static char tbuf[16];
         const uint32_t idx = (addr - 0x10000000u) / 0x800u;
         const uint32_t reg = (addr - 0x10000000u) % 0x800u;
         const char* r = (reg==0x00)?"COUNT":(reg==0x10)?"MODE":(reg==0x20)?"COMP":(reg==0x30)?"HOLD":"REG";
