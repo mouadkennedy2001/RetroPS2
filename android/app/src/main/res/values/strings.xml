@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="application">RetroPS2</string>
+    <string name="versionMajor">0</string>
+    <string name="versionMinor">1</string>
+    <string name="versionPatch">0</string>
+    <string name="appName">RetroPS2 Emulator</string>
+    <string name="logo"></string>
+    <string name="navigation_header_desc">Navigation header</string>
+
+    <!-- Splash screen -->
+    <string name="splashTitle">RetroPS2</string>
+    <string name="splashSubtitle">Play PS2 Games on Android</string>
+
+    <!-- Main activity title -->
+    <string name="mainActivityTitle">Home</string>
+    <string name="gameLibraryTitle">Games</string>
+    <string name="biosManagerTitle">BIOS Manager</string>
+    <string name="settingsTitle">Settings</string>
+    <string name="controllersTitle">Controllers</string>
+    <string name="compatibilityTitle">Compatibility</string>
+    <string name="aboutTitle">About</string>
+
+    <!-- BIOS manager titles -->
+    <string name="biosImported">Import BIOS</string>
+    <string name="biosSelected">Select BIOS</string>
+    <string name="biosDetectedRegion">Detected Region</string>
+    <string name="biosVersion">BIOS Version</string>
+    <string name="biosValidationStatus">Validation Status</string>
+    <string name="removeBios">Remove BIOS</string>
+    <string name="rescanBios">Rescan BIOS Files</string>
+
+    <!-- Game library titles -->
+    <string name="searchGame">Search Game</string>
+    <string name="sortBy">Sort Games</string>
+    <string name="filter">Filter Games</string>
+    <string name="removeGame">Remove from Library</string>
+    <string name="scanLibrary">Rescan Library</string>
+
+    <!-- Settings titles -->
+    <string name="rendererAuto">Renderer: Auto</string>
+    <string name="rendererSoftware">Renderer: Software</string>
+    <string name="rendererOpenGLES2">Renderer: OpenGL ES 2.0</string>
+    <string name="rendererOpenGLES3">Renderer: OpenGL ES 3.x</string>
+    <string name="nativeResolution">Native Resolution</string>
+    <string name="resolution1x">1.5x</string>
+    <string name="resolution2x">2x</string>
+    <string name="resolution3x">3x</string>
+    <string name="aspectRatioAuto">Aspect Ratio: Auto</string>
+    <string name="aspectRatio4to3">Aspect Ratio: 4:3</string>
+    <string name="aspectRatio16to9">Aspect Ratio: 16:9</string>
+    <string name="vSyncOn">VSync: On</string>
+    <string name="frameLimiterEnabled">Frame Limiter: Enabled</string>
+    <string name="textureFiltering">Texture Filtering</string>
+    <string name="frameSkip">Frame Skipping</string>
+    <string name="widescreen">Widescreen Patches</string>
+
+    <!-- Performance settings titles -->
+    <string name="autoProfile">Automatic Profile</string>
+    <string name="compatProfile">Compatibility-focused Profile</string>
+    <string name="balancedProfile">Balanced Profile</string>
+    <string name="perfProfile">Performance-focused Profile</string>
+    <string name="cpuMode">CPU Execution Mode</string>
+    <string name="resolutionScale">Resolution Scaling</string>
+    <string name="frameLimiterPerf">Frame limiter (performance)</string>
+    <string name="audioSync">Audio synchronization</string>
+    <string name="experimental">Experimental Optimizations</string>
+
+    <!-- Audio titles -->
+    <string name="volume">Volume</string>
+    <string name="mute">Mute</string>
+    <string name="latency">Latency</string>
+
+    <!-- Input / controllers titles -->
+    <string name="dpad">D-Pad</string>
+    <string name="leftStick">Left Analog Stick</string>
+    <string name="rightStick">Right Analog Stick</string>
+    <string name="cross">Cross</string>
+    <string name="circle">Circle</string>
+    <string name="square">Square</string>
+    <string name="l1">L1</string>
+    <string name="l2">L2</string>
+    <string name="l3">L3</string>
+    <string name="r1">R1</string>
+    <string name="r2">R2</string>
+    <string name="r3">R3</string>
+    <string name="start">Start</string>
+    <string name="select">Select</string>
+
+    <!-- Error messages -->
+    <string name="noBios">No valid BIOS configured - show setup screen</string>
+    <string name="invalidFile">Invalid or unsupported BIOS file</string>
+    <string name="fileNotFound">BIOS file not found</string>
+    <string name="permissionDenied">Permission denied accessing BIOS files</string>
+    <string name="bootFailed">Boot failed for game image</string>
+    <string name="outOfMemory">Out of memory during emulation</string>
+    <string name="gfxError">Graphics error</string>
+    <string name="audioError">Audio error</string>
+    <string name="jitError">JIT compilation error</string>
+    <string name="memoryLeak">Memory leak detected</string>
+    <string name="notTested">Not tested yet</string>
+    <string name="boots">Boots</string>
+    <string name="introWorks">Intro works</string>
+    <string name="playable">Playable</string>
+    <string name="minorIssues">Minor issues</string>
+    <string name="majorIssues">Major issues</string>
+    <string name="unknown">Unknown status</string>
+</resources>

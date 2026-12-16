@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RetroPS2 — Download</title>
+  <style>
+    :root{
+      --bg:#05060a; --bg2:#0b1020; --blue:#2b6cff; --cyan:#7fd7ff; --purple:#7a5cff;
+      --text:#e9f1ff; --muted:#9fb3d9; --panel:#0d1428cc; --line:#2a4a8a;
+      --glow:0 0 20px rgba(80,140,255,.45),0 0 60px rgba(80,140,255,.2);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; color:var(--text);
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(ellipse 1200px 500px at 50% -10%, #1a2d66 0%, transparent 60%),
+        radial-gradient(ellipse 800px 400px at 80% 20%, #1a1240 0%, transparent 60%),
+        linear-gradient(180deg, #0a1230 0%, var(--bg) 45%, #020308 100%);
+      overflow-x:hidden;
+    }
+    /* PS2-style particles */
+    body:before{
+      content:""; position:fixed; inset:0; pointer-events:none; opacity:.35;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, #8fd3ff 50%, transparent 51%),
+        radial-gradient(2px 2px at 120px 90px, #9aa7ff 50%, transparent 51%),
+        radial-gradient(1px 1px at 220px 160px, #cfe8ff 50%, transparent 51%),
+        radial-gradient(2px 2px at 340px 60px, #7fb7ff 50%, transparent 51%);
+      background-size: 360px 220px;
+      animation: drift 28s linear infinite;
+    }
+    @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-220px)}}
+    .wrap{max-width:980px; margin:0 auto; padding:32px 20px 60px; position:relative;}
+    .top{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px;}
+    .brand{display:flex; align-items:center; gap:16px;}
+    .logo{
+      width:64px; height:64px; border-radius:16px;
+      background:linear-gradient(135deg,#1d4ed8,#6d28d9);
+      display:grid; place-items:center; box-shadow:var(--glow); border:1px solid #5b8dff55;
+      font-weight:900; font-size:20px; letter-spacing:1px;
+    }
+    .brand h1{margin:0; font-size:34px; letter-spacing:2px; font-weight:700; text-shadow:0 0 24px rgba(120,170,255,.35);}
+    .brand p{margin:4px 0 0; color:var(--muted); font-size:13px; letter-spacing:1px; text-transform:uppercase;}
+    .badge{
+      padding:8px 14px; border:1px solid #3a5ea8; color:#b9d6ff; background:#0b1633aa;
+      border-radius:999px; font-size:12px; letter-spacing:.8px;
+    }
+    .hero{
+      margin-top:10px; padding:36px 28px; border-radius:18px;
+      background:linear-gradient(180deg, rgba(18,30,70,.78), rgba(8,12,28,.82));
+      border:1px solid #2f4f99; box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(140,180,255,.08);
+      position:relative; overflow:hidden;
+    }
+    .hero:after{
+      content:""; position:absolute; right:-120px; top:-120px; width:340px; height:340px; border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, rgba(120,200,255,.35), transparent 65%);
+      filter:blur(2px);
+    }
+    .eyebrow{color:var(--cyan); font-size:12px; letter-spacing:3px; text-transform:uppercase; margin-bottom:10px;}
+    .hero h2{margin:0; font-size:42px; line-height:1.1; max-width:720px;}
+    .hero h2 span{color:#8ec5ff; text-shadow:var(--glow);}
+    .hero .sub{margin-top:16px; color:var(--muted); max-width:720px; line-height:1.7; font-size:15px;}
+    .actions{display:flex; flex-wrap:wrap; gap:14px; margin-top:28px; align-items:center;}
+    .btn{
+      display:inline-flex; align-items:center; gap:10px; padding:14px 22px; border-radius:10px;
+      text-decoration:none; font-weight:700; letter-spacing:.5px; transition:.18s ease; border:1px solid transparent;
+    }
+    .btn-primary{
+      color:#fff; background:linear-gradient(180deg,#3b82ff,#1d4fd7);
+      box-shadow:0 0 0 1px #7fb0ff55, 0 8px 24px rgba(37,99,235,.35); 
+    }
+    .btn-primary:hover{transform:translateY(-1px); filter:brightness(1.08);}
+    .btn-ghost{color:#d7e7ff; border-color:#3d5f9e; background:rgba(20,35,70,.5);}
+    .btn-ghost:hover{background:rgba(40,65,120,.45);}
+    .note{font-size:12px; color:#93a9d1; margin-top:14px;}
+    .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:22px;}
+    .card{
+      padding:20px; border-radius:14px; background:var(--panel); border:1px solid #28457f;
+      min-height:140px;
+    }
+    .card h3{margin:0 0 10px; font-size:15px; color:#cfe3ff; letter-spacing:.5px;}
+    .card p, .card li{margin:0; color:var(--muted); font-size:13px; line-height:1.7;}
+    .card ul{margin:0; padding-left:18px;}
+    .wide{grid-column:span 2;}
+    .footer{
+      margin-top:28px; padding:18px 6px; color:#7f95bd; font-size:12px;
+      display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid #1f3563;
+    }
+    .footer a{color:#9fc2ff; text-decoration:none;}
+    .warn{color:#ffd28a;}
+    @media (max-width:800px){
+      .grid{grid-template-columns:1fr;}
+      .wide{grid-column:span 1;}
+      .hero h2{font-size:32px;}
+      .top{flex-direction:column; align-items:flex-start;}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">PS2</div>
+        <div>
+          <h1>RetroPS2</h1>
+          <p>Independent PlayStation 2 Emulator Project</p>
+        </div>
+      </div>
+      <div class="badge">ALPHA FOUNDATION BUILD</div>
+    </div>
+
+    <section class="hero">
+      <div class="eyebrow">PlayStation 2 on Android</div>
+      <h2>Built from scratch.<br><span>Accuracy first.</span></h2>
+      <p class="sub">
+        RetroPS2 is an independent PS2 emulator in early development. This build includes the Android UI,
+        BIOS Manager (import/validate/select), Game Library (ISO import/scan), and a real JNI core bridge.
+        <strong>Game emulation is not functional yet</strong> — the core is being implemented honestly, step by step.
+      </p>
+      <div class="actions">
+        <!-- Replace OWNER/REPO after publishing -->
+        <a class="btn btn-primary" id="dl-release" href="https://github.com/Ahmedalnawah/RetroPS2/releases/latest">
+          &#11015; Download APK (Latest Release)
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Ahmedalnawah/RetroPS2/actions/workflows/android.yml">
+          View CI Builds
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/Ahmedalnawah/RetroPS2">
+          Source Code
+        </a>
+      </div>
+      <div class="note">
+        If no release is published yet, open <strong>CI Builds</strong> &rarr; latest successful run &rarr; download the <strong>RetroPS2-debug-apk</strong> artifact.
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="card">
+        <h3>What works now</h3>
+        <ul>
+          <li>Android UI shell (phone/TV-friendly base)</li>
+          <li>BIOS import via SAF + validation</li>
+          <li>ISO import + basic serial/region scan</li>
+          <li>Real JNI bridge &amp; honest status</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Not implemented yet</h3>
+        <ul>
+          <li>PS2 CPU/GS/SPU2 emulation</li>
+          <li>Game boot / rendering / audio</li>
+          <li>Save states &amp; memory cards</li>
+          <li>JIT (after interpreter correctness)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Targets</h3>
+        <ul>
+          <li>Android ARMv7 (armeabi-v7a)</li>
+          <li>ARM64 (arm64-v8a)</li>
+          <li>OpenGL ES 2.0 baseline</li>
+          <li>No Vulkan required</li>
+        </ul>
+      </div>
+      <div class="card wide">
+        <h3>Important (BIOS &amp; Games)</h3>
+        <p>
+          <span class="warn">You must supply your own legally obtained PS2 BIOS.</span>
+          RetroPS2 does not bundle, download, or link to BIOS files or commercial games.
+          Imported files are handled locally on your device.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Project status</h3>
+        <p>
+          Current milestone: foundation/skeleton. See <code>DEVELOPMENT_STATUS.md</code> in the repository for the honest build/test status and next steps.
+        </p>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div>RetroPS2 is not affiliated with Sony. "PlayStation" and "PS2" are trademarks of their respective owners.</div>
+      <div><a href="https://github.com/Ahmedalnawah/RetroPS2/blob/main/DEVELOPMENT_STATUS.md">Development Status</a></div>
+    </div>
+  </div>
+</body>
+</html>

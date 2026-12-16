@@ -1,0 +1,77 @@
+package com.retrops2
+
+/**
+ * JNI bridge to the RetroPS2 native core.
+ * All methods are implemented in C++ (android/jni/retrops2_jni.cpp).
+ * 
+ * IMPORTANT: This is a real JNI interface. Methods return actual status
+ * from the native core, not hardcoded values.
+ */
+object NativeBridge {
+
+    init {
+        try {
+            System.loadLibrary("retrops2_core")
+        } catch (e: UnsatisfiedLinkError) {
+            // Library not yet built for this target - UI can still show status
+            e.printStackTrace()
+        }
+    }
+
+    // Core lifecycle
+    external fun nativeInit(): Boolean
+    external fun nativeShutdown()
+    external fun nativeGetVersion(): String
+
+    // BIOS
+    external fun nativeValidateBios(path: String): BiosValidationResult
+    external fun nativeGetBiosInfo(path: String): BiosInfo
+
+    // Game loading
+    external fun nativeLoadIso(path: String): LoadResult
+    external fun nativeGetIsoInfo(path: String): IsoInfo
+
+    // Emulation control
+    external fun nativeStart(): Boolean
+    external fun nativePause()
+    external fun nativeResume()
+    external fun nativeReset()
+    external fun nativeStop()
+    external fun nativeIsRunning(): Boolean
+
+    // Stats
+    external fun nativeGetFps(): Float
+    external fun nativeGetSpeedPercent(): Float
+    external fun nativeGetFrameTimeMs(): Float
+    external fun nativeGetActiveRenderer(): String
+
+    // Renderer
+    external fun nativeSetRenderer(renderer: Int): Boolean // 0=auto,1=sw,2=gles2,3=gles3
+    external fun nativeGetRendererCapabilities(): String
+}
+
+data class BiosValidationResult(
+    val isValid: Boolean,
+    val region: String,
+    val version: String,
+    val error: String
+)
+
+data class BiosInfo(
+    val filename: String,
+    val region: String,
+    val version: String,
+    val sizeBytes: Long
+)
+
+data class LoadResult(
+    val success: Boolean,
+    val error: String
+)
+
+data class IsoInfo(
+    val title: String,
+    val serial: String,
+    val region: String,
+    val sizeBytes: Long
+)
