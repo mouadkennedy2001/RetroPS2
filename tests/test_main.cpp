@@ -525,6 +525,26 @@ static void test_memory_intc_mmio_handler() {
     CHECK(mem.read32(0x1000F000u) == (1u << 10), "INTC MMIO status read after acknowledge");
 }
 
+static void test_timer_mmio_regs() {
+    retrops2::sched::Timers timers;
+    retrops2::sched::InterruptController intc;
+    timers.reset(); intc.reset();
+    intc.setMask(1u << 9);
+    uint32_t v = 0;
+    CHECK(timers.mmioWrite(0x10000020u, 100), "T0 COMP MMIO write handled");
+    CHECK(timers.mmioWrite(0x10000010u, (1u<<7) | (1u<<6) | (1u<<8)), "T0 MODE MMIO write handled (CUE|ZRET|CMPE)");
+    CHECK(timers.mmioRead(0x10000020u, v) && v == 100, "T0 COMP MMIO readback");
+    CHECK(timers.mmioRead(0x10000010u, v) && v == ((1u<<7)|(1u<<6)|(1u<<8)), "T0 MODE MMIO readback");
+    CHECK(timers.mmioWrite(0x10000000u, 5), "T0 COUNT MMIO write handled");
+    CHECK(timers.mmioRead(0x10000000u, v) && v == 5, "T0 COUNT MMIO readback");
+    timers.tick(94, intc);
+    CHECK(timers.count(0) == 99, "T0 ticks after MMIO setup");
+    timers.tick(1, intc);
+    CHECK(intc.isPending(9), "T0 MMIO-configured timer raises INTC line");
+    // T3 not modeled by this simplified timer block (should fall back to stub).
+    CHECK(!timers.mmioWrite(0x10001800u, 1), "T3 MMIO not handled by 3-channel model");
+}
+
 static void test_emulator_intc_mmio_wired() {
     // ELF writes INTC_MASK via MMIO then reads it back.
     std::vector<uint8_t> elf(0x100, 0);
@@ -668,6 +688,7 @@ int main() {
     test_ee_runs_elf_entry_instructions();
     test_mmio_logging_records_unmapped_access();
     test_memory_intc_mmio_handler();
+    test_timer_mmio_regs();
     test_emulator_intc_mmio_wired();
     test_emulator_exception_does_not_poison_status();
     test_emulator_run_diagnostic_summary();

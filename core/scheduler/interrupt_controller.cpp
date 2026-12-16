@@ -26,6 +26,19 @@ void Timers::reset() {
     channels_.fill(TimerChannel{});
 }
 
+static inline bool modeEnabled(uint32_t mode) {
+    // Legacy simplified bit0 or PS2 CUE bit7.
+    return (mode & TimerEnabled) != 0 || (mode & (1u << 7)) != 0;
+}
+static inline bool modeIrqOnTarget(uint32_t mode) {
+    // Legacy simplified bit1 or PS2 CMPE bit8.
+    return (mode & TimerIrqOnTarget) != 0 || (mode & (1u << 8)) != 0;
+}
+static inline bool modeResetOnTarget(uint32_t mode) {
+    // Legacy simplified bit2 or PS2 ZRET bit6.
+    return (mode & TimerResetOnTarget) != 0 || (mode & (1u << 6)) != 0;
+}
+
 bool Timers::configure(uint32_t idx, uint32_t compare, uint32_t mode) {
     if (idx >= NUM_TIMERS) return false;
     TimerChannel& ch = channels_[idx];
@@ -40,7 +53,7 @@ void Timers::tick(uint64_t eeCycles, InterruptController& intc) {
     if (eeCycles == 0) return;
     for (uint32_t i = 0; i < NUM_TIMERS; ++i) {
         TimerChannel& ch = channels_[i];
-        if ((ch.mode & TimerEnabled) == 0) continue;
+        if (!modeEnabled(ch.mode)) continue;
         if (ch.compare == 0) continue; // no target configured
         const uint64_t next = static_cast<uint64_t>(ch.count) + eeCycles;
         if (next < ch.compare) {
@@ -48,13 +61,13 @@ void Timers::tick(uint64_t eeCycles, InterruptController& intc) {
             continue;
         }
         // Target reached.
-        if (ch.mode & TimerResetOnTarget) {
+        if (modeResetOnTarget(ch.mode)) {
             ch.count = static_cast<uint32_t>((next - ch.compare) % ch.compare);
         } else {
             ch.count = static_cast<uint32_t>(next);
         }
         ch.targetReached = true;
-        if (ch.mode & TimerIrqOnTarget) {
+        if (modeIrqOnTarget(ch.mode)) {
             intc.raise(lineFor(i));
         }
     }
@@ -78,6 +91,45 @@ bool Timers::targetReached(uint32_t idx) const {
 
 void Timers::acknowledge(uint32_t idx) {
     if (idx < NUM_TIMERS) channels_[idx].targetReached = false;
+}
+
+static bool decodeTimerReg(uint32_t phys, uint32_t& idx, uint32_t& reg) {
+    if (phys < 0x10000000u || phys > 0x10001FFFu) return false;
+    const uint32_t off = phys - 0x10000000u;
+    idx = off / 0x800u; // 0=T0,1=T1,2=T2,3=T3
+    reg = off % 0x800u;
+    if (idx >= Timers::NUM_TIMERS) return false; // model T0-T2 for now
+    return (reg == 0x0u || reg == 0x10u || reg == 0x20u || reg == 0x30u);
+}
+
+bool Timers::mmioRead(uint32_t phys, uint32_t& value) const {
+    uint32_t idx=0, reg=0;
+    if (!decodeTimerReg(phys, idx, reg)) return false;
+    const TimerChannel& ch = channels_[idx];
+    switch (reg) {
+        case 0x00: value = ch.count; return true;
+        case 0x10: value = ch.mode; return true;
+        case 0x20: value = ch.compare; return true;
+        case 0x30: value = 0; return true; // HOLD (not modeled)
+        default: return false;
+    }
+}
+
+bool Timers::mmioWrite(uint32_t phys, uint32_t value) {
+    uint32_t idx=0, reg=0;
+    if (!decodeTimerReg(phys, idx, reg)) return false;
+    TimerChannel& ch = channels_[idx];
+    switch (reg) {
+        case 0x00: ch.count = value; return true;
+        case 0x10:
+            ch.mode = value;
+            // Writing MODE clears compare/overflow flags on real HW (bits 10/11). Keep simplified.
+            ch.targetReached = false;
+            return true;
+        case 0x20: ch.compare = value; return true;
+        case 0x30: return true; // HOLD ignored
+        default: return false;
+    }
 }
 
 } // namespace retrops2::sched
