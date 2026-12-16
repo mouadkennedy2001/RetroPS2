@@ -8,13 +8,13 @@ import android.provider.OpenableColumns
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.io.FileOutputStream
 
 class GameLibraryActivity : AppCompatActivity() {
 
@@ -37,8 +37,9 @@ class GameLibraryActivity : AppCompatActivity() {
         statusText = findViewById(R.id.tv_games_status)
         listView = findViewById(R.id.rv_games)
         adapter = GameAdapter(games,
-            onPlay = { item -> launchGame(item) },
-            onRemove = { item -> removeGame(item) }
+            onAction = { item -> showGameDetails(item) },
+            onRemove = { item -> removeGame(item) },
+            actionLabel = getString(R.string.inspectGame)
         )
         listView.layoutManager = LinearLayoutManager(this)
         listView.adapter = adapter
@@ -64,36 +65,46 @@ class GameLibraryActivity : AppCompatActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_IMPORT_ISO && resultCode == Activity.RESULT_OK) {
             val uri = data?.data ?: return
-            try {
-                val name = queryName(uri) ?: "game_${System.currentTimeMillis()}.iso"
-                // Store a reference by copying into app storage/games for reliable access.
-                // SAF direct streaming can be added later; this is real and functional.
-                val destDir = File(filesDir, "games")
-                destDir.mkdirs()
-                val dest = File(destDir, name)
-                statusText.text = "Importing $name ..."
-                contentResolver.openInputStream(uri)?.use { input ->
-                    FileOutputStream(dest).use { output -> input.copyTo(output) }
+            statusText.text = "Importing selected game..."
+            appImportExecutor.execute {
+                var destination: File? = null
+                try {
+                    val name = queryName(uri) ?: "game_${System.currentTimeMillis()}.iso"
+                    val destDir = File(filesDir, "games")
+                    destination = createUniqueAppFile(destDir, name, "game_${System.currentTimeMillis()}.iso")
+                    copyImportedDocument(contentResolver.openInputStream(uri), destination)
+                    val importedFile = destination
+                    val info = readIsoInfo(importedFile)
+                    val item = GameItem(
+                        title = info?.title?.ifEmpty { importedFile.nameWithoutExtension } ?: importedFile.nameWithoutExtension,
+                        serial = info?.serial ?: "Unknown",
+                        region = info?.region ?: "Unknown",
+                        path = importedFile.absolutePath,
+                        sizeBytes = importedFile.length(),
+                        lastPlayed = 0L
+                    )
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) {
+                            importedFile.delete()
+                            return@runOnUiThread
+                        }
+                        if (games.none { it.path == item.path }) {
+                            games.add(item)
+                            saveLibrary()
+                            adapter.notifyDataSetChanged()
+                        }
+                        updateStatus()
+                        Toast.makeText(this, "Imported: ${item.title}", Toast.LENGTH_SHORT).show()
+                    }
+                } catch (error: Exception) {
+                    destination?.delete()
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(this, "Import failed: ${error.message}", Toast.LENGTH_LONG).show()
+                            updateStatus()
+                        }
+                    }
                 }
-                val info = readIsoInfo(dest)
-                val item = GameItem(
-                    title = info?.title?.ifEmpty { name } ?: name,
-                    serial = info?.serial ?: "Unknown",
-                    region = info?.region ?: "Unknown",
-                    path = dest.absolutePath,
-                    sizeBytes = dest.length(),
-                    lastPlayed = 0L
-                )
-                if (games.none { it.path == item.path }) {
-                    games.add(item)
-                    saveLibrary()
-                    adapter.notifyDataSetChanged()
-                }
-                updateStatus()
-                Toast.makeText(this, "Imported: ${item.title}", Toast.LENGTH_SHORT).show()
-            } catch (e: Exception) {
-                Toast.makeText(this, "Import failed: ${e.message}", Toast.LENGTH_LONG).show()
-                updateStatus()
             }
         }
     }
@@ -133,29 +144,17 @@ class GameLibraryActivity : AppCompatActivity() {
         else -> "Unknown"
     }
 
-    private fun launchGame(item: GameItem) {
-        val prefs = getSharedPreferences("retrops2_prefs", MODE_PRIVATE)
-        val bios = prefs.getString("active_bios_path", null)
-        if (bios.isNullOrEmpty() || !File(bios).exists()) {
-            Toast.makeText(this, "Configure a valid BIOS first (BIOS Manager).", Toast.LENGTH_LONG).show()
-            startActivity(Intent(this, BiosManagerActivity::class.java))
-            return
-        }
-        // Real load path: hand off to native core. We report actual result.
-        val result = try {
-            NativeBridge.nativeLoadIso(item.path)
-        } catch (e: Throwable) {
-            LoadResult(false, "Native core not available: ${e.message}. Build the native library for your ABI.")
-        }
-        if (result.success) {
-            item.lastPlayed = System.currentTimeMillis()
-            saveLibrary()
-            adapter.notifyDataSetChanged()
-            Toast.makeText(this, "Loaded: ${item.title}", Toast.LENGTH_SHORT).show()
-            // Actual emulation surface/activity will be wired when renderer loop is ready.
-        } else {
-            Toast.makeText(this, "Boot failed: ${result.error}", Toast.LENGTH_LONG).show()
-        }
+    private fun showGameDetails(item: GameItem) {
+        AlertDialog.Builder(this)
+            .setTitle(item.title)
+            .setMessage(getString(
+                R.string.gameDetailsMessage,
+                item.serial,
+                item.region,
+                item.sizeBytes / (1024 * 1024)
+            ))
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun removeGame(item: GameItem) {
@@ -165,10 +164,9 @@ class GameLibraryActivity : AppCompatActivity() {
         updateStatus()
         // Do NOT delete the user's original file; we only remove from library.
         // If it was copied into app storage, offer-safe: remove the copy.
-        val appGamesDir = File(filesDir, "games").absolutePath
-        if (item.path.startsWith(appGamesDir)) {
-            File(item.path).delete()
-        }
+        val appGamesDir = File(filesDir, "games")
+        val gameFile = File(item.path)
+        if (isAppManagedFile(gameFile, appGamesDir)) gameFile.delete()
     }
 
     private fun rescan() {

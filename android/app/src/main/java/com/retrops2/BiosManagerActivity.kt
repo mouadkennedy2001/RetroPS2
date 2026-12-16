@@ -12,7 +12,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.io.File
-import java.io.FileOutputStream
 
 class BiosManagerActivity : AppCompatActivity() {
 
@@ -66,22 +65,31 @@ class BiosManagerActivity : AppCompatActivity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_IMPORT_BIOS && resultCode == Activity.RESULT_OK) {
             val uri = data?.data ?: return
-            try {
-                val name = queryName(uri) ?: "bios_${System.currentTimeMillis()}.bin"
-                val destDir = File(filesDir, "bios")
-                destDir.mkdirs()
-                val dest = File(destDir, name)
-                contentResolver.openInputStream(uri)?.use { input ->
-                    FileOutputStream(dest).use { output -> input.copyTo(output) }
-                }
-                // Persist read permission if possible
+            statusText.text = "Importing BIOS..."
+            appImportExecutor.execute {
+                var destination: File? = null
                 try {
-                    contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                } catch (_: Exception) { /* not all providers support */ }
-
-                validateAndAdd(dest.absolutePath, name)
-            } catch (e: Exception) {
-                Toast.makeText(this, "Import failed: ${e.message}", Toast.LENGTH_LONG).show()
+                    val name = queryName(uri) ?: "bios_${System.currentTimeMillis()}.bin"
+                    val destDir = File(filesDir, "bios")
+                    destination = createUniqueAppFile(destDir, name, "bios_${System.currentTimeMillis()}.bin")
+                    copyImportedDocument(contentResolver.openInputStream(uri), destination)
+                    val importedFile = destination
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) {
+                            importedFile.delete()
+                            return@runOnUiThread
+                        }
+                        validateAndAdd(importedFile.absolutePath, importedFile.name)
+                    }
+                } catch (error: Exception) {
+                    destination?.delete()
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            Toast.makeText(this, "Import failed: ${error.message}", Toast.LENGTH_LONG).show()
+                            updateStatus()
+                        }
+                    }
+                }
             }
         }
     }
@@ -112,12 +120,14 @@ class BiosManagerActivity : AppCompatActivity() {
             null
         }
 
-        val isValid = nativeResult?.isValid ?: sizeOk
+        val hasData = hasNonZeroBiosData(file)
+        val isValid = nativeResult?.isValid ?: (sizeOk && hasData)
         val region = nativeResult?.region?.ifEmpty { detectRegionHeuristic(file) } ?: detectRegionHeuristic(file)
         val version = nativeResult?.version ?: "Unknown"
         val error = when {
             nativeResult != null && !nativeResult.isValid -> nativeResult.error
             !sizeOk -> "Invalid size (${size} bytes). Expected 512KB/1MB/2MB/4MB."
+            !hasData -> "BIOS data appears empty/zeroed."
             else -> ""
         }
 
@@ -157,6 +167,21 @@ class BiosManagerActivity : AppCompatActivity() {
         }
     }
 
+    private fun hasNonZeroBiosData(file: File): Boolean = try {
+        file.inputStream().use { input ->
+            val sample = ByteArray(4096)
+            var bytesRead = 0
+            while (bytesRead < sample.size) {
+                val count = input.read(sample, bytesRead, sample.size - bytesRead)
+                if (count < 0) break
+                bytesRead += count
+            }
+            (0 until bytesRead step 16).any { sample[it] != 0.toByte() }
+        }
+    } catch (_: Exception) {
+        false
+    }
+
     private fun scanBios() {
         biosItems.clear()
         val dir = File(filesDir, "bios")
@@ -173,11 +198,17 @@ class BiosManagerActivity : AppCompatActivity() {
         val size = file.length()
         val validSizes = listOf(512L * 1024, 1024L * 1024, 2L * 1024 * 1024, 4L * 1024 * 1024)
         val sizeOk = validSizes.contains(size)
+        val hasData = hasNonZeroBiosData(file)
         val nativeResult = try { NativeBridge.nativeValidateBios(file.absolutePath) } catch (_: Throwable) { null }
-        val isValid = nativeResult?.isValid ?: sizeOk
+        val isValid = nativeResult?.isValid ?: (sizeOk && hasData)
         val region = nativeResult?.region?.ifEmpty { detectRegionHeuristic(file) } ?: detectRegionHeuristic(file)
         val version = nativeResult?.version ?: "Unknown"
-        val error = if (!isValid) (nativeResult?.error ?: "Invalid size") else ""
+        val error = when {
+            nativeResult != null && !nativeResult.isValid -> nativeResult.error
+            !sizeOk -> "Invalid size"
+            !hasData -> "BIOS data appears empty/zeroed."
+            else -> ""
+        }
         biosItems.add(BiosItem(file.name, file.absolutePath, region, version, size, isValid, error))
     }
 
@@ -200,10 +231,9 @@ class BiosManagerActivity : AppCompatActivity() {
             getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(KEY_ACTIVE_BIOS).apply()
         }
         // Only remove the copied file inside app storage; never touch user's original
-        val appBiosDir = File(filesDir, "bios").absolutePath
-        if (item.path.startsWith(appBiosDir)) {
-            File(item.path).delete()
-        }
+        val appBiosDir = File(filesDir, "bios")
+        val biosFile = File(item.path)
+        if (isAppManagedFile(biosFile, appBiosDir)) biosFile.delete()
         adapter.activePath = getActiveBiosPath()
         adapter.notifyDataSetChanged()
         updateStatus()

@@ -10,7 +10,20 @@
 
     <!-- Splash screen -->
     <string name="splashTitle">RetroPS2</string>
-    <string name="splashSubtitle">Play PS2 Games on Android</string>
+    <string name="splashSubtitle">PS2 emulation foundation for Android</string>
+    <string name="home_system_label">PLAYSTATION 2 / ANDROID</string>
+    <string name="home_bios_ready">BIOS READY: %1$s\nCore: %2$s</string>
+    <string name="home_bios_missing">BIOS NOT CONFIGURED\nCore: %1$s</string>
+    <string name="home_capability_note">Game boot and rendering are not available yet.</string>
+    <string name="home_bios_action">BIOS MANAGER</string>
+    <string name="home_games_action">GAME LIBRARY</string>
+    <string name="home_diagnostics_action">EE / ELF DIAGNOSTICS</string>
+    <string name="home_recent_title">Recently added</string>
+    <string name="home_empty_games">No games in your library yet.</string>
+    <string name="home_library_action">Library</string>
+    <string name="open_navigation">Open navigation menu</string>
+    <string name="inspectGame">Details</string>
+    <string name="gameDetailsMessage">Serial: %1$s\nRegion: %2$s\nSize: %3$d MB\n\nGame boot is not implemented yet.</string>
 
     <!-- Main activity title -->
     <string name="mainActivityTitle">Home</string>

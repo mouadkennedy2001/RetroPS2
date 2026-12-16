@@ -10,13 +10,15 @@
         android:id="@+id/tv_games_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_surface_panel"
         android:textColor="@color/textPrimary"
         android:textSize="14sp"
-        android:paddingBottom="12dp" />
+        android:padding="12dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
         android:orientation="horizontal">
 
         <Button

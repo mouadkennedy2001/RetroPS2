@@ -17,17 +17,19 @@ class DiagnosticsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val scrollView = android.widget.ScrollView(this)
         val layout = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
-            setBackgroundColor(0xFF101828.toInt())
+            val padding = resources.getDimensionPixelSize(R.dimen.activity_horizontal_margin)
+            setPadding(padding, padding, padding, padding)
+            setBackgroundColor(getColor(R.color.surfaceColorDark))
         }
         fun btn(label: String, onClick: () -> Unit) = Button(this).apply {
             text = label
             setOnClickListener { onClick() }
         }
         out = TextView(this).apply {
-            setTextColor(0xFFEAF4FF.toInt())
+            setTextColor(getColor(R.color.textPrimary))
             textSize = 13f
             text = "Diagnostic mode (real EE subset stepping). Not full PS2 emulation."
         }
@@ -56,7 +58,8 @@ class DiagnosticsActivity : AppCompatActivity() {
         layout.addView(btn("Show last error") { append("lastError=${safe { NativeBridge.nativeGetLastError() }}") })
         layout.addView(out)
 
-        setContentView(layout)
+        scrollView.addView(layout)
+        setContentView(scrollView)
         title = "Diagnostics"
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
     }

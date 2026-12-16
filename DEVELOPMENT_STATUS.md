@@ -6,6 +6,36 @@
 ## Summary
 This milestone establishes a real, buildable project foundation for RetroPS2 (an independent PS2 emulator). It does **not** emulate PS2 games yet. The core subsystems are honest stubs with defined interfaces; the Android UI, BIOS import/validation flow, game library import/scan flow, and native JNI bridge are implemented.
 
+## Application Delivery Stages
+For this project, completing the current application means reliable BIOS/library/diagnostics/settings flows, truthful capability states, and a tested Android interface. It does not mean full PS2 game compatibility; that remains a separate core roadmap.
+
+### Stage 1 — App correctness (in progress)
+- [x] Reject zero-filled BIOS files when native validation is unavailable.
+- [x] Keep imported filenames collision-safe and only delete app-owned files.
+- [x] Show recent library entries and route home actions to working screens.
+- [x] Show ISO details without presenting the unsupported boot path as playable.
+- [x] Send renderer selection to the existing JNI setter and report backend limitations.
+- [x] Move BIOS/ISO file copies and ISO metadata scanning off the UI thread.
+- [x] Add focused import tests for unique names, deletion scope, and stream handling.
+- [ ] Run BIOS import, library import/removal, settings persistence, and diagnostics smoke checks on Android.
+
+### Stage 2 — PS2-inspired interface (in progress)
+- [x] Establish a charcoal/blue palette and a functional home dashboard.
+- [x] Make diagnostics and information pages scrollable and density-aware.
+- [x] Apply shared palette and framed surfaces to BIOS/library lists and navigation.
+- [ ] Apply the visual system consistently to BIOS, library, settings, and navigation states.
+- [ ] Review layout and text at phone, tablet, portrait, and landscape sizes.
+
+### Stage 3 — Real project media (pending Android capture)
+- [ ] Run the Android Demo Capture workflow; it follows Home navigation on an x86_64 emulator and uploads a real-screen GIF artifact.
+- [ ] Add the captured GIF and replace README mockups with real emulator screenshots; do not imply game boot works.
+- [ ] Verify image and animation rendering in GitHub README and Pages.
+
+### Stage 4 — Release checks (pending)
+- [ ] Build debug APK and run host tests in CI.
+- [ ] Complete an Android smoke test and record any remaining limitations.
+- [ ] Update README, Pages, and release notes from the verified build.
+
 ## What Works
 - **Project structure** created for core/graphics/audio/input/bios/loader/storage/save/jit/tests/docs/android.
 - **CMake build (native)** configured for Android NDK (`arm64-v8a`, `armeabi-v7a` primary target) and host tests.
@@ -28,9 +58,9 @@ This milestone establishes a real, buildable project foundation for RetroPS2 (an
   - Displays title/serial/region/size/last played; remove from library (deletes only app copy, never user's original).
   - Rescan drops missing entries and refreshes metadata.
   - Persists library to JSON.
-- **Game launch path (honest):**
-  - Checks for configured valid BIOS before load.
-  - Calls native `nativeLoadIso()` which parses ISO and returns a real failure explaining the core is not implemented yet. No fake boot.
+- **Game-library action (honest):**
+  - Shows the selected ISO's title, serial, region, and size without requiring a BIOS.
+  - Game boot is not offered until the execution core is implemented; the native load method reports that limitation.
 - **JNI bridge:** real native methods for init/shutdown/version, BIOS validate/info, ISO load/info, renderer capability report, emulation control stubs.
 - **Native core stubs (C++):** EE/IOP/VU/GS/SPU2 classes with interfaces, reset/state methods, and no fake instruction emulation.
 - **Basic validators (C++, host-testable):** `bios/bios_validator.*`, `loader/iso_loader.*`.
@@ -56,8 +86,8 @@ This milestone establishes a real, buildable project foundation for RetroPS2 (an
 - Runtime OpenGL capability probing.
 
 ## Build Results (this environment)
-- Host C++ tests: **not executed here** (no CMake/C++ compiler installed in this environment). Test source is included and CI will run it.
-- Android APK: **not built locally** (no Android SDK/NDK/Gradle wrapper in this environment). CI workflow is provided to build the debug APK.
+- Android Gradle wrapper: verified as Gradle 8.7. The build configuration conflict is fixed; a local APK build could not continue because no Android SDK is installed. CI installs the SDK, NDK, and CMake.
+- Host C++ tests: not executed because CMake is not installed in this environment.
 
 ## How to Build
 
@@ -71,14 +101,15 @@ ctest --test-dir build_host --output-on-failure
 ### Android APK (requires Android SDK + NDK + CMake)
 ```bash
 cd android
-# with Gradle installed:
-gradle :app:assembleDebug
+./gradlew :app:assembleDebug
 # APK output: android/app/build/outputs/apk/debug/app-debug.apk
 ```
+
+On Windows PowerShell, run `.\gradlew.bat :app:assembleDebug` from the `android` directory.
 CI also builds the APK automatically on push (see `.github/workflows/android.yml`).
 
 ## Known Limitations / Risks
-- Native library name/ABI must match the device; CI builds `armeabi-v7a` and `arm64-v8a`.
+- Native library name/ABI must match the device; CI builds `armeabi-v7a`, `arm64-v8a`, and `x86_64` for emulator UI capture.
 - BIOS validation is heuristic (size + non-zero + marker scan). It does not fully verify copyrighted BIOS integrity or exact version.
 - ISO import copies files into app storage (uses space). SAF direct streaming is planned.
 - Emulation cannot boot games yet; this is expected and reported honestly.

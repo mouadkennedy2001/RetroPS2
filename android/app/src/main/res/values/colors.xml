@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#6200EE</color>
-    <color name="colorPrimaryDark">#3700B3</color>
-    <color name="teal_200">#03DAC5</color>
-    <color name="teal_700">#018786</color>
+    <color name="colorPrimary">#176B96</color>
+    <color name="colorPrimaryDark">#0D2636</color>
+    <color name="teal_200">#69C8D5</color>
+    <color name="teal_700">#287F91</color>
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 
     <!-- Custom RetroPS2 colors -->
-    <color name="colorPsBlue">#0A00FF</color>
-    <color name="colorPsGreen">#00FF00</color>
-    <color name="colorPsRed">#FF0000</color>
-    <color name="colorPsPink">#FF69B4</color>
-    <color name="colorAccent">#FFD700</color>
-    <color name="surfaceColor">#2C2C2C</color>
-    <color name="surfaceColorDark">#1E1E1E</color>
-    <color name="textPrimary">#FFFFFF</color>
-    <color name="textSecondary">#AAAAAA</color>
+    <color name="colorPsBlue">#1686C5</color>
+    <color name="colorPsGreen">#70C99B</color>
+    <color name="colorPsRed">#E06C75</color>
+    <color name="colorPsPink">#D98DAA</color>
+    <color name="colorAccent">#69C8D5</color>
+    <color name="surfaceColor">#202B34</color>
+    <color name="surfaceColorDark">#0D141A</color>
+    <color name="surfaceOutline">#35434D</color>
+    <color name="textPrimary">#F3F6F8</color>
+    <color name="textSecondary">#AAB8C1</color>
 </resources>

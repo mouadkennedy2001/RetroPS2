@@ -12,8 +12,9 @@ import java.util.Locale
 
 class GameAdapter(
     private val items: List<GameItem>,
-    private val onPlay: (GameItem) -> Unit,
-    private val onRemove: (GameItem) -> Unit
+    private val onAction: (GameItem) -> Unit,
+    private val onRemove: ((GameItem) -> Unit)?,
+    private val actionLabel: String = "Load"
 ) : RecyclerView.Adapter<GameAdapter.VH>() {
 
     class VH(v: View) : RecyclerView.ViewHolder(v) {
@@ -38,8 +39,10 @@ class GameAdapter(
         } else "Never"
         holder.meta.text = "Serial: ${item.serial} | Region: ${item.region} | ${sizeMb} MB | Last played: $last"
         holder.path.text = item.path
-        holder.btnPlay.setOnClickListener { onPlay(item) }
-        holder.btnRemove.setOnClickListener { onRemove(item) }
+        holder.btnPlay.text = actionLabel
+        holder.btnPlay.setOnClickListener { onAction(item) }
+        holder.btnRemove.visibility = if (onRemove == null) View.GONE else View.VISIBLE
+        holder.btnRemove.setOnClickListener { onRemove?.invoke(item) }
     }
 
     override fun getItemCount(): Int = items.size

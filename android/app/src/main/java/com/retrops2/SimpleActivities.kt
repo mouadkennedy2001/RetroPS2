@@ -3,6 +3,7 @@ package com.retrops2
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import android.widget.ScrollView
 
 /**
  * Placeholder-but-honest screens for sections not yet fully implemented.
@@ -13,13 +14,14 @@ open class SimpleInfoActivity(private val titleRes: Int, private val body: () ->
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val tv = TextView(this).apply {
-            setPadding(32, 32, 32, 32)
+            val padding = resources.getDimensionPixelSize(R.dimen.activity_horizontal_margin)
+            setPadding(padding, padding, padding, padding)
             textSize = 14f
-            setTextColor(0xFFFFFFFF.toInt())
-            setBackgroundColor(0xFF1E1E1E.toInt())
+            setTextColor(getColor(R.color.textPrimary))
+            setBackgroundColor(getColor(R.color.surfaceColorDark))
             text = body()
         }
-        setContentView(tv)
+        setContentView(ScrollView(this).apply { addView(tv) })
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         title = getString(titleRes)
     }
@@ -67,7 +69,7 @@ class AboutActivity : SimpleInfoActivity(R.string.aboutTitle, {
     |Version: $ver
     |
     |An independent, from-scratch PlayStation 2 emulator project.
-    |License: (to be set by repository owner)
+    |License: MIT
     |
     |Important:
     |  - No PS2 BIOS is bundled or downloaded. You must supply your own legally obtained BIOS.
