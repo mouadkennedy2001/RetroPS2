@@ -22,6 +22,9 @@ jobs:
           build_status=$?
           grep -E "error:|fatal error:|undefined reference|CMake Error" build_host.log | tail -n 40 >> "$GITHUB_STEP_SUMMARY" || true
           if [ "$build_status" -ne 0 ]; then
+            while IFS= read -r message; do
+              echo "::error::$message"
+            done < <(grep -E "error:|fatal error:|undefined reference|CMake Error" build_host.log | tail -n 40)
             tail -n 80 build_host.log
             exit "$build_status"
           fi
