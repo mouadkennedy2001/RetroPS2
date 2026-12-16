@@ -67,10 +67,34 @@ class DiagnosticsActivity : AppCompatActivity() {
         layout.addView(btn("Run 10000 (until error)") {
             val done = try { NativeBridge.nativeRunEEUntilError(10000) } catch (e: Throwable) { append("run error: ${e.message}"); return@btn }
             append("run(10000) => executed=$done")
+            append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable")
             append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
+        })
+        layout.addView(btn("Run active BIOS diagnostic (50000)") {
+            val biosPath = getSharedPreferences("retrops2_prefs", MODE_PRIVATE).getString("active_bios_path", null)
+            if (biosPath.isNullOrEmpty()) {
+                append("No active BIOS selected. Import a BIOS in BIOS Manager first.")
+                return@btn
+            }
+            val loaded = try { NativeBridge.nativeLoadBios(biosPath) } catch (e: Throwable) {
+                append("loadBios error: ${e.message}"); return@btn
+            }
+            append("loadBios(${File(biosPath).name})=$loaded")
+            if (!loaded) {
+                append("lastError=${safe { NativeBridge.nativeGetLastError() }}")
+                return@btn
+            }
+            val done = try { NativeBridge.nativeRunEEUntilError(50000) } catch (e: Throwable) {
+                append("run error: ${e.message}"); return@btn
+            }
+            append("bios run(50000) => executed=$done")
+            append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable")
+            append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
+            append(safe { NativeBridge.nativeGetTrace(16) } ?: "trace unavailable")
         })
         layout.addView(btn("Show CPU state") { append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable") })
         layout.addView(btn("Show trace (last 32)") { append(safe { NativeBridge.nativeGetTrace(32) } ?: "trace unavailable") })
+        layout.addView(btn("Show run summary") { append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable") })
         layout.addView(btn("Show last error") { append("lastError=${safe { NativeBridge.nativeGetLastError() }}") })
         layout.addView(out)
 

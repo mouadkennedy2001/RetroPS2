@@ -453,6 +453,87 @@ static void test_ee_runs_elf_entry_instructions() {
     CHECK(ee.regs().gpr[3]==12, "ELF code computes r3");
 }
 
+static void test_emulator_exception_does_not_poison_status() {
+    // SYSCALL at entry, then NOP at handler (BEV vector 0xBFC00180).
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,8); write_u32le(elf,ph+20,8);
+    // SYSCALL ; NOP (delay slot)
+    write_u32le(elf, 0x80, 0x0000000C);
+    write_u32le(elf, 0x84, 0x00000000);
+
+    const char* path = "tmp_exc_status.elf";
+    {
+        std::ofstream f(path, std::ios::binary);
+        f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size());
+    }
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "emulator init for exception-status test");
+    CHECK(emu.loadElf(path), "emulator loads exception-status ELF");
+    std::remove(path);
+
+    int done = emu.stepEE(1);
+    CHECK(done == 1, "stepEE executes SYSCALL step");
+    CHECK(emu.status().state != retrops2::system::EmulatorState::Error, "SYSCALL exception does not set emulator Error state");
+    CHECK(emu.status().lastError.empty(), "SYSCALL exception does not set lastError");
+    CHECK(emu.eePc() == 0xBFC00180u, "SYSCALL vectors to BEV handler");
+}
+
+static void test_emulator_run_diagnostic_summary() {
+    // ELF: ADDIU r1,r0,1 ; BEQ r0,r0,-1 ; NOP  (infinite loop)
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,12); write_u32le(elf,ph+20,12);
+    write_u32le(elf, 0x80, 0x24010001); // ADDIU r1,r0,1
+    write_u32le(elf, 0x84, 0x1000FFFF); // BEQ r0,r0,-1 (loop)
+    write_u32le(elf, 0x88, 0x00000000); // NOP (delay slot)
+    const char* path = "tmp_run_summary.elf";
+    {
+        std::ofstream f(path, std::ios::binary);
+        f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size());
+    }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "emulator init for run summary");
+    CHECK(emu.loadElf(path), "emulator loads run-summary ELF");
+    std::remove(path);
+
+    auto s = emu.runEEDiagnostic(100, 16);
+    CHECK(s.stepsExecuted == 100, "runEEDiagnostic executes requested step budget");
+    CHECK(s.reachedLimit, "runEEDiagnostic reports step limit reached");
+    CHECK(!s.stoppedOnError, "runEEDiagnostic no error on normal loop");
+    CHECK(s.exceptions == 0, "runEEDiagnostic counts no exceptions for plain loop");
+    CHECK(s.startPc == 0x00100000u, "runEEDiagnostic records start PC");
+    CHECK(s.stopReason == "step limit reached", "runEEDiagnostic stop reason is limit");
+
+    // runEEUntilError wrapper should return executed count.
+    retrops2::system::Emulator emu2;
+    CHECK(emu2.init() && emu2.loadElf("tmp_run_summary.elf") == false, "loading missing ELF fails cleanly");
+    // Recreate for wrapper check.
+    {
+        std::ofstream f(path, std::ios::binary);
+        f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size());
+    }
+    retrops2::system::Emulator emu3;
+    CHECK(emu3.init() && emu3.loadElf(path), "emulator loads ELF for wrapper test");
+    std::remove(path);
+    int done = emu3.runEEUntilError(50);
+    CHECK(done == 50, "runEEUntilError returns executed count");
+    CHECK(emu3.lastRunSummary().reachedLimit, "runEEUntilError stores summary");
+}
+
 
 int main() {
     std::cout << "RetroPS2 basic tests\n";
@@ -482,6 +563,8 @@ int main() {
     test_emulator_timer_interrupt_flow();
     test_elf_loader_loads_pt_load();
     test_ee_runs_elf_entry_instructions();
+    test_emulator_exception_does_not_poison_status();
+    test_emulator_run_diagnostic_summary();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;
 }

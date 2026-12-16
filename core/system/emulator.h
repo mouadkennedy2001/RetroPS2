@@ -54,8 +54,22 @@ public:
     // Not a full PS2 boot. Returns number of steps executed.
     int stepEE(int steps);
 
+    struct RunSummary {
+        int stepsExecuted = 0;
+        int exceptions = 0;
+        bool stoppedOnError = false;
+        bool reachedLimit = false;
+        uint32_t startPc = 0;
+        uint32_t lastPc = 0;
+        uint32_t lastInstr = 0;
+        std::string stopReason;
+    };
+
     // Run until error or maxSteps. Returns steps executed. Stops on first error.
     int runEEUntilError(int maxSteps);
+
+    // Richer diagnostic run for BIOS/ELF boot probing. Records periodic trace entries.
+    RunSummary runEEDiagnostic(int maxSteps, int traceEvery = 4096);
 
     // Load an ELF (homebrew diagnostic path) and set PC to entry.
     bool loadElf(const std::string& path);
@@ -76,6 +90,9 @@ public:
     struct TraceEntry { uint32_t pc; uint32_t instr; bool ok; char note[48]; };
     std::vector<TraceEntry> lastTrace(size_t maxItems = 64) const;
 
+    const RunSummary& lastRunSummary() const { return lastRun_; }
+    std::string runSummaryText() const;
+
     EmulatorStatus status() const;
 
 private:
@@ -88,6 +105,7 @@ private:
     retrops2::sched::Timers timers_;
     std::vector<TraceEntry> trace_;
     size_t traceMax_ = 256;
+    RunSummary lastRun_{};
 };
 
 } // namespace retrops2::system

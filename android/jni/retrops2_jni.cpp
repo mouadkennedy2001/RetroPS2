@@ -246,6 +246,10 @@ JNIEXPORT jint JNICALL Java_com_retrops2_NativeBridge_nativeRunEEUntilError(JNIE
     return (jint)g_emulator.runEEUntilError((int)maxSteps);
 }
 
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetRunSummary(JNIEnv* env, jobject) {
+    return env->NewStringUTF(g_emulator.runSummaryText().c_str());
+}
+
 JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetLastError(JNIEnv* env, jobject) {
     const auto& st = g_emulator.status();
     std::string msg = st.lastError.empty() ? g_lastError : st.lastError;

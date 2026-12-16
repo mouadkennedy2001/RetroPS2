@@ -70,6 +70,7 @@ bool Emulator::loadBios(const std::string& path) {
     status_.biosPath = path;
     // PS2 reset vector (EE) is at 0xBFC00000 (KSEG1 BIOS). This is a diagnostic starting point only.
     trace_.clear();
+    lastRun_ = RunSummary{};
     intc_.reset();
     timers_.reset();
     ee_.reset(0xBFC00000);
@@ -149,12 +150,8 @@ int Emulator::stepEE(int steps) {
             char note[48];
             std::snprintf(note, sizeof(note), "EXC %u -> 0x%08X", (unsigned)r.exceptionCode, (unsigned)ee_.regs().pc);
             pushTrace(pc, instr, true, note);
-            if (status_.lastError.empty()) {
-                status_.lastError = "Exception raised (code=" + std::to_string(r.exceptionCode) + ") at pc=0x" ;
-                char hex[16];
-                std::snprintf(hex, sizeof(hex), "%08X", (unsigned)pc);
-                status_.lastError += hex;
-            }
+            // Exceptions (SYSCALL/BREAK/interrupts/RI delivered as vectors) are normal control flow.
+            // Do not mark emulator state as an error; diagnostics can inspect the trace.
         } else {
             pushTrace(pc, instr, true, "");
         }
@@ -164,26 +161,59 @@ int Emulator::stepEE(int steps) {
 }
 
 int Emulator::runEEUntilError(int maxSteps) {
-    if (maxSteps <= 0) return 0;
-    int done = 0;
+    return runEEDiagnostic(maxSteps, 1024).stepsExecuted;
+}
+
+Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery) {
+    RunSummary summary;
+    summary.startPc = ee_.regs().pc;
+    summary.lastPc = summary.startPc;
+    if (maxSteps <= 0) {
+        summary.stopReason = "no steps requested";
+        lastRun_ = summary;
+        return summary;
+    }
+    if (traceEvery <= 0) traceEvery = 1024;
     for (int i = 0; i < maxSteps; ++i) {
-        uint32_t pc = ee_.regs().pc;
-        uint32_t instr = memory_.read32(pc);
+        const uint32_t pc = ee_.regs().pc;
+        const uint32_t instr = memory_.read32(pc);
         const uint64_t cyclesBefore = ee_.regs().cycles;
         ee_.setInterruptPending(eeIpFromIntc(intc_.pending()));
         auto r = ee_.step();
         timers_.tick(ee_.regs().cycles - cyclesBefore, intc_);
+        summary.lastPc = pc;
+        summary.lastInstr = instr;
         if (!r.ok) {
             status_.state = EmulatorState::Error;
             status_.lastError = r.error;
+            summary.stoppedOnError = true;
+            summary.stopReason = r.error;
             pushTrace(pc, instr, false, r.error);
             break;
         }
-        // keep trace lighter for bulk runs: record only every 1024th + errors (errors handled above)
-        if ((done % 1024) == 0) pushTrace(pc, instr, true, "run");
-        done++;
+        if (r.exceptionTaken) {
+            summary.exceptions++;
+            // Record first exception and then periodic ones so BIOS boot traces stay useful but bounded.
+            if (summary.exceptions == 1 || (summary.exceptions % 256) == 0) {
+                char note[48];
+                std::snprintf(note, sizeof(note), "EXC %u -> 0x%08X", (unsigned)r.exceptionCode, (unsigned)ee_.regs().pc);
+                pushTrace(pc, instr, true, note);
+            }
+        } else if ((summary.stepsExecuted % traceEvery) == 0) {
+            pushTrace(pc, instr, true, "run");
+        }
+        summary.stepsExecuted++;
     }
-    return done;
+    if (!summary.stoppedOnError) {
+        if (summary.stepsExecuted >= maxSteps) {
+            summary.reachedLimit = true;
+            summary.stopReason = "step limit reached";
+        } else {
+            summary.stopReason = "stopped";
+        }
+    }
+    lastRun_ = summary;
+    return summary;
 }
 
 bool Emulator::loadElf(const std::string& path) {
@@ -194,6 +224,7 @@ bool Emulator::loadElf(const std::string& path) {
         return false;
     }
     trace_.clear();
+    lastRun_ = RunSummary{};
     intc_.reset();
     timers_.reset();
     ee_.reset(r.entryPoint);
@@ -201,6 +232,21 @@ bool Emulator::loadElf(const std::string& path) {
     status_.state = EmulatorState::GameLoaded;
     status_.lastError.clear();
     return true;
+}
+
+std::string Emulator::runSummaryText() const {
+    char buf[320];
+    std::snprintf(buf, sizeof(buf),
+        "steps=%d exceptions=%d stoppedOnError=%s reachedLimit=%s startPC=0x%08X lastPC=0x%08X lastInstr=0x%08X reason=%s",
+        lastRun_.stepsExecuted,
+        lastRun_.exceptions,
+        lastRun_.stoppedOnError ? "true" : "false",
+        lastRun_.reachedLimit ? "true" : "false",
+        (unsigned)lastRun_.startPc,
+        (unsigned)lastRun_.lastPc,
+        (unsigned)lastRun_.lastInstr,
+        lastRun_.stopReason.c_str());
+    return std::string(buf);
 }
 
 EmulatorStatus Emulator::status() const { return status_; }
