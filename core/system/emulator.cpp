@@ -7,6 +7,7 @@
 #include <cstring>
 #include <cstdio>
 #include <algorithm>
+#include <unordered_map>
 
 namespace retrops2::system {
 
@@ -349,6 +350,17 @@ static const char* mmioName(uint32_t addr) {
         const char* r = (reg==0x00)?"COUNT":(reg==0x10)?"MODE":(reg==0x20)?"COMP":(reg==0x30)?"HOLD":"REG";
         std::snprintf(tbuf, sizeof(tbuf), "T%u_%s", (unsigned)idx, r);
         return tbuf;
+    }
+    // DMAC channels (VIF0,VIF1,GIFfromIPU,IPUto,IPUfrom,SIF0,SIF1,SIF2,SPRfrom,SPRto etc.)
+    if (addr >= 0x10008000u && addr <= 0x1000DFFFu) {
+        static char dbuf[20];
+        const uint32_t off = addr - 0x10008000u;
+        const uint32_t ch = off / 0x1000u;
+        const uint32_t reg = off % 0x1000u;
+        const char* r = (reg==0x00)?"CHCR":(reg==0x10)?"MADR":(reg==0x20)?"QWC":(reg==0x30)?"TADR":
+                        (reg==0x40)?"ASR0":(reg==0x50)?"ASR1":(reg==0x80)?"SADR":"REG";
+        std::snprintf(dbuf, sizeof(dbuf), "DMA%u_%s", (unsigned)ch, r);
+        return dbuf;
     }
     return nullptr;
 }

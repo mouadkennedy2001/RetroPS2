@@ -582,6 +582,30 @@ static void test_emulator_mmio_log_names() {
     emu.stepEE(3);
     std::string log = emu.mmioLogText(16);
     CHECK(log.find("INTC_MASK") != std::string::npos, "MMIO log includes INTC_MASK name");
+
+    // DMA channel register name formatting (read 0x10009000 -> DMA1_CHCR)
+    retrops2::system::Emulator emu2;
+    CHECK(emu2.init(), "emulator init for DMA name");
+    emu2.setMmioLogging(true);
+    std::vector<uint8_t> elf2(0x100, 0);
+    elf2[0]=0x7F; elf2[1]='E'; elf2[2]='L'; elf2[3]='F';
+    elf2[4]=1; elf2[5]=1; elf2[6]=1;
+    write_u16le(elf2,16,2); write_u16le(elf2,18,8); write_u32le(elf2,20,1);
+    write_u32le(elf2,24,0x00100000); write_u32le(elf2,28,0x34);
+    write_u16le(elf2,40,52); write_u16le(elf2,42,32); write_u16le(elf2,44,1);
+    size_t ph2=0x34;
+    write_u32le(elf2,ph2+0,1); write_u32le(elf2,ph2+4,0x80); write_u32le(elf2,ph2+8,0x00100000);
+    write_u32le(elf2,ph2+12,0x00100000); write_u32le(elf2,ph2+16,12); write_u32le(elf2,ph2+20,12);
+    write_u32le(elf2,0x80,0x3C011000); // LUI r1,0x1000
+    write_u32le(elf2,0x84,0x34219000); // ORI r1,r1,0x9000
+    write_u32le(elf2,0x88,0x8C220000); // LW r2,0(r1)
+    const char* path2 = "tmp_mmio_name2.elf";
+    { std::ofstream f(path2, std::ios::binary); f.write(reinterpret_cast<const char*>(elf2.data()), (std::streamsize)elf2.size()); }
+    CHECK(emu2.loadElf(path2), "emulator loads DMA MMIO name ELF");
+    std::remove(path2);
+    emu2.stepEE(3);
+    std::string log2 = emu2.mmioLogText(16);
+    CHECK(log2.find("DMA1_CHCR") != std::string::npos, "MMIO log includes DMA channel name");
 }
 
 static void test_emulator_sif_dmac_mmio_stub() {

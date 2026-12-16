@@ -76,14 +76,15 @@ jobs:
         working-directory: android
         run: |
           set +e
+          chmod +x ./gradlew || true
           ./gradlew :app:assembleDebug --stacktrace > ../gradle_build.log 2>&1
           build_status=$?
           tail -n 120 ../gradle_build.log
-          grep -E "error:|FAILURE|Execution failed|What went wrong|e: " ../gradle_build.log | tail -n 60 >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E "error:|FAILURE|Execution failed|What went wrong|e: |Permission denied" ../gradle_build.log | tail -n 60 >> "$GITHUB_STEP_SUMMARY" || true
           if [ "$build_status" -ne 0 ]; then
             while IFS= read -r message; do
               echo "::error::$message"
-            done < <(grep -E "error:|FAILURE|Execution failed|What went wrong|e: " ../gradle_build.log | tail -n 60)
+            done < <(grep -E "error:|FAILURE|Execution failed|What went wrong|e: |Permission denied" ../gradle_build.log | tail -n 60)
             exit "$build_status"
           fi
 
