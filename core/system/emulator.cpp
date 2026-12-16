@@ -1,6 +1,8 @@
 #include "core/system/emulator.h"
 #include "bios/bios_validator.h"
 #include "loader/iso_loader.h"
+#include <fstream>
+#include <vector>
 
 namespace retrops2::system {
 
@@ -9,6 +11,7 @@ Emulator::~Emulator() { shutdown(); }
 
 bool Emulator::init() {
     status_ = EmulatorStatus{};
+    memory_.reset();
     status_.state = EmulatorState::Ready;
     return true;
 }
@@ -28,11 +31,26 @@ bool Emulator::loadBios(const std::string& path) {
         status_.lastError = "BIOS invalid: " + r.error;
         return false;
     }
+    // Load bytes into memory map (BIOS ROM region) for future boot work.
+    std::ifstream f(path, std::ios::binary | std::ios::ate);
+    if (!f) { status_.state = EmulatorState::Error; status_.lastError = "Cannot open BIOS file."; return false; }
+    std::streamsize sz = f.tellg();
+    f.seekg(0, std::ios::beg);
+    std::vector<uint8_t> buf((size_t)sz);
+    if (!f.read(reinterpret_cast<char*>(buf.data()), sz)) { status_.state = EmulatorState::Error; status_.lastError = "Cannot read BIOS file."; return false; }
+    std::string memErr;
+    if (!memory_.loadBios(buf.data(), buf.size(), memErr)) {
+        status_.state = EmulatorState::Error;
+        status_.lastError = "BIOS memory load failed: " + memErr;
+        return false;
+    }
     status_.biosPath = path;
     status_.state = EmulatorState::BiosLoaded;
     status_.lastError.clear();
     return true;
 }
+
+bool Emulator::loadBiosFromFile(const std::string& path) { return loadBios(path); }
 
 bool Emulator::loadGame(const std::string& isoPath) {
     if (status_.biosPath.empty()) {

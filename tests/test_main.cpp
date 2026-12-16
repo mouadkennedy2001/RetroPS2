@@ -124,6 +124,35 @@ static void test_ee_interpreter_basic_ops() {
 static void write_u16le(std::vector<uint8_t>& b, size_t o, uint16_t v){ b[o]=v&0xFF; b[o+1]=(v>>8)&0xFF; }
 static void write_u32le(std::vector<uint8_t>& b, size_t o, uint32_t v){ b[o]=v&0xFF; b[o+1]=(v>>8)&0xFF; b[o+2]=(v>>16)&0xFF; b[o+3]=(v>>24)&0xFF; }
 
+static void test_ee_interpreter_more_ops() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0);
+    // r1 = 10, r2 = 3
+    mem.write32(0, 0x2401000A);  // ADDIU r1,r0,10
+    mem.write32(4, 0x24020003);  // ADDIU r2,r0,3
+    mem.write32(8, 0x00221823);  // SUBU r3,r1,r2  => 7
+    mem.write32(12,0x00222026);  // XOR r4,r1,r2
+    mem.write32(16,0x0022282A);  // SLT r5,r1,r2 => 0
+    mem.write32(20,0x0041302B);  // SLTU r6,r2,r1 => 1
+    mem.write32(24,0x70220019);  // MULTU r1,r2 (lo=30)
+    mem.write32(28,0x00003812);  // MFLO r7
+    mem.write32(32,0x7022001B);  // DIVU r1,r2 (lo=3 hi=1)
+    mem.write32(36,0x00004012);  // MFLO r8
+    mem.write32(40,0x00004810);  // MFHI r9
+    mem.write32(44,0x284A000B);  // SLTI r10,r2,11 =>1
+    mem.write32(48,0x304B00FF);  // ANDI r11,r2,0xFF =>3
+    for (int i=0;i<13;i++) { auto r=ee.step(); CHECK(r.ok, "EE more ops step ok"); }
+    CHECK(ee.regs().gpr[3] == 7, "SUBU result");
+    CHECK(ee.regs().gpr[5] == 0, "SLT result");
+    CHECK(ee.regs().gpr[6] == 1, "SLTU result");
+    CHECK(ee.regs().gpr[7] == 30, "MULTU/MFLO result");
+    CHECK(ee.regs().gpr[8] == 3, "DIVU/MFLO result");
+    CHECK(ee.regs().gpr[9] == 1, "DIVU/MFHI result");
+    CHECK(ee.regs().gpr[10] == 1, "SLTI result");
+    CHECK(ee.regs().gpr[11] == 3, "ANDI result");
+}
+
 static void test_elf_loader_loads_pt_load() {
     // Minimal ELF32 LE MIPS with one PT_LOAD segment.
     std::vector<uint8_t> elf(0x100, 0);
@@ -172,6 +201,7 @@ int main() {
     test_memory_ram_read_write();
     test_memory_bios_load_and_read();
     test_ee_interpreter_basic_ops();
+    test_ee_interpreter_more_ops();
     test_elf_loader_loads_pt_load();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;

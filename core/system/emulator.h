@@ -3,6 +3,7 @@
 
 #include <string>
 #include <cstdint>
+#include "core/memory/memory.h"
 
 namespace retrops2::system {
 
@@ -36,6 +37,7 @@ public:
     void shutdown();
 
     bool loadBios(const std::string& path);
+    bool loadBiosFromFile(const std::string& path); // alias for clarity
     bool loadGame(const std::string& isoPath);
 
     bool start();   // returns false until core execution is implemented
@@ -48,6 +50,7 @@ public:
 
 private:
     EmulatorStatus status_;
+    retrops2::memory::Memory memory_;
 };
 
 } // namespace retrops2::system

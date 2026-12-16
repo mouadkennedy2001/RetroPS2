@@ -42,8 +42,47 @@ StepResult EEInterpreter::step() {
     } else if (op == 0x00) {
         // SPECIAL
         switch (funct) {
+            case 0x00: // SLL
+                setReg(rd, getReg(rt) << shamt);
+                break;
+            case 0x02: // SRL
+                setReg(rd, getReg(rt) >> shamt);
+                break;
+            case 0x03: // SRA
+                setReg(rd, static_cast<uint32_t>(static_cast<int32_t>(getReg(rt)) >> shamt));
+                break;
+            case 0x08: // JR
+                branchTo(getReg(rs));
+                break;
+            case 0x10: // MFHI
+                setReg(rd, regs_.hi);
+                break;
+            case 0x11: // MTHI
+                regs_.hi = getReg(rs);
+                break;
+            case 0x12: // MFLO
+                setReg(rd, regs_.lo);
+                break;
+            case 0x13: // MTLO
+                regs_.lo = getReg(rs);
+                break;
+            case 0x19: { // MULTU
+                uint64_t p = static_cast<uint64_t>(getReg(rs)) * static_cast<uint64_t>(getReg(rt));
+                regs_.lo = static_cast<uint32_t>(p & 0xFFFFFFFFu);
+                regs_.hi = static_cast<uint32_t>((p >> 32) & 0xFFFFFFFFu);
+                break;
+            }
+            case 0x1B: { // DIVU
+                uint32_t denom = getReg(rt);
+                if (denom == 0) { regs_.lo = 0xFFFFFFFFu; regs_.hi = getReg(rs); }
+                else { regs_.lo = getReg(rs) / denom; regs_.hi = getReg(rs) % denom; }
+                break;
+            }
             case 0x21: // ADDU
                 setReg(rd, getReg(rs) + getReg(rt));
+                break;
+            case 0x23: // SUBU
+                setReg(rd, getReg(rs) - getReg(rt));
                 break;
             case 0x24: // AND
                 setReg(rd, getReg(rs) & getReg(rt));
@@ -51,15 +90,35 @@ StepResult EEInterpreter::step() {
             case 0x25: // OR
                 setReg(rd, getReg(rs) | getReg(rt));
                 break;
-            case 0x00: // SLL
-                setReg(rd, getReg(rt) << shamt);
+            case 0x26: // XOR
+                setReg(rd, getReg(rs) ^ getReg(rt));
                 break;
-            case 0x08: // JR
-                branchTo(getReg(rs));
+            case 0x2A: // SLT
+                setReg(rd, (static_cast<int32_t>(getReg(rs)) < static_cast<int32_t>(getReg(rt))) ? 1u : 0u);
+                break;
+            case 0x2B: // SLTU
+                setReg(rd, (getReg(rs) < getReg(rt)) ? 1u : 0u);
                 break;
             default: {
                 std::ostringstream oss;
                 oss << "Unimplemented SPECIAL funct=0x" << std::hex << funct << " at pc=0x" << regs_.pc;
+                r.ok = false; r.error = oss.str();
+                return r;
+            }
+        }
+    } else if (op == 0x01) {
+        // REGIMM
+        const uint32_t bfunct = rt;
+        switch (bfunct) {
+            case 0x00: // BLTZ
+                if (static_cast<int32_t>(getReg(rs)) < 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
+                break;
+            case 0x01: // BGEZ
+                if (static_cast<int32_t>(getReg(rs)) >= 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
+                break;
+            default: {
+                std::ostringstream oss;
+                oss << "Unimplemented REGIMM rt=0x" << std::hex << bfunct << " at pc=0x" << regs_.pc;
                 r.ok = false; r.error = oss.str();
                 return r;
             }
@@ -77,11 +136,29 @@ StepResult EEInterpreter::step() {
             case 0x05: // BNE
                 if (getReg(rs) != getReg(rt)) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
                 break;
+            case 0x06: // BLEZ
+                if (static_cast<int32_t>(getReg(rs)) <= 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
+                break;
+            case 0x07: // BGTZ
+                if (static_cast<int32_t>(getReg(rs)) > 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
+                break;
             case 0x09: // ADDIU
                 setReg(rt, static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm));
                 break;
+            case 0x0A: // SLTI
+                setReg(rt, (static_cast<int32_t>(getReg(rs)) < simm) ? 1u : 0u);
+                break;
+            case 0x0B: // SLTIU
+                setReg(rt, (getReg(rs) < static_cast<uint32_t>(simm)) ? 1u : 0u);
+                break;
+            case 0x0C: // ANDI
+                setReg(rt, getReg(rs) & uimm);
+                break;
             case 0x0D: // ORI
                 setReg(rt, getReg(rs) | uimm);
+                break;
+            case 0x0E: // XORI
+                setReg(rt, getReg(rs) ^ uimm);
                 break;
             case 0x0F: // LUI
                 setReg(rt, uimm << 16);
