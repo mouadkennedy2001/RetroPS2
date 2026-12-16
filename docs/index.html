@@ -1,217 +1,65 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RetroPS2 | تحميل المشروع</title>
-  <style>
-    :root{
-      --bg:#05070d; --bg2:#0a1022; --panel:#0c1530cc; --panel2:#101b3acc;
-      --line:#2d4f93; --line2:#5ea0ff55; --text:#eef4ff; --muted:#a8bddf;
-      --blue:#4f8dff; --cyan:#87d7ff; --violet:#8b7bff;
-      --glow:0 0 24px rgba(79,141,255,.35), 0 0 70px rgba(79,141,255,.18);
-    }
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0}
-    body{
-      color:var(--text); font-family:Tahoma, "Segoe UI", Arial, sans-serif;
-      background:
-        radial-gradient(1200px 500px at 50% -10%, #243d7a 0%, transparent 60%),
-        radial-gradient(900px 420px at 15% 20%, #1a1245 0%, transparent 60%),
-        radial-gradient(900px 420px at 85% 25%, #0f2f5e 0%, transparent 60%),
-        linear-gradient(180deg,#0a1230 0%, var(--bg) 45%, #020308 100%);
-      min-height:100vh; overflow-x:hidden;
-    }
-    /* PS2 particles */
-    .particles{position:fixed;inset:0;pointer-events:none;opacity:.45;background-image:
-      radial-gradient(2px 2px at 20px 30px,#9ed9ff 50%,transparent 51%),
-      radial-gradient(1.5px 1.5px at 120px 90px,#b6c2ff 50%,transparent 51%),
-      radial-gradient(1px 1px at 220px 160px,#e8f4ff 50%,transparent 51%),
-      radial-gradient(2px 2px at 340px 60px,#8fc2ff 50%,transparent 51%),
-      radial-gradient(1.5px 1.5px at 420px 180px,#9fd0ff 50%,transparent 51%);
-      background-size:420px 260px; animation:drift 30s linear infinite;}
-    @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-260px)}}
-    .scan{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(120,180,255,.03),transparent);background-size:100% 8px;opacity:.35}
-    .wrap{max-width:1100px;margin:0 auto;padding:28px 20px 56px;position:relative}
-    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
-    .brand{display:flex;align-items:center;gap:14px}
-    .logo{
-      width:68px;height:68px;border-radius:18px;display:grid;place-items:center;
-      background:linear-gradient(135deg,#214ab8,#5b3fd1); border:1px solid #7fb2ff66;
-      box-shadow:var(--glow); position:relative; overflow:hidden;
-    }
-    .logo:after{content:"";position:absolute;inset:2px;border-radius:15px;border:1px solid #ffffff1a}
-    .brand h1{margin:0;font-size:34px;letter-spacing:2px;font-weight:700;text-shadow:0 0 26px rgba(120,170,255,.28)}
-    .brand p{margin:4px 0 0;color:var(--muted);font-size:12px;letter-spacing:1.6px}
-    .status-pill{
-      display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;
-      background:#0b1635cc;border:1px solid #3e67b5;color:#cfe2ff;font-size:12px;letter-spacing:.8px;
-      box-shadow:inset 0 0 0 1px #ffffff10;
-    }
-    .dot{width:8px;height:8px;border-radius:50%;background:#6dd6ff;box-shadow:0 0 10px #6dd6ff}
-    .hero{
-      position:relative;overflow:hidden;border-radius:22px;padding:34px 28px;
-      background:linear-gradient(180deg,rgba(17,30,68,.84),rgba(8,13,30,.9));
-      border:1px solid #335aa5; box-shadow:0 18px 50px rgba(0,0,0,.45), inset 0 0 0 1px rgba(150,190,255,.07);
-    }
-    .hero:before{
-      content:""; position:absolute; left:-120px; top:-120px; width:360px; height:360px; border-radius:50%;
-      background:radial-gradient(circle at 30% 30%, rgba(130,200,255,.28), transparent 65%);
-    }
-    .hero:after{
-      content:""; position:absolute; right:-80px; bottom:-120px; width:320px; height:320px; border-radius:50%;
-      background:radial-gradient(circle at 30% 30%, rgba(130,120,255,.22), transparent 68%);
-    }
-    .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--cyan);font-size:12px;letter-spacing:2px;margin-bottom:14px}
-    .eyebrow .line{width:28px;height:1px;background:linear-gradient(90deg,var(--cyan),transparent)}
-    h2{margin:0;font-size:44px;line-height:1.15;max-width:760px;font-weight:700}
-    h2 .accent{color:#9dcbff;text-shadow:0 0 24px rgba(120,170,255,.35)}
-    .sub{margin-top:16px;max-width:760px;color:var(--muted);line-height:1.9;font-size:15px}
-    .actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:28px;align-items:center}
-    .btn{
-      display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:12px;
-      text-decoration:none;font-weight:700;letter-spacing:.3px;border:1px solid transparent;transition:.18s ease;
-      min-height:48px;
-    }
-    .btn svg{width:18px;height:18px;fill:currentColor;flex:0 0 auto}
-    .btn-primary{color:#fff;background:linear-gradient(180deg,#4a8fff,#2457d8);box-shadow:0 0 0 1px #8fc0ff55,0 10px 28px rgba(37,99,235,.35)}
-    .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.07)}
-    .btn-ghost{color:#dceaff;background:rgba(20,35,72,.55);border-color:#446aaf}
-    .btn-ghost:hover{background:rgba(45,72,130,.45)}
-    .meta{margin-top:16px;color:#9cb3da;font-size:12px;line-height:1.9}
-    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:20px}
-    .card{
-      grid-column:span 4; padding:20px; border-radius:16px; background:var(--panel);
-      border:1px solid #2a4a86; box-shadow:inset 0 0 0 1px #ffffff0d; min-height:150px;
-    }
-    .card.wide{grid-column:span 8}
-    .card h3{margin:0 0 12px;font-size:15px;color:#d9e9ff;display:flex;align-items:center;gap:10px}
-    .card h3 .ic{
-      width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
-      background:linear-gradient(180deg,#1a2f62,#12244d);border:1px solid #4a79c9aa;
-    }
-    .card h3 svg{width:16px;height:16px;fill:#a9d3ff}
-    .card p,.card li{margin:0;color:var(--muted);font-size:13px;line-height:1.9}
-    .card ul{margin:0;padding:0 18px 0 0}
-    .warn{color:#ffe2a6}
-    .footer{
-      margin-top:24px;padding:18px 4px;border-top:1px solid #223a6d;color:#89a1c9;
-      font-size:12px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
-    }
-    .footer a{color:#b8d7ff;text-decoration:none}
-    .footer a:hover{text-decoration:underline}
-    @media (max-width:900px){
-      .card,.card.wide{grid-column:span 12}
-      h2{font-size:34px}
-      .top{flex-direction:column;align-items:flex-start}
-    }
-  </style>
-</head>
-<body>
-  <div class="particles"></div>
-  <div class="scan"></div>
-  <div class="wrap">
-    <div class="top">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M7 8.5h3l2 2 2-2h3l-4 4 4 4h-3l-2-2-2 2H7l4-4-4-4Z" fill="#EAF4FF"/>
-            <path d="M3 7.2C3 5.985 3.985 5 5.2 5h13.6C20.015 5 21 5.985 21 7.2v9.6c0 1.215-.985 2.2-2.2 2.2H5.2A2.2 2.2 0 0 1 3 16.8V7.2Z" stroke="#CFE6FF" stroke-width="1.2"/>
-          </svg>
-        </div>
-        <div>
-          <h1>RetroPS2</h1>
-          <p>INDEPENDENT PS2 EMULATOR PROJECT</p>
-        </div>
-      </div>
-      <div class="status-pill"><span class="dot"></span>إصدار تأسيسي Alpha</div>
-    </div>
-
-    <section class="hero">
-      <div class="eyebrow"><span class="line"></span>واجهة تحميل رسمية للمشروع</div>
-      <h2>مشروع محاكي PS2<br><span class="accent">بأساس حقيقي وتطوير تدريجي</span></h2>
-      <p class="sub">
-        RetroPS2 هو مشروع محاكاة PlayStation 2 مستقل مبني من الصفر (C++/Android NDK + Kotlin).
-        هذه النسخة تحتوي على هيكل النواة، واجهة Android، مدير BIOS، مكتبة الألعاب، وجسر JNI حقيقي.
-        <strong>تشغيل الألعاب غير مكتمل حالياً</strong> ويتم عرض الحالة بصراحة بدون أي محاكاة وهمية.
-      </p>
-
-      <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/mouadkennedy2001/RetroPS2/releases/latest">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.59l2.3-2.3a1 1 0 1 1 1.4 1.42l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.42l2.3 2.3V4a1 1 0 0 1 1-1Zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/></svg>
-          تحميل APK (آخر إصدار)
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android.yml">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10.01 10.01 0 0 0 12 2Zm1 5a1 1 0 0 0-2 0v4.59l2.3 2.3a1 1 0 0 0 1.4-1.42L13 10.76V7Z"/></svg>
-          builds الـ CI
-        </a>
-        <a class="btn btn-ghost" href="https://github.com/mouadkennedy2001/RetroPS2">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A12 12 0 0 0 0 12.7c0 5.4 3.44 9.98 8.2 11.6.6.12.82-.27.82-.6v-2.13c-3.34.75-4.04-1.45-4.04-1.45-.55-1.43-1.34-1.8-1.34-1.8-1.1-.77.08-.76.08-.76 1.2.1 1.84 1.27 1.84 1.27 1.08 1.9 2.83 1.35 3.52 1.03.1-.8.42-1.35.76-1.66-2.67-.31-5.48-1.37-5.48-6.1 0-1.35.47-2.45 1.24-3.32-.13-.31-.54-1.58.12-3.3 0 0 1.01-.33 3.3 1.27a11.2 11.2 0 0 1 6.02 0c2.28-1.6 3.29-1.27 3.29-1.27.66 1.72.25 2.99.12 3.3.77.87 1.23 1.97 1.23 3.32 0 4.75-2.81 5.78-5.5 6.09.43.38.82 1.13.82 2.28v3.38c0 .33.21.72.83.6A12.2 12.2 0 0 0 24 12.7 12 12 0 0 0 12 .5Z"/></svg>
-          الكود المصدري
-        </a>
-      </div>
-      <div class="meta">
-        إذا لم يتوفر Release بعد، حمّل APK من صفحة Actions عبر آخر تشغيل ناجح (Artifact: <strong>RetroPS2-debug-apk</strong>).
-      </div>
-    </section>
-
-    <div class="grid">
-      <div class="card">
-        <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></span>ما يعمل حالياً</h3>
-        <ul>
-          <li>واجهة Android كاملة (تنقل بين الأقسام)</li>
-          <li>استيراد BIOS والتحقق الأساسي واختياره</li>
-          <li>استيراد ISO وفحص serial/region بشكل أولي</li>
-          <li>جسر JNI حقيقي ورسائل حالة صادقة</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2 1 21h22L12 2Zm1 15h-2v2h2v-2Zm0-7h-2v5h2v-5Z"/></svg></span>غير مكتمل بعد</h3>
-        <ul>
-          <li>تنفيذ تعليمات EE/IOP الكامل</li>
-          <li>تشغيل ألعاب PS2 فعلياً</li>
-          <li>رسوم GS وصوت SPU2</li>
-          <li>JIT وMemory Cards وSave States</li>
-        </ul>
-      </div>
-
-      <div class="card">
-        <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3V5Zm0 6h18v2H3v-2Zm0 6h18v2H3v-2Z"/></svg></span>الأهداف التقنية</h3>
-        <ul>
-          <li>ARMv7 (armeabi-v7a) كهدف أساسي</li>
-          <li>ARM64 مدعوم بالبناء</li>
-          <li>OpenGL ES 2.0 baseline</li>
-          <li>بدون اعتماد على Vulkan</li>
-        </ul>
-      </div>
-
-      <div class="card wide">
-        <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm0 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm2 10h-4v-1.5h1V12h-1v-1.5h3v5h1V17Z"/></svg></span>مهم (BIOS والألعاب)</h3>
-        <p>
-          <span class="warn">يجب أن توفر BIOS خاص بك بشكل قانوني.</span>
-          المشروع لا يتضمن BIOS ولا يقوم بتحميله، ولا يتضمن ألعاباً تجارية.
-          الملفات التي تستوردها تبقى على جهازك وتُستخدم محلياً.
-        </p>
-      </div>
-
-      <div class="card">
-        <h3><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4V4Zm0 6h10v10H4V10Zm12 0h4v10h-4V10Z"/></svg></span>حالة التطوير</h3>
-        <p>
-          المرحلة الحالية: أساس الذاكرة + هيكل مفسر EE + واجهة Android. التفاصيل الدقيقة في ملف
-          <code>DEVELOPMENT_STATUS.md</code> داخل المستودع.
-        </p>
-      </div>
-    </div>
-
-    <div class="footer">
-      <div>RetroPS2 غير تابع لشركة Sony. جميع العلامات التجارية تعود لأصحابها.</div>
-      <div>
-        <a href="https://github.com/mouadkennedy2001/RetroPS2/blob/main/DEVELOPMENT_STATUS.md">حالة التطوير</a>
-        &nbsp;|&nbsp;
-        <a href="https://github.com/mouadkennedy2001/RetroPS2">GitHub</a>
-      </div>
-    </div>
-  </div>
-</body>
-</html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RetroPS2 | تحميل المشروع</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efede6;--ink:#111;--mute:#66635b;--line:#d9d6cc;--card:#fff;--blue:#3b4bef;--mock:#e3e3f7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#16150f;--ink:#f1efe8;--mute:#a5a298;--line:#35322a;--card:#201f18;--blue:#8791ff;--mock:#1d1f3a;color-scheme:dark}}
+:root[data-theme=dark]{--paper:#16150f;--ink:#f1efe8;--mute:#a5a298;--line:#35322a;--card:#201f18;--blue:#8791ff;--mock:#1d1f3a;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:130px}
+body{background:var(--paper);color:var(--ink);font:400 clamp(16px,1.6vw,18px)/1.8 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-wrap:break-word}
+html[lang=ar] [lang=en],html[lang=en] [lang=ar]:not(html){display:none}
+a{color:inherit}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.page{width:min(1100px,100%);margin:auto;padding:0 clamp(14px,4vw,32px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:16px 0}
+.brand{font-size:22px;direction:ltr}
+.tools{display:flex;flex-wrap:wrap;gap:8px;direction:ltr}
+.tools button{display:flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.tools button[aria-pressed=true]{border-color:var(--blue)}
+nav{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:var(--paper);padding:8px 0;border-bottom:2px solid var(--ink)}
+nav a{text-align:center;text-decoration:none;font-size:14px;padding:8px 2px;background:var(--card);border:1.5px solid var(--line);border-radius:3px}
+nav a:hover{border-color:var(--blue);color:var(--blue)}
+section{padding:clamp(32px,6vw,64px) 0;border-bottom:1px solid var(--ink)}
+.head{display:flex;align-items:flex-end;gap:18px;margin-bottom:28px}
+.head b{font:700 clamp(90px,18vw,190px)/.85 Amiri,serif}
+h2{font:700 clamp(36px,7vw,72px)/1.2 Amiri,serif}
+.cap{font:700 clamp(28px,4vw,44px)/1.4 Amiri,serif;margin-bottom:12px}
+em{font-style:normal;color:var(--blue)}
+.intro,.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;align-items:center}
+.two{align-items:stretch}
+.row,.tags{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:3px;background:transparent;color:var(--ink);font:600 15px/1.5 inherit;font-family:inherit;text-decoration:none}
+.btn.off{background:#b9b9b9;border-color:#b9b9b9;color:#333;cursor:not-allowed}
+.mock{display:grid;place-items:center;padding:28px;background:var(--mock);border-radius:4px}
+.phone{width:min(230px,100%);padding:30px 18px;text-align:center;background:var(--card);border:2px solid var(--ink);border-radius:30px;direction:ltr}
+.phone strong{display:block;font-size:28px}.phone small{color:var(--mute)}
+ul{list-style:none}li{padding:10px 0;border-top:1.5px solid var(--line)}
+.phone ul{margin-top:18px;font-size:14px}
+.card{padding:clamp(18px,3vw,28px);background:var(--card);border:1.5px solid var(--ink);border-radius:6px}
+h3{margin-bottom:10px}
+.card:not(.todo) li::before{content:"✓ ";color:var(--blue)}.todo li::before{content:"○ ";color:var(--mute)}
+.tags{margin-top:0}.tags span{border:1.5px solid var(--ink);border-radius:4px;padding:4px 14px}
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px}
+@media(max-width:420px){.row .btn{width:100%}nav a{font-size:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body><div class="page">
+<header class="top"><strong class="brand">RetroPS2</strong><div class="tools">
+<button data-l="ar" aria-pressed="true"><svg width="21" height="14" viewBox="0 0 30 20" aria-hidden="true"><rect width="15" height="20" fill="#063"/><rect x="15" width="15" height="20" fill="#fff"/><path d="M17.8 6.2a5 5 0 1 0 0 7.6 4 4 0 1 1 0-7.6z" fill="#d21034"/><path d="M16 10l5.700-1.85-3.520 4.850v-6l3.520 4.850z" fill="#d21034"/></svg>العربية</button><button data-l="en" aria-pressed="false"><svg width="21" height="14" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.5"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="7"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="4"/></svg>English</button><button id="th" aria-label="Theme">◐</button></div></header>
+<nav><a href="#s1"><span lang="ar">نبذة</span><span lang="en">About</span></a><a href="#s2"><span lang="ar">الحالة</span><span lang="en">Status</span></a><a href="#s3"><span lang="ar">التقنية</span><span lang="en">Tech</span></a><a href="#s4"><span lang="ar">مهم</span><span lang="en">Important</span></a></nav><main><section id="s1"><div class="head"><b><span lang="ar">١</span><span lang="en">1</span></b><h2><span lang="ar">نبذة</span><span lang="en">About</span></h2></div><div class="intro"><div><p class="cap"><span lang="ar">محاكي لأندرويد <em>يُبنى من الصفر</em></span><span lang="en">An Android emulator <em>built from scratch</em></span></p>
+<p><span lang="ar">مشروع مستقل لمحاكاة PlayStation 2، مكتوب بـ C++ و Kotlin. إصدار Alpha، وتشغيل الألعاب غير مكتمل بعد.</span><span lang="en">An independent PlayStation 2 emulation project written in C++ and Kotlin. It is an Alpha, and it cannot fully run games yet.</span></p>
+<div class="row"><button class="btn off" disabled><span lang="ar">تحميل APK (غير متوفر حالياً)</span><span lang="en">Download APK (not available yet)</span></button><a class="btn" href="https://github.com/mouadkennedy2001/RetroPS2"><span lang="ar">الكود المصدري</span><span lang="en">Source code</span></a></div></div>
+<div class="mock"><div class="phone"><strong>RetroPS2</strong><small>Alpha</small><ul><li>BIOS Manager</li><li><span lang="ar">مكتبة الألعاب</span><span lang="en">Game library</span></li><li>JNI Bridge</li></ul></div></div></div></section><section id="s2"><div class="head"><b><span lang="ar">٢</span><span lang="en">2</span></b><h2><span lang="ar">الحالة</span><span lang="en">Status</span></h2></div><div class="two"><div class="card"><h3><span lang="ar">يعمل حالياً</span><span lang="en">Working now</span></h3><ul><li><span lang="ar">واجهة Android والتنقل بين الأقسام</span><span lang="en">Android interface and navigation</span></li><li><span lang="ar">استيراد BIOS والتحقق الأساسي</span><span lang="en">BIOS import and basic validation</span></li><li><span lang="ar">استيراد ISO وفحص أولي</span><span lang="en">ISO import and early detection</span></li><li><span lang="ar">جسر JNI ورسائل حالة صادقة</span><span lang="en">JNI bridge and honest status messages</span></li></ul></div>
+<div class="card todo"><h3><span lang="ar">غير مكتمل بعد</span><span lang="en">Not finished yet</span></h3><ul><li><span lang="ar">تنفيذ تعليمات EE و IOP</span><span lang="en">EE and IOP execution</span></li><li><span lang="ar">تشغيل الألعاب فعلياً</span><span lang="en">Actually running games</span></li><li><span lang="ar">رسوم GS وصوت SPU2</span><span lang="en">GS graphics and SPU2 audio</span></li><li><span lang="ar">JIT وبطاقات الذاكرة وحفظ الحالة</span><span lang="en">JIT, memory cards and save states</span></li></ul></div></div></section><section id="s3"><div class="head"><b><span lang="ar">٣</span><span lang="en">3</span></b><h2><span lang="ar">التقنية</span><span lang="en">Tech</span></h2></div><div class="tags"><span>ARMv7</span><span>ARM64</span><span>OpenGL ES 2.0</span><span><span lang="ar">بدون Vulkan</span><span lang="en">No Vulkan</span></span></div>
+<p><span lang="ar">المرحلة الحالية: أساس الذاكرة وهيكل مفسر EE وواجهة Android.</span><span lang="en">Current stage: memory foundation, EE interpreter skeleton and Android interface.</span></p>
+<a href="https://github.com/mouadkennedy2001/RetroPS2/blob/main/DEVELOPMENT_STATUS.md"><span lang="ar">ملف حالة التطوير</span><span lang="en">Development status file</span></a></section><section id="s4"><div class="head"><b><span lang="ar">٤</span><span lang="en">4</span></b><h2><span lang="ar">مهم</span><span lang="en">Important</span></h2></div><p class="card"><span lang="ar">يجب أن توفّر ملف BIOS الخاص بك بشكل قانوني. المشروع لا يتضمن BIOS ولا ألعاباً تجارية، وملفاتك تبقى على جهازك.</span><span lang="en">You must provide your own legally obtained BIOS. The project ships no BIOS or commercial games, and your files stay on your device.</span></p></section></main>
+<footer><span lang="ar">RetroPS2 غير تابع لشركة Sony. جميع العلامات التجارية تعود لأصحابها.</span><span lang="en">RetroPS2 is not affiliated with Sony. All trademarks belong to their owners.</span></footer>
+</div><script>
+const h=document.documentElement,bs=document.querySelectorAll('[data-l]');
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function lang(l){h.lang=l;h.dir=l==='en'?'ltr':'rtl';document.title=l==='en'?'RetroPS2 | Download':'RetroPS2 | تحميل المشروع';bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));put('lang',l)}
+bs.forEach(b=>b.onclick=()=>lang(b.dataset.l));
+if(get('lang')==='en')lang('en');
+if(get('theme'))h.dataset.theme=get('theme');
+document.getElementById('th').onclick=()=>{const d=h.dataset.theme?h.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;h.dataset.theme=d?'light':'dark';put('theme',h.dataset.theme)};
+</script></body></html>
