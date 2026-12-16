@@ -3,6 +3,8 @@
 #include "loader/iso_loader.h"
 #include <fstream>
 #include <vector>
+#include <cstring>
+#include <algorithm>
 
 namespace retrops2::system {
 
@@ -83,16 +85,39 @@ void Emulator::resume() { /* no-op until running is possible */ }
 void Emulator::reset() { status_.state = status_.biosPath.empty() ? EmulatorState::Ready : EmulatorState::BiosLoaded; status_.gamePath.clear(); }
 void Emulator::stop() { status_.state = status_.biosPath.empty() ? EmulatorState::Ready : EmulatorState::BiosLoaded; status_.gamePath.clear(); status_.fps = 0; status_.speedPercent = 0; }
 
+void Emulator::pushTrace(uint32_t pc, uint32_t instr, bool ok, const std::string& note) {
+    TraceEntry e{};
+    e.pc = pc;
+    e.instr = instr;
+    e.ok = ok;
+    std::memset(e.note, 0, sizeof(e.note));
+    std::strncpy(e.note, note.c_str(), sizeof(e.note) - 1);
+    trace_.push_back(e);
+    if (trace_.size() > traceMax_) {
+        trace_.erase(trace_.begin(), trace_.begin() + (trace_.size() - traceMax_));
+    }
+}
+
+std::vector<Emulator::TraceEntry> Emulator::lastTrace(size_t maxItems) const {
+    if (maxItems >= trace_.size()) return trace_;
+    const size_t start = trace_.size() - maxItems;
+    return std::vector<TraceEntry>(trace_.begin() + static_cast<std::vector<TraceEntry>::difference_type>(start), trace_.end());
+}
+
 int Emulator::stepEE(int steps) {
     if (steps <= 0) return 0;
     int done = 0;
     for (int i = 0; i < steps; ++i) {
+        uint32_t pc = ee_.regs().pc;
+        uint32_t instr = memory_.read32(pc);
         auto r = ee_.step();
         if (!r.ok) {
             status_.state = EmulatorState::Error;
             status_.lastError = r.error;
+            pushTrace(pc, instr, false, r.error);
             break;
         }
+        pushTrace(pc, instr, true, "");
         done++;
     }
     return done;
@@ -102,16 +127,18 @@ int Emulator::runEEUntilError(int maxSteps) {
     if (maxSteps <= 0) return 0;
     int done = 0;
     for (int i = 0; i < maxSteps; ++i) {
+        uint32_t pc = ee_.regs().pc;
+        uint32_t instr = memory_.read32(pc);
         auto r = ee_.step();
         if (!r.ok) {
             status_.state = EmulatorState::Error;
             status_.lastError = r.error;
+            pushTrace(pc, instr, false, r.error);
             break;
         }
+        // keep trace lighter for bulk runs: record only every 1024th + errors (errors handled above)
+        if ((done % 1024) == 0) pushTrace(pc, instr, true, "run");
         done++;
-    }
-    if (done == maxSteps && status_.state != EmulatorState::Error) {
-        // stopped due to limit, keep state as-is
     }
     return done;
 }

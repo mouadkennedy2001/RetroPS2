@@ -98,9 +98,10 @@ CI also builds the APK automatically on push (see `.github/workflows/android.yml
 - [x] EE stepping diagnostic path (`stepEE`) + ELF execution smoke test.
 - [x] Android Diagnostics screen (load ELF / step / show last error).
 - [x] Real settings persistence (renderer/resolution/aspect/frame limit/vsync/audio sync flags).
-- [x] Expand EE instruction coverage (more ALU/load/store/branch/syscall/cop0 stubs).
-- [x] Proper MIPS delay-slot execution (branch/jump delay slot executed; branch-in-delay-slot still unsupported/explicit error).
+- [x] Expand EE instruction coverage (more ALU/load/store/branch/syscall/cop0 stubs; added SLLV/SRLV/SRAV/MULT/DIV/ADD/SUB aliases/BLTZAL/BGEZAL).
+- [x] Proper MIPS delay-slot execution (branch/jump delay slot executed; branch-not-taken also executes delay slot; branch-in-delay-slot still unsupported/explicit error).
 - [x] JNI/Diagnostics CPU state exposure (PC/regs/last error) for BIOS/ELF stepping.
+- [x] Trace ring buffer + JNI/Diagnostics trace view (useful for BIOS boot failure diagnosis).
 - [ ] Full COP0/MMU/exception model.
 - [ ] BIOS boot execution diagnostics on real BIOS image (user-supplied).
 

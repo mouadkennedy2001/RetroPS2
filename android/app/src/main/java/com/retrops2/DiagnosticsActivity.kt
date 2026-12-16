@@ -52,6 +52,7 @@ class DiagnosticsActivity : AppCompatActivity() {
             append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
         })
         layout.addView(btn("Show CPU state") { append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable") })
+        layout.addView(btn("Show trace (last 32)") { append(safe { NativeBridge.nativeGetTrace(32) } ?: "trace unavailable") })
         layout.addView(btn("Show last error") { append("lastError=${safe { NativeBridge.nativeGetLastError() }}") })
         layout.addView(out)
 

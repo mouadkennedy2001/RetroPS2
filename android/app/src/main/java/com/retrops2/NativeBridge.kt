@@ -51,6 +51,7 @@ object NativeBridge {
     external fun nativeRunEEUntilError(maxSteps: Int): Int
     external fun nativeGetLastError(): String
     external fun nativeGetCpuState(): String
+    external fun nativeGetTrace(maxItems: Int): String
 
     // Renderer
     external fun nativeSetRenderer(renderer: Int): Boolean // 0=auto,1=sw,2=gles2,3=gles3

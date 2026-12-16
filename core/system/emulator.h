@@ -3,6 +3,7 @@
 
 #include <string>
 #include <cstdint>
+#include <vector>
 #include "core/memory/memory.h"
 #include "core/ee/ee_interpreter.h"
 #include "loader/elf_loader.h"
@@ -61,12 +62,19 @@ public:
     uint32_t eePc() const { return ee_.regs().pc; }
     uint32_t eeReg(uint32_t idx) const { return ee_.regs().gpr[idx & 31]; }
 
+    struct TraceEntry { uint32_t pc; uint32_t instr; bool ok; char note[48]; };
+    std::vector<TraceEntry> lastTrace(size_t maxItems = 64) const;
+
     EmulatorStatus status() const;
 
 private:
+    void pushTrace(uint32_t pc, uint32_t instr, bool ok, const std::string& note);
+
     EmulatorStatus status_;
     retrops2::memory::Memory memory_;
     retrops2::ee::EEInterpreter ee_;
+    std::vector<TraceEntry> trace_;
+    size_t traceMax_ = 256;
 };
 
 } // namespace retrops2::system

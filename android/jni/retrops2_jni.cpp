@@ -255,6 +255,19 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetCpuState(JNIEn
     return env->NewStringUTF(buf);
 }
 
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetTrace(JNIEnv* env, jobject, jint maxItems) {
+    auto trace = g_emulator.lastTrace((size_t)maxItems);
+    std::string out;
+    char line[160];
+    for (const auto& e : trace) {
+        snprintf(line, sizeof(line), "pc=0x%08X instr=0x%08X %s %s\n",
+                 (unsigned)e.pc, (unsigned)e.instr, e.ok ? "OK" : "ERR", e.note);
+        out += line;
+    }
+    if (out.empty()) out = "(no trace)";
+    return env->NewStringUTF(out.c_str());
+}
+
 JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeSetRenderer(JNIEnv*, jobject, jint renderer) {
     // Record selection; actual renderer init will be wired when backends exist.
     switch (renderer) {

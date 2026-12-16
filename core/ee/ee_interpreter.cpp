@@ -1,5 +1,7 @@
 #include "core/ee/ee_interpreter.h"
 #include <sstream>
+#include <climits>
+#include <cstdint>
 
 namespace retrops2::ee {
 
@@ -49,21 +51,28 @@ StepResult EEInterpreter::step() {
         if (instr2 == 0) return true; // NOP
         if (op2 == 0x00) {
             switch (fn2) {
-                case 0x00: setReg(rd2, getReg(rt2) << sh2); return true;
-                case 0x02: setReg(rd2, getReg(rt2) >> sh2); return true;
-                case 0x03: setReg(rd2, static_cast<uint32_t>(static_cast<int32_t>(getReg(rt2)) >> sh2)); return true;
+                case 0x00: setReg(rd2, getReg(rt2) << sh2); return true; // SLL
+                case 0x02: setReg(rd2, getReg(rt2) >> sh2); return true; // SRL
+                case 0x03: setReg(rd2, static_cast<uint32_t>(static_cast<int32_t>(getReg(rt2)) >> sh2)); return true; // SRA
+                case 0x04: setReg(rd2, getReg(rt2) << (getReg(rs2) & 31)); return true; // SLLV
+                case 0x06: setReg(rd2, getReg(rt2) >> (getReg(rs2) & 31)); return true; // SRLV
+                case 0x07: setReg(rd2, static_cast<uint32_t>(static_cast<int32_t>(getReg(rt2)) >> (getReg(rs2) & 31))); return true; // SRAV
                 case 0x08: return takeBranch(getReg(rs2)); // JR
                 case 0x09: setReg(rd2 == 0 ? 31 : rd2, pc2 + 8); return takeBranch(getReg(rs2)); // JALR
                 case 0x0C: r.ok=false; r.error="SYSCALL encountered (not implemented)."; return false;
                 case 0x0D: r.ok=false; r.error="BREAK encountered (not implemented)."; return false;
-                case 0x10: setReg(rd2, regs_.hi); return true;
-                case 0x11: regs_.hi = getReg(rs2); return true;
-                case 0x12: setReg(rd2, regs_.lo); return true;
-                case 0x13: regs_.lo = getReg(rs2); return true;
-                case 0x19: { uint64_t p=(uint64_t)getReg(rs2)*(uint64_t)getReg(rt2); regs_.lo=(uint32_t)p; regs_.hi=(uint32_t)(p>>32); return true; }
-                case 0x1B: { uint32_t d=getReg(rt2); if(d==0){regs_.lo=0xFFFFFFFFu; regs_.hi=getReg(rs2);} else {regs_.lo=getReg(rs2)/d; regs_.hi=getReg(rs2)%d;} return true; }
-                case 0x21: setReg(rd2, getReg(rs2)+getReg(rt2)); return true;
-                case 0x23: setReg(rd2, getReg(rs2)-getReg(rt2)); return true;
+                case 0x10: setReg(rd2, regs_.hi); return true; // MFHI
+                case 0x11: regs_.hi = getReg(rs2); return true; // MTHI
+                case 0x12: setReg(rd2, regs_.lo); return true; // MFLO
+                case 0x13: regs_.lo = getReg(rs2); return true; // MTLO
+                case 0x18: { int64_t p=(int64_t)(int32_t)getReg(rs2)*(int64_t)(int32_t)getReg(rt2); regs_.lo=(uint32_t)p; regs_.hi=(uint32_t)((uint64_t)p>>32); return true; } // MULT
+                case 0x19: { uint64_t p=(uint64_t)getReg(rs2)*(uint64_t)getReg(rt2); regs_.lo=(uint32_t)p; regs_.hi=(uint32_t)(p>>32); return true; } // MULTU
+                case 0x1A: { int32_t a=(int32_t)getReg(rs2), b=(int32_t)getReg(rt2); if(b==0){regs_.lo=(a<0)?1u:0xFFFFFFFFu; regs_.hi=(uint32_t)a;} else if(a==INT32_MIN && b==-1){regs_.lo=(uint32_t)a; regs_.hi=0;} else {regs_.lo=(uint32_t)(a/b); regs_.hi=(uint32_t)(a%b);} return true; } // DIV
+                case 0x1B: { uint32_t d=getReg(rt2); if(d==0){regs_.lo=0xFFFFFFFFu; regs_.hi=getReg(rs2);} else {regs_.lo=getReg(rs2)/d; regs_.hi=getReg(rs2)%d;} return true; } // DIVU
+                case 0x20: // ADD (no overflow trap in this simplified model)
+                case 0x21: setReg(rd2, getReg(rs2)+getReg(rt2)); return true; // ADDU
+                case 0x22: // SUB
+                case 0x23: setReg(rd2, getReg(rs2)-getReg(rt2)); return true; // SUBU
                 case 0x24: setReg(rd2, getReg(rs2)&getReg(rt2)); return true;
                 case 0x25: setReg(rd2, getReg(rs2)|getReg(rt2)); return true;
                 case 0x26: setReg(rd2, getReg(rs2)^getReg(rt2)); return true;
@@ -80,6 +89,8 @@ StepResult EEInterpreter::step() {
             const uint32_t target = pc2 + 4 + ((uint32_t)simm2 << 2);
             if (rt2 == 0x00) { if ((int32_t)getReg(rs2) < 0) return takeBranch(target); return noTakeBranch(); } // BLTZ
             if (rt2 == 0x01) { if ((int32_t)getReg(rs2) >= 0) return takeBranch(target); return noTakeBranch(); } // BGEZ
+            if (rt2 == 0x10) { setReg(31, pc2 + 8); if ((int32_t)getReg(rs2) < 0) return takeBranch(target); return noTakeBranch(); } // BLTZAL
+            if (rt2 == 0x11) { setReg(31, pc2 + 8); if ((int32_t)getReg(rs2) >= 0) return takeBranch(target); return noTakeBranch(); } // BGEZAL
             std::ostringstream oss; oss<<"Unimplemented REGIMM rt=0x"<<std::hex<<rt2<<" at pc=0x"<<pc2; r.ok=false; r.error=oss.str(); return false;
         } else {
             const uint32_t target = pc2 + 4 + ((uint32_t)simm2 << 2);
