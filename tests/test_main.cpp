@@ -638,6 +638,35 @@ static void test_emulator_sif_dmac_mmio_stub() {
     CHECK(emu.eeReg(5) == 0x12345678u, "SIF_MSMAIL MMIO readback works");
 }
 
+static void test_emulator_mmio_top_summary() {
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "emulator init for MMIO top summary");
+    emu.setMmioLogging(true);
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,20); write_u32le(elf,ph+20,20);
+    // loop: read INTC_STAT twice then branch back (simple polling pattern)
+    write_u32le(elf,0x80,0x3C011000); // LUI r1,0x1000
+    write_u32le(elf,0x84,0x3421F000); // ORI r1,r1,0xF000
+    write_u32le(elf,0x88,0x8C220000); // LW r2,0(r1)  (INTC_STAT)
+    write_u32le(elf,0x8C,0x8C230000); // LW r3,0(r1)
+    write_u32le(elf,0x90,0x08000422); // J 0x00100088
+    const char* path = "tmp_mmio_top.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+    CHECK(emu.loadElf(path), "emulator loads MMIO top ELF");
+    std::remove(path);
+    emu.stepEE(12); // executes setup + several poll iterations
+    std::string log = emu.mmioLogText(8);
+    CHECK(log.find("mmio_top:") != std::string::npos, "MMIO log includes top summary");
+    CHECK(log.find("INTC_STAT") != std::string::npos, "MMIO top includes INTC_STAT name");
+}
+
 static void test_emulator_intc_mmio_wired() {
     // ELF writes INTC_MASK via MMIO then reads it back.
     std::vector<uint8_t> elf(0x100, 0);
@@ -784,6 +813,7 @@ int main() {
     test_memory_intc_mmio_handler();
     test_timer_mmio_regs();
     test_emulator_mmio_log_names();
+    test_emulator_mmio_top_summary();
     test_emulator_sif_dmac_mmio_stub();
     test_emulator_intc_mmio_wired();
     test_emulator_exception_does_not_poison_status();

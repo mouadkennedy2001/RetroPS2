@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <algorithm>
 #include <unordered_map>
+#include <utility>
+#include <string>
 
 namespace retrops2::system {
 
@@ -373,6 +375,41 @@ std::string Emulator::mmioLogText(size_t maxItems) const {
     const size_t start = (total > maxItems) ? (total - maxItems) : 0;
     std::snprintf(line, sizeof(line), "mmio_count=%u dropped=%u\n", (unsigned)total, (unsigned)memory_.mmioLogDropped());
     out += line;
+
+    // Top accessed MMIO addresses (helps identify BIOS polling loops).
+    struct TopKey { uint32_t addr; bool write; };
+    struct TopVal { uint32_t count; std::string name; };
+    std::vector<std::pair<TopKey, TopVal>> tops;
+    // small N log; linear scan is fine.
+    for (const auto& a : log) {
+        bool found = false;
+        for (auto& kv : tops) {
+            if (kv.first.addr == a.address && kv.first.write == a.write) {
+                kv.second.count++;
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            const char* nm = mmioName(a.address);
+            tops.push_back({{a.address, a.write}, {1u, nm ? std::string(nm) : std::string()}});
+        }
+    }
+    std::sort(tops.begin(), tops.end(), [](const auto& a, const auto& b){ return a.second.count > b.second.count; });
+    const size_t topN = tops.size() < 5 ? tops.size() : 5;
+    if (topN > 0) {
+        out += "mmio_top:\n";
+        for (size_t i = 0; i < topN; ++i) {
+            const auto& kv = tops[i];
+            if (!kv.second.name.empty()) {
+                std::snprintf(line, sizeof(line), "  %s %s x%u\n", kv.first.write ? "WR" : "RD", kv.second.name.c_str(), (unsigned)kv.second.count);
+            } else {
+                std::snprintf(line, sizeof(line), "  %s 0x%08X x%u\n", kv.first.write ? "WR" : "RD", (unsigned)kv.first.addr, (unsigned)kv.second.count);
+            }
+            out += line;
+        }
+    }
+
     for (size_t i = start; i < total; ++i) {
         const auto& a = log[i];
         const char* name = mmioName(a.address);
