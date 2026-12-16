@@ -10,6 +10,9 @@ EEInterpreter::EEInterpreter(retrops2::memory::Memory& mem) : mem_(mem) {}
 void EEInterpreter::reset(uint32_t pc) {
     regs_ = EERegisters{};
     regs_.pc = pc;
+    // Minimal COP0 defaults (very rough, not full PS2 accuracy)
+    regs_.cop0[15] = 0x00002E20; // PRId (placeholder)
+    regs_.cop0[12] = 0x70400004; // Status (placeholder: ERL-like bits cleared-ish; just non-zero)
 }
 
 void EEInterpreter::setReg(uint32_t idx, uint32_t value) {
@@ -59,8 +62,14 @@ StepResult EEInterpreter::step() {
                 case 0x07: setReg(rd2, static_cast<uint32_t>(static_cast<int32_t>(getReg(rt2)) >> (getReg(rs2) & 31))); return true; // SRAV
                 case 0x08: return takeBranch(getReg(rs2)); // JR
                 case 0x09: setReg(rd2 == 0 ? 31 : rd2, pc2 + 8); return takeBranch(getReg(rs2)); // JALR
-                case 0x0C: r.ok=false; r.error="SYSCALL encountered (not implemented)."; return false;
-                case 0x0D: r.ok=false; r.error="BREAK encountered (not implemented)."; return false;
+                case 0x0C: // SYSCALL
+                    regs_.cop0[14] = pc2; // EPC (simplified)
+                    regs_.cop0[13] = (regs_.cop0[13] & ~0x7Cu) | (8u << 2); // Cause.ExcCode=SYSCALL
+                    r.ok=false; r.error="SYSCALL encountered (not implemented, EPC/Cause recorded)."; return false;
+                case 0x0D: // BREAK
+                    regs_.cop0[14] = pc2;
+                    regs_.cop0[13] = (regs_.cop0[13] & ~0x7Cu) | (9u << 2); // Cause.ExcCode=BREAK
+                    r.ok=false; r.error="BREAK encountered (not implemented, EPC/Cause recorded)."; return false;
                 case 0x10: setReg(rd2, regs_.hi); return true; // MFHI
                 case 0x11: regs_.hi = getReg(rs2); return true; // MTHI
                 case 0x12: setReg(rd2, regs_.lo); return true; // MFLO
@@ -81,10 +90,40 @@ StepResult EEInterpreter::step() {
                 case 0x2B: setReg(rd2, (getReg(rs2) < getReg(rt2))?1u:0u); return true;
                 default: { std::ostringstream oss; oss<<"Unimplemented SPECIAL funct=0x"<<std::hex<<fn2<<" at pc=0x"<<pc2; r.ok=false; r.error=oss.str(); return false; }
             }
-        } else if (op2 == 0x10) { // COP0 minimal stub
-            if (rs2 == 0x00) { setReg(rt2, 0); return true; } // MFC0
-            if (rs2 == 0x04) { return true; } // MTC0 ignore
-            std::ostringstream oss; oss<<"Unimplemented COP0 rs=0x"<<std::hex<<rs2<<" at pc=0x"<<pc2; r.ok=false; r.error=oss.str(); return false;
+        } else if (op2 == 0x10) { // COP0 minimal
+            if (rs2 == 0x00) { // MFC0
+                uint32_t rdSel = rd2; // rd field is COP0 reg; sel in funct low bits ignored for now
+                setReg(rt2, regs_.cop0[rdSel & 31]);
+                return true;
+            }
+            if (rs2 == 0x04) { // MTC0
+                uint32_t rdSel = rd2;
+                regs_.cop0[rdSel & 31] = getReg(rt2);
+                return true;
+            }
+            if (rs2 == 0x10) { // CO functions (ERET/DI/EI etc.)
+                const uint32_t fn = fn2;
+                if (fn == 0x18) { // ERET (simplified)
+                    // Return from exception: use EPC if set, else just continue.
+                    uint32_t epc = regs_.cop0[14];
+                    if (epc == 0) epc = pc2 + 4;
+                    if (!allowBranch) { r.ok=false; r.error="ERET in delay slot not supported."; return false; }
+                    didBranch = true; branchTarget = epc; r.branched = true;
+                    return true;
+                }
+                if (instr2 == 0x42000038) { // DI (R5900)
+                    regs_.cop0[12] &= ~0x10000u; // clear EIE bit (approx)
+                    return true;
+                }
+                if (instr2 == 0x42000039) { // EI (R5900)
+                    regs_.cop0[12] |= 0x10000u;
+                    return true;
+                }
+                // TLB/other COP0 ops: stub as no-op for now
+                return true;
+            }
+            // BC0 and others: stub no-op
+            return true;
         } else if (op2 == 0x01) { // REGIMM
             const uint32_t target = pc2 + 4 + ((uint32_t)simm2 << 2);
             if (rt2 == 0x00) { if ((int32_t)getReg(rs2) < 0) return takeBranch(target); return noTakeBranch(); } // BLTZ

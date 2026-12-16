@@ -102,7 +102,8 @@ CI also builds the APK automatically on push (see `.github/workflows/android.yml
 - [x] Proper MIPS delay-slot execution (branch/jump delay slot executed; branch-not-taken also executes delay slot; branch-in-delay-slot still unsupported/explicit error).
 - [x] JNI/Diagnostics CPU state exposure (PC/regs/last error) for BIOS/ELF stepping.
 - [x] Trace ring buffer + JNI/Diagnostics trace view (useful for BIOS boot failure diagnosis).
-- [ ] Full COP0/MMU/exception model.
+- [x] Minimal COP0 register file (MFC0/MTC0/ERET/DI/EI stubs) + EPC/Cause recorded on SYSCALL/BREAK.
+- [ ] Full COP0/MMU/exception model (TLB/cache/privilege/accurate exception vectors).
 - [ ] BIOS boot execution diagnostics on real BIOS image (user-supplied).
 
 ### Milestone 3 (next - boot/loop)

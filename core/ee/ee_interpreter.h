@@ -14,6 +14,7 @@ struct EERegisters {
     uint32_t hi = 0;
     uint32_t lo = 0;
     uint64_t cycles = 0;
+    std::array<uint32_t, 32> cop0{}; // minimal COP0 (0=Index,12=Status,13=Cause,14=EPC,15=PRId,... simplified)
 };
 
 struct StepResult {

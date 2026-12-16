@@ -61,6 +61,7 @@ public:
 
     uint32_t eePc() const { return ee_.regs().pc; }
     uint32_t eeReg(uint32_t idx) const { return ee_.regs().gpr[idx & 31]; }
+    uint32_t eeCop0(uint32_t idx) const { return ee_.regs().cop0[idx & 31]; }
 
     struct TraceEntry { uint32_t pc; uint32_t instr; bool ok; char note[48]; };
     std::vector<TraceEntry> lastTrace(size_t maxItems = 64) const;

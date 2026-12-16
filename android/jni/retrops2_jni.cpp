@@ -244,14 +244,17 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetLastError(JNIE
 }
 
 JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetCpuState(JNIEnv* env, jobject) {
-    char buf[256];
+    char buf[320];
     const auto& st = g_emulator.status();
     unsigned int pc = (unsigned int)g_emulator.eePc();
     unsigned int v0 = (unsigned int)g_emulator.eeReg(2);
     unsigned int v1 = (unsigned int)g_emulator.eeReg(3);
     unsigned int ra = (unsigned int)g_emulator.eeReg(31);
-    snprintf(buf, sizeof(buf), "state=%d pc=0x%08X v0=0x%08X v1=0x%08X ra=0x%08X err=%s",
-             (int)st.state, pc, v0, v1, ra, st.lastError.c_str());
+    unsigned int epc = (unsigned int)g_emulator.eeCop0(14);
+    unsigned int cause = (unsigned int)g_emulator.eeCop0(13);
+    unsigned int sr = (unsigned int)g_emulator.eeCop0(12);
+    snprintf(buf, sizeof(buf), "state=%d pc=0x%08X v0=0x%08X v1=0x%08X ra=0x%08X epc=0x%08X cause=0x%08X sr=0x%08X err=%s",
+             (int)st.state, pc, v0, v1, ra, epc, cause, sr, st.lastError.c_str());
     return env->NewStringUTF(buf);
 }
 
