@@ -1,6 +1,7 @@
 #ifndef RETROPS2_CORE_SPU2_SPU2_H
 #define RETROPS2_CORE_SPU2_SPU2_H
 
+#include <cstddef>
 #include <cstdint>
 
 namespace retrops2 {

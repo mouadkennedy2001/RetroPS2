@@ -47,10 +47,10 @@ set(CORE_SOURCES
 )
 
 # Main shared library loaded by Android via System.loadLibrary("retrops2_core")
-add_library(retrops2_core SHARED
-    ${CORE_SOURCES}
-    android/jni/retrops2_jni.cpp
-)
+if(ANDROID)
+    list(APPEND CORE_SOURCES android/jni/retrops2_jni.cpp)
+endif()
+add_library(retrops2_core SHARED ${CORE_SOURCES})
 
 target_include_directories(retrops2_core PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}

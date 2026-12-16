@@ -1,6 +1,7 @@
 #ifndef RETROPS2_CORE_IOP_IOP_H
 #define RETROPS2_CORE_IOP_IOP_H
 
+#include <array>
 #include <cstdint>
 
 namespace retrops2 {
