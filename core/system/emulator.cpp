@@ -263,7 +263,8 @@ std::string Emulator::mmioLogText(size_t maxItems) const {
     out += line;
     for (size_t i = start; i < total; ++i) {
         const auto& a = log[i];
-        std::snprintf(line, sizeof(line), "%s pc=0x%08X addr=0x%08X size=%u value=0x%08X\n",
+        std::snprintf(line, sizeof(line), "%s %s pc=0x%08X addr=0x%08X size=%u value=0x%08X\n",
+            a.known ? "K" : "U",
             a.write ? "WR" : "RD",
             (unsigned)a.pc, (unsigned)a.address, (unsigned)a.size, (unsigned)a.value);
         out += line;

@@ -457,21 +457,31 @@ static void test_mmio_logging_records_unmapped_access() {
     retrops2::memory::Memory mem;
     mem.setMmioLogging(true);
     mem.setDebugPc(0xBFC00000u);
-    // Unmapped read/write should be logged.
-    (void)mem.read32(0x1000F000u); // unmapped MMIO-like address
+    // Known MMIO stub read/write should be logged as known.
+    (void)mem.read32(0x1000F000u);
     mem.write32(0x1000F010u, 0x12345678u);
     // Mapped RAM should not be logged.
     mem.write32(0x00001000u, 0x99u);
     (void)mem.read32(0x00001000u);
 
-    CHECK(mem.mmioLog().size() == 2, "MMIO log records only unmapped accesses");
+    CHECK(mem.mmioLog().size() == 2, "MMIO log records only unmapped/MMIO accesses");
     if (mem.mmioLog().size() >= 2) {
         const auto& r = mem.mmioLog()[0];
         const auto& w = mem.mmioLog()[1];
-        CHECK(!r.write && r.address == 0x1000F000u && r.size == 4 && r.pc == 0xBFC00000u, "MMIO log captures unmapped read");
-        CHECK(w.write && w.address == 0x1000F010u && w.value == 0x12345678u && w.size == 4, "MMIO log captures unmapped write");
+        CHECK(!r.write && r.address == 0x1000F000u && r.size == 4 && r.pc == 0xBFC00000u && r.known, "MMIO log captures known MMIO read");
+        CHECK(w.write && w.address == 0x1000F010u && w.value == 0x12345678u && w.size == 4 && w.known, "MMIO log captures known MMIO write");
     }
     CHECK(mem.mmioLogDropped() == 0, "MMIO log drop count is zero");
+
+    // Known MMIO stub retains written value (simple register-file behavior).
+    mem.setMmioLogging(false);
+    CHECK(mem.read32(0x1000F010u) == 0x12345678u, "MMIO stub retains written value");
+
+    // Unknown unmapped address returns 0 and is logged as unknown.
+    mem.clearMmioLog();
+    mem.setMmioLogging(true);
+    (void)mem.read32(0xDEADB000u);
+    CHECK(mem.mmioLog().size() == 1 && mem.mmioLog()[0].known == false, "Unknown unmapped access logged as unknown");
 
     mem.clearMmioLog();
     CHECK(mem.mmioLog().empty(), "MMIO log clear works");

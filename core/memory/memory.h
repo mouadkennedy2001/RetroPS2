@@ -6,6 +6,7 @@
 #include <vector>
 #include <array>
 #include <string>
+#include <unordered_map>
 
 namespace retrops2::memory {
 
@@ -52,7 +53,10 @@ public:
     size_t mmioLogDropped() const { return mmioLogDropped_; }
 
 private:
-    void logMmio(uint32_t address, uint32_t value, uint8_t size, bool write) const;
+    void logMmio(uint32_t address, uint32_t value, uint8_t size, bool write, bool known) const;
+    bool isKnownMmio(uint32_t phys) const;
+    bool mmioStubRead(uint32_t phys, uint32_t& value, uint8_t size) const;
+    bool mmioStubWrite(uint32_t phys, uint32_t value, uint8_t size);
 
     std::vector<uint8_t> ram_;
     std::array<uint8_t, SCRATCHPAD_SIZE> scratch_{};
@@ -63,6 +67,7 @@ private:
     size_t mmioLogMax_ = 1024;
     mutable size_t mmioLogDropped_ = 0;
     mutable std::vector<MmioAccess> mmioLog_;
+    std::unordered_map<uint32_t, uint32_t> mmioStubRegs_;
 
     static uint32_t normalize(uint32_t address);
     const uint8_t* mapRead(uint32_t address, uint32_t& offset, uint32_t& size) const;
