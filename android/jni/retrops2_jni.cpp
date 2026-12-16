@@ -7,6 +7,10 @@
 #include <sstream>
 #include <android/log.h>
 
+#include "bios/bios_validator.h"
+#include "loader/iso_loader.h"
+#include "core/system/emulator.h"
+
 #define LOG_TAG "RetroPS2-JNI"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
@@ -15,6 +19,7 @@ static std::string g_activeRenderer = "none";
 static bool g_running = false;
 static std::string g_loadedIso;
 static std::string g_lastError;
+static retrops2::system::Emulator g_emulator;
 
 static jclass findClass(JNIEnv* env, const char* name) {
     jclass local = env->FindClass(name);
@@ -29,8 +34,7 @@ Java_com_retrops2_NativeBridge_nativeInit(JNIEnv*, jobject) {
     LOGI("nativeInit called");
     g_running = false;
     g_lastError.clear();
-    // Core subsystems are stubs at this stage; initialization is real but minimal.
-    return JNI_TRUE;
+    return g_emulator.init() ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT void JNICALL
@@ -38,6 +42,7 @@ Java_com_retrops2_NativeBridge_nativeShutdown(JNIEnv*, jobject) {
     LOGI("nativeShutdown called");
     g_running = false;
     g_loadedIso.clear();
+    g_emulator.shutdown();
 }
 
 JNIEXPORT jstring JNICALL
@@ -83,50 +88,13 @@ Java_com_retrops2_NativeBridge_nativeValidateBios(JNIEnv* env, jobject, jstring 
     std::string path(pathC);
     env->ReleaseStringUTFChars(pathJ, pathC);
 
-    bool valid = false;
-    std::string region = "Unknown";
-    std::string version = "Unknown";
-    std::string error;
-
-    std::ifstream f(path, std::ios::binary | std::ios::ate);
-    if (!f) {
-        error = "Cannot open file";
-    } else {
-        std::streamsize size = f.tellg();
-        f.seekg(0, std::ios::beg);
-        const std::streamsize k512 = 512 * 1024;
-        const std::streamsize k1m = 1024 * 1024;
-        const std::streamsize k2m = 2 * 1024 * 1024;
-        const std::streamsize k4m = 4 * 1024 * 1024;
-        bool sizeOk = (size == k512 || size == k1m || size == k2m || size == k4m);
-        if (!sizeOk) {
-            error = "Invalid BIOS size. Expected 512KB, 1MB, 2MB, or 4MB.";
-        } else {
-            // Read header for heuristics
-            std::vector<uint8_t> buf((size_t)std::min<std::streamsize>(size, 256 * 1024));
-            if (f.read(reinterpret_cast<char*>(buf.data()), buf.size())) {
-                region = detectRegionFromBuffer(buf.data(), buf.size());
-                version = detectVersionFromBuffer(buf.data(), buf.size());
-                // Basic sanity: check for non-zero data
-                bool allZero = true;
-                for (size_t i = 0; i < buf.size(); i += 16) { if (buf[i] != 0) { allZero = false; break; } }
-                if (allZero) {
-                    error = "File appears empty/zeroed.";
-                } else {
-                    valid = true; // size + non-zero passes basic validation
-                }
-            } else {
-                error = "Failed to read BIOS file.";
-            }
-        }
-    }
-
+    auto r = retrops2::bios::validateBiosFile(path);
     jclass cls = env->FindClass("com/retrops2/BiosValidationResult");
     jmethodID ctor = env->GetMethodID(cls, "<init>", "(ZLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
-    jstring jRegion = env->NewStringUTF(region.c_str());
-    jstring jVersion = env->NewStringUTF(version.c_str());
-    jstring jError = env->NewStringUTF(error.c_str());
-    return env->NewObject(cls, ctor, valid ? JNI_TRUE : JNI_FALSE, jRegion, jVersion, jError);
+    return env->NewObject(cls, ctor, r.valid ? JNI_TRUE : JNI_FALSE,
+        env->NewStringUTF(r.region.c_str()),
+        env->NewStringUTF(r.version.c_str()),
+        env->NewStringUTF(r.error.c_str()));
 }
 
 JNIEXPORT jobject JNICALL
@@ -135,26 +103,19 @@ Java_com_retrops2_NativeBridge_nativeGetBiosInfo(JNIEnv* env, jobject, jstring p
     std::string path(pathC);
     env->ReleaseStringUTFChars(pathJ, pathC);
 
+    auto r = retrops2::bios::validateBiosFile(path);
     std::string filename = path.substr(path.find_last_of("/\\") + 1);
-    std::string region = "Unknown";
-    std::string version = "Unknown";
+    // size
     long size = 0;
     std::ifstream f(path, std::ios::binary | std::ios::ate);
-    if (f) {
-        size = (long)f.tellg();
-        f.seekg(0);
-        std::vector<uint8_t> buf((size_t)std::min<long>(size, 256 * 1024));
-        if (f.read(reinterpret_cast<char*>(buf.data()), buf.size())) {
-            region = detectRegionFromBuffer(buf.data(), buf.size());
-            version = detectVersionFromBuffer(buf.data(), buf.size());
-        }
-    }
+    if (f) size = (long)f.tellg();
+
     jclass cls = env->FindClass("com/retrops2/BiosInfo");
     jmethodID ctor = env->GetMethodID(cls, "<init>", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V");
     return env->NewObject(cls, ctor,
         env->NewStringUTF(filename.c_str()),
-        env->NewStringUTF(region.c_str()),
-        env->NewStringUTF(version.c_str()),
+        env->NewStringUTF(r.region.c_str()),
+        env->NewStringUTF(r.version.c_str()),
         (jlong)size);
 }
 
@@ -205,24 +166,19 @@ Java_com_retrops2_NativeBridge_nativeLoadIso(JNIEnv* env, jobject, jstring pathJ
     std::string path(pathC);
     env->ReleaseStringUTFChars(pathJ, pathC);
 
-    // Real check: file must exist and be readable
-    std::ifstream f(path, std::ios::binary);
-    if (!f) {
+    auto info = retrops2::loader::inspectIso(path);
+    if (!info.valid) {
+        g_lastError = "ISO invalid: " + info.error;
         jclass cls = env->FindClass("com/retrops2/LoadResult");
         jmethodID ctor = env->GetMethodID(cls, "<init>", "(ZLjava/lang/String;)V");
-        return env->NewObject(cls, ctor, JNI_FALSE, env->NewStringUTF("Cannot open ISO file."));
+        return env->NewObject(cls, ctor, JNI_FALSE, env->NewStringUTF(g_lastError.c_str()));
     }
-    f.close();
 
-    // Parse ISO header (basic) - real work
-    IsoParseResult info = parseIsoBasic(path);
     g_loadedIso = path;
-
-    // Core emulation is NOT implemented yet. Be honest.
-    // We report failure to boot because EE/GS/SPU2 etc. are stubs.
+    // Use emulator facade for state tracking (honest: boot not implemented).
+    // We don't require BIOS path here because the Android side already enforces it.
     g_lastError = "ISO parsed (serial=" + info.serial + ", region=" + info.region +
-                  "). Emulation core is not implemented yet (EE/IOP/GS/SPU2 are stubs). "
-                  "Cannot boot game.";
+                  "). Emulation core is not implemented yet (EE/IOP/GS/SPU2 are stubs). Cannot boot game.";
     LOGI("LoadIso: %s -> %s", path.c_str(), g_lastError.c_str());
 
     jclass cls = env->FindClass("com/retrops2/LoadResult");
@@ -235,14 +191,14 @@ Java_com_retrops2_NativeBridge_nativeGetIsoInfo(JNIEnv* env, jobject, jstring pa
     const char* pathC = env->GetStringUTFChars(pathJ, nullptr);
     std::string path(pathC);
     env->ReleaseStringUTFChars(pathJ, pathC);
-    IsoParseResult info = parseIsoBasic(path);
+    auto info = retrops2::loader::inspectIso(path);
     jclass cls = env->FindClass("com/retrops2/IsoInfo");
     jmethodID ctor = env->GetMethodID(cls, "<init>", "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;J)V");
     return env->NewObject(cls, ctor,
         env->NewStringUTF(info.title.c_str()),
         env->NewStringUTF(info.serial.c_str()),
         env->NewStringUTF(info.region.c_str()),
-        (jlong)info.size);
+        (jlong)info.sizeBytes);
 }
 
 JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeStart(JNIEnv*, jobject) {

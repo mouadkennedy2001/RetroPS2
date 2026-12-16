@@ -38,6 +38,7 @@ set(CORE_SOURCES
     core/vu/VU.cpp
     core/gs/GS.cpp
     core/spu2/SPU2.cpp
+    core/system/emulator.cpp
     bios/bios_validator.cpp
     loader/iso_loader.cpp
 )
