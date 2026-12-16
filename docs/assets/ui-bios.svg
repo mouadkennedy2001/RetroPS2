@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#182d63"/><stop offset="100%" stop-color="#060910"/></linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162955"/><stop offset="100%" stop-color="#0b1328"/></linearGradient>
+  </defs>
+  <rect width="1200" height="720" fill="url(#bg)"/>
+  <rect x="40" y="30" width="1120" height="660" rx="24" fill="#0a1228" stroke="#3d66b8" stroke-width="2"/>
+  <text x="90" y="95" fill="#eef4ff" font-size="40" font-family="Arial" font-weight="700">BIOS Manager</text>
+  <text x="90" y="130" fill="#b7cceb" font-size="17" font-family="Arial">Import your legally obtained PS2 BIOS. No BIOS is bundled or downloaded.</text>
+  <rect x="90" y="160" width="170" height="48" rx="10" fill="#275fda" stroke="#8ec2ff"/><text x="124" y="191" fill="#fff" font-size="18" font-family="Arial" font-weight="700">Import BIOS</text>
+  <rect x="280" y="160" width="120" height="48" rx="10" fill="#172a56" stroke="#5f8ed6"/><text x="314" y="191" fill="#dceaff" font-size="18" font-family="Arial">Rescan</text>
+  <rect x="90" y="240" width="1020" height="120" rx="14" fill="url(#panel)" stroke="#3a63ad"/>
+  <text x="130" y="285" fill="#eef4ff" font-size="24" font-family="Arial" font-weight="700">* SCPH-70012_USA_200.bin</text>
+  <text x="130" y="315" fill="#a8bddf" font-size="16" font-family="Arial">Region: USA  |  Version: v2.00  |  Size: 4096 KB  |  Valid</text>
+  <rect x="910" y="275" width="90" height="42" rx="8" fill="#1f7a4a" stroke="#74d9a2"/><text x="933" y="302" fill="#fff" font-size="16" font-family="Arial">Active</text>
+  <rect x="1010" y="275" width="80" height="42" rx="8" fill="#4a2330" stroke="#d07a8b"/><text x="1027" y="302" fill="#fff" font-size="16" font-family="Arial">Remove</text>
+  <rect x="90" y="380" width="1020" height="120" rx="14" fill="url(#panel)" stroke="#3a63ad"/>
+  <text x="130" y="425" fill="#eef4ff" font-size="24" font-family="Arial" font-weight="700">SCPH-39001.bin</text>
+  <text x="130" y="455" fill="#ef9a9a" font-size="16" font-family="Arial">Invalid: Invalid BIOS size. Expected 512KB, 1MB, 2MB, or 4MB.</text>
+  <rect x="910" y="415" width="90" height="42" rx="8" fill="#334a72" stroke="#6f8fc0"/><text x="935" y="442" fill="#dceaff" font-size="16" font-family="Arial">Select</text>
+  <rect x="1010" y="415" width="80" height="42" rx="8" fill="#4a2330" stroke="#d07a8b"/><text x="1027" y="442" fill="#fff" font-size="16" font-family="Arial">Remove</text>
+  <rect x="90" y="540" width="1020" height="110" rx="14" fill="#12224a" stroke="#4b74bf"/>
+  <text x="130" y="585" fill="#dbeaff" font-size="18" font-family="Arial">Active: SCPH-70012_USA_200.bin (USA) - v2.00</text>
+  <text x="130" y="618" fill="#9eb8df" font-size="15" font-family="Arial">Validation is heuristic/basic (size + non-zero + markers). Real boot requires full emulation core (in development).</text>
+</svg>

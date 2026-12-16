@@ -37,8 +37,13 @@ This milestone establishes a real, buildable project foundation for RetroPS2 (an
 - **Tests:** `tests/test_main.cpp` covers BIOS/ISO validators + memory read/write/mirroring/BIOS ROM behavior + EE interpreter basic instruction flow.
 - **CI:** GitHub Actions workflow to build host tests and assemble Android APK (debug).
 
+## Transparency (explicit)
+- **Current capability:** RetroPS2 is NOT able to run commercial PS2 games yet.
+- **What is real now:** project structure, Android UI, BIOS/ISO import/validation, JNI bridge, memory map foundation, EE interpreter subset, ELF loader, and host tests.
+- **Goal:** build toward real PS2 game compatibility progressively (correctness first).
+
 ## What Is NOT Implemented (major)
-- PS2 emulation execution (no EE/IOP instruction interpreter, no MIPS/R5900 decoding/execution).
+- Full PS2 emulation execution (only EE subset interpreter foundation exists; no full R5900/boot/game compatibility).
 - BIOS loading/execution, ELF loading, syscall/HLE/BIOS boot.
 - GS/VU/VIF/GIF/DMA/IPU/SPU2/SIF/timers/interrupts/scheduler real behavior.
 - Graphics rendering (software renderer backend, GLES2/GLES3 backend) — stubs only.
