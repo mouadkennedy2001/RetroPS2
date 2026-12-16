@@ -1,0 +1,77 @@
+#ifndef RETROPS2_SCHEDULER_INTERRUPT_CONTROLLER_H
+#define RETROPS2_SCHEDULER_INTERRUPT_CONTROLLER_H
+
+#include <cstdint>
+#include <array>
+
+namespace retrops2::sched {
+
+// Simplified INTC line numbers (following the PS2 INTC bit numbering for the
+// subset we model; this is NOT the full 16-line controller yet).
+enum class IntcLine : uint32_t {
+    VBlankStart = 2,
+    VBlankEnd = 3,
+    Timer0 = 9,
+    Timer1 = 10,
+    Timer2 = 11
+};
+
+// Minimal interrupt controller model: status (raised lines) + mask.
+// pending() = status & mask. Not a full PS2 INTC implementation.
+class InterruptController {
+public:
+    void reset();
+
+    void raise(uint32_t line);
+    void acknowledge(uint32_t line); // write-1-to-clear behavior, simplified
+    void setMask(uint16_t mask) { mask_ = mask; }
+
+    uint16_t status() const { return status_; }
+    uint16_t mask() const { return mask_; }
+    uint16_t pending() const { return static_cast<uint16_t>(status_ & mask_); }
+    bool isPending(uint32_t line) const;
+
+private:
+    uint16_t status_ = 0;
+    uint16_t mask_ = 0;
+};
+
+// Minimal EE timer model (3 channels). Each enabled timer increments every EE
+// cycle. When it reaches its compare value it sets a flag and raises its INTC
+// line. Not a full PS2 timer implementation (no prescalers/modes yet).
+enum TimerModeFlags : uint32_t {
+    TimerEnabled = 1u << 0,
+    TimerIrqOnTarget = 1u << 1,
+    TimerResetOnTarget = 1u << 2
+};
+
+struct TimerChannel {
+    uint32_t count = 0;
+    uint32_t compare = 0;
+    uint32_t mode = 0; // TimerModeFlags
+    bool targetReached = false;
+};
+
+class Timers {
+public:
+    static constexpr uint32_t NUM_TIMERS = 3;
+
+    void reset();
+
+    bool configure(uint32_t idx, uint32_t compare, uint32_t mode);
+    void tick(uint64_t eeCycles, InterruptController& intc);
+
+    uint32_t count(uint32_t idx) const;
+    uint32_t compare(uint32_t idx) const;
+    uint32_t mode(uint32_t idx) const;
+    bool targetReached(uint32_t idx) const;
+    void acknowledge(uint32_t idx); // clear the target flag (does not clear INTC)
+
+private:
+    std::array<TimerChannel, NUM_TIMERS> channels_{};
+    static uint32_t lineFor(uint32_t idx) { return static_cast<uint32_t>(IntcLine::Timer0) + idx; }
+};
+
+} // namespace retrops2::sched
+
+#endif

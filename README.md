@@ -47,7 +47,7 @@
 - Native JNI bridge (real calls)
 - C++ foundation:
   - Memory map base (RAM/Scratchpad/BIOS region, KSEG mirrors, R/W 8/16/32/64)
-  - EE interpreter subset with delay slots, basic COP0 state, and trace diagnostics
+  - EE interpreter subset with delay slots, basic COP0 exception entry/ERET, and trace diagnostics
   - ELF32 loader (PT_LOAD segments, BSS zeroing, entry point) and diagnostic stepping path
   - BIOS/ISO validators
 - Android diagnostics screen for ELF loading, EE stepping, CPU state, and traces
@@ -109,10 +109,13 @@ RetroPS2/
 - [x] ELF32 loader + basic tests
 - [x] ELF diagnostics screen, EE stepping, CPU state, and trace view
 - [x] Expanded EE subset, delay slots, and basic COP0 diagnostics
-- [ ] Complete BIOS boot path + execution loop diagnostics
+- [x] COP0 exception entry/return (SYSCALL/BREAK/RI vectors, Status.EXL/EIE, ERET) + tests
+- [x] Active-BIOS load + EE stepping diagnostics path (Emulator/NativeBridge/Diagnostics)
+- [x] Simplified INTC + EE timers + EE interrupt delivery with host tests
+- [ ] Complete BIOS boot path + execution loop diagnostics (validate on real BIOS)
 - [ ] ELF homebrew bring-up (diagnostic milestone)
 - [ ] GS software renderer + frame presentation
-- [ ] Timers/interrupts/DMA/VIF/GIF/SPU2/IOP
+- [ ] Timers/interrupts/DMA/VIF/GIF/SPU2/IOP (simplified INTC + EE timer model started)
 - [ ] Save states / memory cards / controller mapping
 - [ ] ARMv7 optimizations + JIT (after correctness)
 

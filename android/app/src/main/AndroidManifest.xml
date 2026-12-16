@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.retrops2.emulator">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
@@ -16,7 +15,7 @@
         android:theme="@style/Theme.RetroPS2">
 
         <activity
-            android:name=".SplashActivity"
+            android:name="com.retrops2.SplashActivity"
             android:exported="true"
             android:theme="@style/Theme.RetroPS2.Splash">
             <intent-filter>
@@ -25,14 +24,14 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".MainActivity" android:exported="false" />
-        <activity android:name=".BiosManagerActivity" android:exported="false" />
-        <activity android:name=".GameLibraryActivity" android:exported="false" />
-        <activity android:name=".SettingsActivity" android:exported="false" />
-        <activity android:name=".ControllersActivity" android:exported="false" />
-        <activity android:name=".CompatibilityActivity" android:exported="false" />
-        <activity android:name=".AboutActivity" android:exported="false" />
-        <activity android:name=".DiagnosticsActivity" android:exported="false" />
+        <activity android:name="com.retrops2.MainActivity" android:exported="false" />
+        <activity android:name="com.retrops2.BiosManagerActivity" android:exported="false" />
+        <activity android:name="com.retrops2.GameLibraryActivity" android:exported="false" />
+        <activity android:name="com.retrops2.SettingsActivity" android:exported="false" />
+        <activity android:name="com.retrops2.ControllersActivity" android:exported="false" />
+        <activity android:name="com.retrops2.CompatibilityActivity" android:exported="false" />
+        <activity android:name="com.retrops2.AboutActivity" android:exported="false" />
+        <activity android:name="com.retrops2.DiagnosticsActivity" android:exported="false" />
     </application>
 
 </manifest>

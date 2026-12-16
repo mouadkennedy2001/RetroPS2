@@ -41,6 +41,7 @@ set(CORE_SOURCES
     core/spu2/SPU2.cpp
     core/system/emulator.cpp
     core/memory/memory.cpp
+    core/scheduler/interrupt_controller.cpp
     bios/bios_validator.cpp
     loader/iso_loader.cpp
     loader/elf_loader.cpp

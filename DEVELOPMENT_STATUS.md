@@ -87,7 +87,7 @@ For this project, completing the current application means reliable BIOS/library
 
 ## Build Results (this environment)
 - Android Gradle wrapper: verified as Gradle 8.7. The build configuration conflict is fixed; a local APK build could not continue because no Android SDK is installed. CI installs the SDK, NDK, and CMake.
-- Host C++ tests: not executed because CMake is not installed in this environment.
+- Host C++ tests: compiled directly with the local g++ (MSYS2 UCRT64, C++17, `-Wall -Wextra -Wpedantic`) and executed: 143 checks passed, 0 failures (includes COP0 exception/ERET tests and INTC/timer interrupt flow tests). `core/system/emulator.cpp` compiles cleanly with no warnings. CMake/CTest themselves are still not installed locally; CI runs them.
 
 ## How to Build
 
@@ -134,11 +134,14 @@ CI also builds the APK automatically on push (see `.github/workflows/android.yml
 - [x] JNI/Diagnostics CPU state exposure (PC/regs/last error) for BIOS/ELF stepping.
 - [x] Trace ring buffer + JNI/Diagnostics trace view (useful for BIOS boot failure diagnosis).
 - [x] Minimal COP0 register file (MFC0/MTC0/ERET/DI/EI stubs) + EPC/Cause recorded on SYSCALL/BREAK.
-- [ ] Full COP0/MMU/exception model (TLB/cache/privilege/accurate exception vectors).
-- [ ] BIOS boot execution diagnostics on real BIOS image (user-supplied).
+- [x] COP0 exception entry/return increment: SYSCALL/BREAK/Reserved Instruction enter the exception vector (BEV selects 0xBFC00180 or 0x80000180), EPC/Cause.BD/Status.EXL/EIE updated, ERET restores IE from EIE and returns to EPC (or ErrorEPC when ERL is set). Host tests added.
+- [ ] Full COP0/MMU/exception model (TLB/cache/privilege/accurate exception vectors, interrupt delivery).
+- [x] BIOS boot execution diagnostics path: Emulator/NativeBridge expose loading the active BIOS and stepping the EE subset from the reset vector with trace and CPU state (Diagnostics button).
+- [x] Simplified interrupt controller + EE timer model (`core/scheduler/interrupt_controller.*`): INTC status/mask/pending/acknowledge, 3 timer channels (count/compare/mode, target flag, INTC line raise), EE interrupt delivery (Cause.IP & Status.IM with IE=1, EXL=0, ERL=0 -> ExcCode 0 vector 0x80000180), wired into `Emulator::stepEE`/`runEEUntilError`, with host tests incl. an ELF timer-interrupt flow.
+- [ ] Validate the BIOS diagnostics path on a real BIOS image (user-supplied) and Android device.
 
 ### Milestone 3 (next - boot/loop)
-- [ ] EE execution loop + scheduler + timers/interrupt controller.
+- [~] EE execution loop + scheduler + timers/interrupt controller: simplified INTC + 3 EE timer channels + EE interrupt delivery + wired stepping loop are in place (`core/scheduler/interrupt_controller.*`); full scheduler, prescalers/accurate timer modes, MMIO register access, and other interrupt sources are still pending.
 - [ ] ELF homebrew diagnostic run (not commercial games).
 - [ ] Logging/trace ring buffer for debugging.
 

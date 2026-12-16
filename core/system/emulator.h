@@ -6,6 +6,7 @@
 #include <vector>
 #include "core/memory/memory.h"
 #include "core/ee/ee_interpreter.h"
+#include "core/scheduler/interrupt_controller.h"
 #include "loader/elf_loader.h"
 
 namespace retrops2::system {
@@ -63,6 +64,15 @@ public:
     uint32_t eeReg(uint32_t idx) const { return ee_.regs().gpr[idx & 31]; }
     uint32_t eeCop0(uint32_t idx) const { return ee_.regs().cop0[idx & 31]; }
 
+    // Interrupt controller / timers (simplified model, see core/scheduler).
+    bool configureEeTimer(uint32_t idx, uint32_t compare, uint32_t mode);
+    uint32_t eeTimerCount(uint32_t idx) const;
+    uint16_t intcStatus() const { return intc_.status(); }
+    uint16_t intcMask() const { return intc_.mask(); }
+    uint16_t intcPending() const { return intc_.pending(); }
+    void intcSetMask(uint16_t mask) { intc_.setMask(mask); }
+    void intcAcknowledge(uint32_t line) { intc_.acknowledge(line); }
+
     struct TraceEntry { uint32_t pc; uint32_t instr; bool ok; char note[48]; };
     std::vector<TraceEntry> lastTrace(size_t maxItems = 64) const;
 
@@ -74,6 +84,8 @@ private:
     EmulatorStatus status_;
     retrops2::memory::Memory memory_;
     retrops2::ee::EEInterpreter ee_;
+    retrops2::sched::InterruptController intc_;
+    retrops2::sched::Timers timers_;
     std::vector<TraceEntry> trace_;
     size_t traceMax_ = 256;
 };

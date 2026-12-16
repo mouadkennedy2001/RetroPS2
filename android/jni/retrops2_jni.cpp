@@ -220,6 +220,15 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetActiveRenderer
     return env->NewStringUTF(g_activeRenderer.c_str());
 }
 
+JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeLoadBios(JNIEnv* env, jobject, jstring pathJ) {
+    const char* pathC = env->GetStringUTFChars(pathJ, nullptr);
+    std::string path(pathC);
+    env->ReleaseStringUTFChars(pathJ, pathC);
+    bool ok = g_emulator.loadBios(path);
+    g_lastError = g_emulator.status().lastError;
+    return ok ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeLoadElf(JNIEnv* env, jobject, jstring pathJ) {
     const char* pathC = env->GetStringUTFChars(pathJ, nullptr);
     std::string path(pathC);

@@ -34,11 +34,11 @@ jobs:
           ctest --test-dir build_host --output-on-failure --verbose > ctest.log 2>&1
           test_status=$?
           tail -n 80 ctest.log
-          grep -Ei "failed|error|not ok|exception|assert" ctest.log | tail -n 40 >> "$GITHUB_STEP_SUMMARY" || true
+          grep -Ei "fail|error|not ok|exception|assert" ctest.log | tail -n 40 >> "$GITHUB_STEP_SUMMARY" || true
           if [ "$test_status" -ne 0 ]; then
             while IFS= read -r message; do
               echo "::error::$message"
-            done < <(grep -Ei "failed|error|not ok|exception|assert" ctest.log | tail -n 40)
+            done < <(grep -Ei "fail|error|not ok|exception|assert" ctest.log | tail -n 40)
             exit "$test_status"
           fi
       - name: Upload host build log

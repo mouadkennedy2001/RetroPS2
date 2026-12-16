@@ -38,6 +38,22 @@ class DiagnosticsActivity : AppCompatActivity() {
             val ok = try { NativeBridge.nativeInit() } catch (e: Throwable) { false }
             append("nativeInit=$ok version=${safe { NativeBridge.nativeGetVersion() }}")
         })
+        layout.addView(btn("Load active BIOS and step 1000") {
+            val biosPath = getSharedPreferences("retrops2_prefs", MODE_PRIVATE).getString("active_bios_path", null)
+            if (biosPath.isNullOrEmpty()) {
+                append("No active BIOS selected. Import a BIOS in BIOS Manager first.")
+                return@btn
+            }
+            val loaded = try { NativeBridge.nativeLoadBios(biosPath) } catch (e: Throwable) {
+                append("loadBios error: ${e.message}"); return@btn
+            }
+            append("loadBios(${File(biosPath).name})=$loaded lastError=${safe { NativeBridge.nativeGetLastError() }}")
+            if (!loaded) return@btn
+            val done = try { NativeBridge.nativeStepEE(1000) } catch (e: Throwable) { append("step error: ${e.message}"); return@btn }
+            append("step(1000) => executed=$done")
+            append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
+            append(safe { NativeBridge.nativeGetTrace(16) } ?: "trace unavailable")
+        })
         layout.addView(btn("Pick ELF (homebrew) and load") {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)

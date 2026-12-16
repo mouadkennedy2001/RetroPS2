@@ -46,6 +46,7 @@ object NativeBridge {
     external fun nativeGetActiveRenderer(): String
 
     // Diagnostics (real EE subset stepping, not full PS2 emulation)
+    external fun nativeLoadBios(path: String): Boolean
     external fun nativeLoadElf(path: String): Boolean
     external fun nativeStepEE(steps: Int): Int
     external fun nativeRunEEUntilError(maxSteps: Int): Int

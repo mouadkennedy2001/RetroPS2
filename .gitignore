@@ -29,3 +29,8 @@ local.properties
 
 # Generated
 docs/download/latest/
+# Local env files and Node tooling
+.env
+.env.*
+!.env.example
+node_modules/

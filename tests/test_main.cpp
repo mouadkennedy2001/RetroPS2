@@ -3,6 +3,8 @@
 #include "loader/elf_loader.h"
 #include "core/memory/memory.h"
 #include "core/ee/ee_interpreter.h"
+#include "core/scheduler/interrupt_controller.h"
+#include "core/system/emulator.h"
 #include <iostream>
 #include <vector>
 #include <cstdio>
@@ -107,7 +109,7 @@ static void test_ee_interpreter_basic_ops() {
     mem.write32(12, 0xAC020100); // SW r2, 0x100(r0)
     mem.write32(16, 0x8C030100); // LW r3, 0x100(r0)
     mem.write32(20, 0x10430001); // BEQ r2, r3, +1
-    mem.write32(24, 0x24040009); // ADDIU r4, r0, 9 (skipped)
+    mem.write32(24, 0x24040009); // ADDIU r4, r0, 9 (delay slot, executed)
     mem.write32(28, 0x24050007); // ADDIU r5, r0, 7
     for (int i = 0; i < 7; ++i) {
         auto r = ee.step();
@@ -117,7 +119,7 @@ static void test_ee_interpreter_basic_ops() {
     CHECK(ee.regs().gpr[2] == 0x12345679, "ADDIU result");
     CHECK(mem.read32(0x100) == 0x12345679, "SW stored value");
     CHECK(ee.regs().gpr[3] == 0x12345679, "LW loaded value");
-    CHECK(ee.regs().gpr[4] == 0, "BEQ skipped instruction");
+    CHECK(ee.regs().gpr[4] == 9, "BEQ delay slot executed");
     CHECK(ee.regs().gpr[5] == 7, "Instruction after branch executed");
 }
 
@@ -193,9 +195,9 @@ static void test_ee_interpreter_more_ops() {
     mem.write32(12,0x00222026);  // XOR r4,r1,r2
     mem.write32(16,0x0022282A);  // SLT r5,r1,r2 => 0
     mem.write32(20,0x0041302B);  // SLTU r6,r2,r1 => 1
-    mem.write32(24,0x70220019);  // MULTU r1,r2 (lo=30)
+    mem.write32(24,0x00220019);  // MULTU r1,r2 (lo=30)
     mem.write32(28,0x00003812);  // MFLO r7
-    mem.write32(32,0x7022001B);  // DIVU r1,r2 (lo=3 hi=1)
+    mem.write32(32,0x0022001B);  // DIVU r1,r2 (lo=3 hi=1)
     mem.write32(36,0x00004012);  // MFLO r8
     mem.write32(40,0x00004810);  // MFHI r9
     mem.write32(44,0x284A000B);  // SLTI r10,r2,11 =>1
@@ -209,6 +211,182 @@ static void test_ee_interpreter_more_ops() {
     CHECK(ee.regs().gpr[9] == 1, "DIVU/MFHI result");
     CHECK(ee.regs().gpr[10] == 1, "SLTI result");
     CHECK(ee.regs().gpr[11] == 3, "ANDI result");
+}
+
+static void test_ee_exception_syscall_bev_vector() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0x100);
+    CHECK((ee.regs().cop0[12] & 0x00400000u) != 0, "reset Status has BEV set");
+    ee.regs().cop0[12] |= 0x1u; // IE=1
+    mem.write32(0x100, 0x0000000C); // SYSCALL
+    auto r = ee.step();
+    CHECK(r.ok && r.exceptionTaken && r.exceptionCode == 8, "SYSCALL raises exception code 8");
+    CHECK(ee.regs().pc == 0xBFC00180, "SYSCALL vectors to 0xBFC00180 with BEV set");
+    CHECK(ee.regs().cop0[14] == 0x100, "EPC records SYSCALL address");
+    CHECK(((ee.regs().cop0[13] >> 2) & 0x1F) == 8, "Cause.ExcCode = SYSCALL");
+    CHECK((ee.regs().cop0[13] & 0x80000000u) == 0, "Cause.BD clear for non-delay-slot exception");
+    CHECK((ee.regs().cop0[12] & 0x3u) == 0x2u, "EXL set and IE cleared on exception");
+    CHECK((ee.regs().cop0[12] & 0x10000u) != 0, "EIE saved from IE on exception");
+}
+
+static void test_ee_exception_ram_vector_without_bev() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0x200);
+    ee.regs().cop0[12] &= ~0x00400000u; // BEV=0
+    mem.write32(0x200, 0x0000000D); // BREAK
+    auto r = ee.step();
+    CHECK(r.ok && r.exceptionTaken && r.exceptionCode == 9, "BREAK raises exception code 9");
+    CHECK(ee.regs().pc == 0x80000180, "BREAK vectors to 0x80000180 without BEV");
+    CHECK(ee.regs().cop0[14] == 0x200, "EPC records BREAK address");
+}
+
+static void test_ee_exception_in_delay_slot_sets_bd() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0);
+    ee.regs().cop0[12] |= 0x1u;
+    mem.write32(0, 0x10000001); // BEQ r0,r0,+1
+    mem.write32(4, 0x0000000C); // SYSCALL in delay slot
+    auto r = ee.step();
+    CHECK(r.ok && r.exceptionTaken, "delay-slot SYSCALL raises exception");
+    CHECK(ee.regs().cop0[14] == 0, "EPC points at branch for delay-slot exception");
+    CHECK((ee.regs().cop0[13] & 0x80000000u) != 0, "Cause.BD set for delay-slot exception");
+    CHECK(ee.regs().pc == 0xBFC00180, "delay-slot exception vectors to handler");
+}
+
+static void test_ee_eret_restores_status() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0x100);
+    ee.regs().cop0[12] = 0x00000002u | 0x00010000u; // EXL=1, EIE=1, IE=0
+    ee.regs().cop0[14] = 0x00000400; // EPC
+    mem.write32(0x100, 0x42000018); // ERET
+    mem.write32(0x104, 0x00000000); // delay slot NOP
+    auto r = ee.step();
+    CHECK(r.ok && r.branched, "ERET branches");
+    CHECK(ee.regs().pc == 0x400, "ERET returns to EPC");
+    CHECK((ee.regs().cop0[12] & 0x2u) == 0, "ERET clears EXL");
+    CHECK((ee.regs().cop0[12] & 0x1u) == 1, "ERET restores IE from EIE");
+}
+
+static void test_ee_unimplemented_raises_ri() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0x80);
+    mem.write32(0x80, 0xFC000000); // opcode 0x3F (unimplemented)
+    auto r = ee.step();
+    CHECK(r.ok && r.exceptionTaken && r.exceptionCode == 10, "unimplemented opcode raises Reserved Instruction");
+    CHECK(ee.regs().pc == 0xBFC00180, "RI exception vectors to handler");
+    CHECK(ee.regs().cop0[14] == 0x80, "RI exception records EPC");
+}
+
+static void test_intc_raise_mask_ack() {
+    retrops2::sched::InterruptController intc;
+    intc.reset();
+    intc.raise(static_cast<uint32_t>(retrops2::sched::IntcLine::Timer0));
+    CHECK((intc.status() & (1u << 9)) != 0, "INTC raise sets status bit");
+    CHECK(intc.pending() == 0, "INTC pending is zero while masked");
+    intc.setMask(1u << 9);
+    CHECK(intc.pending() == (1u << 9), "INTC pending = status & mask");
+    CHECK(intc.isPending(9), "INTC isPending for unmasked raised line");
+    intc.acknowledge(9);
+    CHECK(intc.pending() == 0, "INTC acknowledge clears the line");
+    intc.raise(40);
+    CHECK(intc.status() == 0, "INTC ignores out-of-range line");
+}
+
+static void test_timers_raise_intc_line() {
+    retrops2::sched::InterruptController intc;
+    retrops2::sched::Timers timers;
+    intc.reset(); timers.reset();
+    const uint32_t mode = retrops2::sched::TimerEnabled | retrops2::sched::TimerIrqOnTarget | retrops2::sched::TimerResetOnTarget;
+    CHECK(timers.configure(0, 100, mode), "timer 0 configure ok");
+    CHECK(!timers.configure(5, 100, mode), "timer out-of-range configure rejected");
+    intc.setMask(1u << 9);
+    timers.tick(99, intc);
+    CHECK(timers.count(0) == 99, "timer counts EE cycles");
+    CHECK(!timers.targetReached(0) && intc.pending() == 0, "timer not fired before compare");
+    timers.tick(1, intc);
+    CHECK(timers.targetReached(0), "timer target flag set at compare");
+    CHECK(intc.isPending(9), "timer 0 raises INTC line 9");
+    CHECK(timers.count(0) == 0, "timer resets counter on target");
+    timers.acknowledge(0);
+    CHECK(!timers.targetReached(0), "timer acknowledge clears target flag");
+}
+
+static void test_ee_takes_interrupt() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0x300);
+    ee.regs().cop0[12] = 0x00000101u; // IE=1, IM0=1, EXL=0, ERL=0, BEV=0
+    mem.write32(0x300, 0x24010001); // ADDIU r1,r0,1
+    ee.setInterruptPending(0x01); // IP0 pending
+    auto r = ee.step();
+    CHECK(r.ok && r.exceptionTaken && r.exceptionCode == 0, "interrupt taken with ExcCode 0");
+    CHECK(ee.regs().pc == 0x80000180, "interrupt vectors to 0x80000180");
+    CHECK(ee.regs().cop0[14] == 0x300, "interrupt records EPC");
+    CHECK(ee.regs().gpr[1] == 0, "instruction not executed when interrupt is taken");
+    CHECK((ee.regs().cop0[12] & 0x2u) != 0, "interrupt sets EXL");
+    CHECK((ee.regs().cop0[12] & 0x1u) == 0, "interrupt clears IE");
+}
+
+static void test_ee_ignores_masked_interrupt() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0x300);
+    ee.regs().cop0[12] = 0x00000101u; // IE=1, IM0=1
+    mem.write32(0x300, 0x24010005); // ADDIU r1,r0,5
+    ee.setInterruptPending(0x02); // IP1 pending, but IM1=0
+    auto r = ee.step();
+    CHECK(r.ok && !r.exceptionTaken, "masked pending line does not interrupt");
+    CHECK(ee.regs().gpr[1] == 5 && ee.regs().pc == 0x304, "instruction executes normally when masked");
+
+    // Pending + unmasked but EXL=1 -> no interrupt.
+    ee.reset(0x300);
+    ee.regs().cop0[12] = 0x00000103u; // IE=1, IM0=1, EXL=1
+    mem.write32(0x300, 0x24010007);
+    ee.setInterruptPending(0x01);
+    auto r2 = ee.step();
+    CHECK(r2.ok && !r2.exceptionTaken, "EXL blocks interrupt delivery");
+    CHECK(ee.regs().gpr[1] == 7, "instruction executes while EXL=1");
+}
+
+static void test_emulator_timer_interrupt_flow() {
+    // ELF: set COP0 Status (IE + IM0), then loop forever: BEQ r0,r0,-1 ; NOP
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,16); write_u32le(elf,ph+20,16);
+    write_u32le(elf, 0x80, 0x24010101); // ADDIU r1,r0,0x0101  (IE=1, IM0=1)
+    write_u32le(elf, 0x84, 0x40816000); // MTC0 r1, Status
+    write_u32le(elf, 0x88, 0x1000FFFF); // BEQ r0,r0,-1 (loop to self)
+    write_u32le(elf, 0x8C, 0x00000000); // NOP (delay slot)
+    const char* path = "tmp_timer_flow.elf";
+    {
+        std::ofstream f(path, std::ios::binary);
+        f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size());
+    }
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "emulator init ok");
+    CHECK(emu.loadElf(path), "emulator loads timer-flow ELF");
+    std::remove(path);
+    const uint32_t mode = retrops2::sched::TimerEnabled | retrops2::sched::TimerIrqOnTarget | retrops2::sched::TimerResetOnTarget;
+    CHECK(emu.configureEeTimer(0, 5, mode), "emulator timer 0 configured");
+    emu.intcSetMask(1u << 9); // unmask timer 0 line
+    int done = emu.stepEE(5);
+    CHECK(done == 5, "emulator steps 5 instructions");
+    CHECK((emu.intcStatus() & (1u << 9)) != 0, "timer raised INTC line 9 during emulator stepping");
+    CHECK(emu.eePc() == 0x80000180u, "emulator delivered interrupt to vector");
+    CHECK(emu.eeCop0(14) == 0x00100008u, "interrupt EPC points at loop branch");
+    CHECK(((emu.eeCop0(13) >> 2) & 0x1Fu) == 0, "Cause.ExcCode is interrupt (0)");
+    CHECK(emu.status().state != retrops2::system::EmulatorState::Error, "emulator state not error after interrupt");
 }
 
 static void test_elf_loader_loads_pt_load() {
@@ -292,6 +470,16 @@ int main() {
     test_ee_interpreter_jal_and_bytes();
     test_ee_delay_slot_basic();
     test_ee_delay_slot_not_taken();
+    test_ee_exception_syscall_bev_vector();
+    test_ee_exception_ram_vector_without_bev();
+    test_ee_exception_in_delay_slot_sets_bd();
+    test_ee_eret_restores_status();
+    test_ee_unimplemented_raises_ri();
+    test_intc_raise_mask_ack();
+    test_timers_raise_intc_line();
+    test_ee_takes_interrupt();
+    test_ee_ignores_masked_interrupt();
+    test_emulator_timer_interrupt_flow();
     test_elf_loader_loads_pt_load();
     test_ee_runs_elf_entry_instructions();
     std::cout << "Failures: " << g_fail << "\n";
