@@ -43,6 +43,7 @@ set(CORE_SOURCES
     core/memory/memory.cpp
     bios/bios_validator.cpp
     loader/iso_loader.cpp
+    loader/elf_loader.cpp
 )
 
 # Main shared library loaded by Android via System.loadLibrary("retrops2_core")

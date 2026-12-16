@@ -1,5 +1,6 @@
 #include "bios/bios_validator.h"
 #include "loader/iso_loader.h"
+#include "loader/elf_loader.h"
 #include "core/memory/memory.h"
 #include "core/ee/ee_interpreter.h"
 #include <iostream>
@@ -120,6 +121,45 @@ static void test_ee_interpreter_basic_ops() {
     CHECK(ee.regs().gpr[5] == 7, "Instruction after branch executed");
 }
 
+static void write_u16le(std::vector<uint8_t>& b, size_t o, uint16_t v){ b[o]=v&0xFF; b[o+1]=(v>>8)&0xFF; }
+static void write_u32le(std::vector<uint8_t>& b, size_t o, uint32_t v){ b[o]=v&0xFF; b[o+1]=(v>>8)&0xFF; b[o+2]=(v>>16)&0xFF; b[o+3]=(v>>24)&0xFF; }
+
+static void test_elf_loader_loads_pt_load() {
+    // Minimal ELF32 LE MIPS with one PT_LOAD segment.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; // 32-bit
+    elf[5]=1; // little endian
+    elf[6]=1; // version
+    write_u16le(elf, 16, 2);   // e_type ET_EXEC
+    write_u16le(elf, 18, 8);   // e_machine EM_MIPS
+    write_u32le(elf, 20, 1);   // e_version
+    write_u32le(elf, 24, 0x00100000); // entry
+    write_u32le(elf, 28, 0x34); // e_phoff
+    write_u16le(elf, 40, 52);  // e_ehsize
+    write_u16le(elf, 42, 32);  // e_phentsize
+    write_u16le(elf, 44, 1);   // e_phnum
+    // Program header at 0x34
+    size_t ph = 0x34;
+    write_u32le(elf, ph + 0, 1); // PT_LOAD
+    write_u32le(elf, ph + 4, 0x80); // p_offset
+    write_u32le(elf, ph + 8, 0x00100000); // p_vaddr
+    write_u32le(elf, ph + 12, 0x00100000); // p_paddr
+    write_u32le(elf, ph + 16, 8); // p_filesz
+    write_u32le(elf, ph + 20, 12); // p_memsz (includes BSS)
+    // Segment data at 0x80
+    elf[0x80] = 0x11; elf[0x81]=0x22; elf[0x82]=0x33; elf[0x83]=0x44;
+    elf[0x84] = 0x55; elf[0x85]=0x66; elf[0x86]=0x77; elf[0x87]=0x88;
+
+    retrops2::memory::Memory mem;
+    auto r = retrops2::loader::loadElf32IntoMemory(elf.data(), elf.size(), mem);
+    CHECK(r.success, "ELF loader loads minimal PT_LOAD");
+    CHECK(r.entryPoint == 0x00100000, "ELF entry point parsed");
+    CHECK(mem.read32(0x00100000) == 0x44332211, "ELF bytes loaded to memory");
+    CHECK(mem.read32(0x00100004) == 0x88776655, "ELF bytes loaded to memory (2)");
+    CHECK(mem.read32(0x00100008) == 0x00000000, "ELF BSS zeroed");
+}
+
 int main() {
     std::cout << "RetroPS2 basic tests\n";
     test_bios_validator_rejects_bad_size();
@@ -132,6 +172,7 @@ int main() {
     test_memory_ram_read_write();
     test_memory_bios_load_and_read();
     test_ee_interpreter_basic_ops();
+    test_elf_loader_loads_pt_load();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;
 }
