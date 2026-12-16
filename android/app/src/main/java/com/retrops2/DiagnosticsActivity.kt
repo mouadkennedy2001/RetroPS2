@@ -84,6 +84,7 @@ class DiagnosticsActivity : AppCompatActivity() {
                 append("lastError=${safe { NativeBridge.nativeGetLastError() }}")
                 return@btn
             }
+            try { NativeBridge.nativeSetMmioLogging(true) } catch (_: Throwable) {}
             val done = try { NativeBridge.nativeRunEEUntilError(50000) } catch (e: Throwable) {
                 append("run error: ${e.message}"); return@btn
             }
@@ -91,10 +92,20 @@ class DiagnosticsActivity : AppCompatActivity() {
             append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable")
             append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
             append(safe { NativeBridge.nativeGetTrace(16) } ?: "trace unavailable")
+            append(safe { NativeBridge.nativeGetMmioLog(24) } ?: "mmio log unavailable")
         })
         layout.addView(btn("Show CPU state") { append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable") })
         layout.addView(btn("Show trace (last 32)") { append(safe { NativeBridge.nativeGetTrace(32) } ?: "trace unavailable") })
         layout.addView(btn("Show run summary") { append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable") })
+        layout.addView(btn("Enable MMIO logging (clear)") {
+            try { NativeBridge.nativeSetMmioLogging(true); append("MMIO logging enabled (log cleared).") }
+            catch (e: Throwable) { append("MMIO logging error: ${e.message}") }
+        })
+        layout.addView(btn("Disable MMIO logging") {
+            try { NativeBridge.nativeSetMmioLogging(false); append("MMIO logging disabled.") }
+            catch (e: Throwable) { append("MMIO logging error: ${e.message}") }
+        })
+        layout.addView(btn("Show MMIO log (last 64)") { append(safe { NativeBridge.nativeGetMmioLog(64) } ?: "mmio log unavailable") })
         layout.addView(btn("Show last error") { append("lastError=${safe { NativeBridge.nativeGetLastError() }}") })
         layout.addView(out)
 

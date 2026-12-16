@@ -71,6 +71,7 @@ bool Emulator::loadBios(const std::string& path) {
     // PS2 reset vector (EE) is at 0xBFC00000 (KSEG1 BIOS). This is a diagnostic starting point only.
     trace_.clear();
     lastRun_ = RunSummary{};
+    memory_.clearMmioLog();
     intc_.reset();
     timers_.reset();
     ee_.reset(0xBFC00000);
@@ -135,6 +136,7 @@ int Emulator::stepEE(int steps) {
     int done = 0;
     for (int i = 0; i < steps; ++i) {
         uint32_t pc = ee_.regs().pc;
+        memory_.setDebugPc(pc);
         uint32_t instr = memory_.read32(pc);
         const uint64_t cyclesBefore = ee_.regs().cycles;
         ee_.setInterruptPending(eeIpFromIntc(intc_.pending()));
@@ -176,6 +178,7 @@ Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery) {
     if (traceEvery <= 0) traceEvery = 1024;
     for (int i = 0; i < maxSteps; ++i) {
         const uint32_t pc = ee_.regs().pc;
+        memory_.setDebugPc(pc);
         const uint32_t instr = memory_.read32(pc);
         const uint64_t cyclesBefore = ee_.regs().cycles;
         ee_.setInterruptPending(eeIpFromIntc(intc_.pending()));
@@ -225,6 +228,7 @@ bool Emulator::loadElf(const std::string& path) {
     }
     trace_.clear();
     lastRun_ = RunSummary{};
+    memory_.clearMmioLog();
     intc_.reset();
     timers_.reset();
     ee_.reset(r.entryPoint);
@@ -247,6 +251,25 @@ std::string Emulator::runSummaryText() const {
         (unsigned)lastRun_.lastInstr,
         lastRun_.stopReason.c_str());
     return std::string(buf);
+}
+
+std::string Emulator::mmioLogText(size_t maxItems) const {
+    const auto& log = memory_.mmioLog();
+    std::string out;
+    char line[160];
+    const size_t total = log.size();
+    const size_t start = (total > maxItems) ? (total - maxItems) : 0;
+    std::snprintf(line, sizeof(line), "mmio_count=%u dropped=%u\n", (unsigned)total, (unsigned)memory_.mmioLogDropped());
+    out += line;
+    for (size_t i = start; i < total; ++i) {
+        const auto& a = log[i];
+        std::snprintf(line, sizeof(line), "%s pc=0x%08X addr=0x%08X size=%u value=0x%08X\n",
+            a.write ? "WR" : "RD",
+            (unsigned)a.pc, (unsigned)a.address, (unsigned)a.size, (unsigned)a.value);
+        out += line;
+    }
+    if (total == 0) out += "(no unmapped MMIO accesses recorded)\n";
+    return out;
 }
 
 EmulatorStatus Emulator::status() const { return status_; }

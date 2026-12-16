@@ -93,6 +93,11 @@ public:
     const RunSummary& lastRunSummary() const { return lastRun_; }
     std::string runSummaryText() const;
 
+    // MMIO/unmapped access diagnostics (for BIOS boot-path bring-up).
+    void setMmioLogging(bool enabled) { memory_.setMmioLogging(enabled); }
+    void clearMmioLog() { memory_.clearMmioLog(); }
+    std::string mmioLogText(size_t maxItems = 64) const;
+
     EmulatorStatus status() const;
 
 private:

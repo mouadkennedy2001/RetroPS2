@@ -51,6 +51,8 @@ object NativeBridge {
     external fun nativeStepEE(steps: Int): Int
     external fun nativeRunEEUntilError(maxSteps: Int): Int
     external fun nativeGetRunSummary(): String
+    external fun nativeSetMmioLogging(enabled: Boolean)
+    external fun nativeGetMmioLog(maxItems: Int): String
     external fun nativeGetLastError(): String
     external fun nativeGetCpuState(): String
     external fun nativeGetTrace(maxItems: Int): String

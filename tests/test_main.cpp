@@ -453,6 +453,33 @@ static void test_ee_runs_elf_entry_instructions() {
     CHECK(ee.regs().gpr[3]==12, "ELF code computes r3");
 }
 
+static void test_mmio_logging_records_unmapped_access() {
+    retrops2::memory::Memory mem;
+    mem.setMmioLogging(true);
+    mem.setDebugPc(0xBFC00000u);
+    // Unmapped read/write should be logged.
+    (void)mem.read32(0x1000F000u); // unmapped MMIO-like address
+    mem.write32(0x1000F010u, 0x12345678u);
+    // Mapped RAM should not be logged.
+    mem.write32(0x00001000u, 0x99u);
+    (void)mem.read32(0x00001000u);
+
+    CHECK(mem.mmioLog().size() == 2, "MMIO log records only unmapped accesses");
+    if (mem.mmioLog().size() >= 2) {
+        const auto& r = mem.mmioLog()[0];
+        const auto& w = mem.mmioLog()[1];
+        CHECK(!r.write && r.address == 0x1000F000u && r.size == 4 && r.pc == 0xBFC00000u, "MMIO log captures unmapped read");
+        CHECK(w.write && w.address == 0x1000F010u && w.value == 0x12345678u && w.size == 4, "MMIO log captures unmapped write");
+    }
+    CHECK(mem.mmioLogDropped() == 0, "MMIO log drop count is zero");
+
+    mem.clearMmioLog();
+    CHECK(mem.mmioLog().empty(), "MMIO log clear works");
+    mem.setMmioLogging(false);
+    mem.write32(0x1000F020u, 1);
+    CHECK(mem.mmioLog().empty(), "MMIO logging disabled does not record");
+}
+
 static void test_emulator_exception_does_not_poison_status() {
     // SYSCALL at entry, then NOP at handler (BEV vector 0xBFC00180).
     std::vector<uint8_t> elf(0x100, 0);
@@ -563,6 +590,7 @@ int main() {
     test_emulator_timer_interrupt_flow();
     test_elf_loader_loads_pt_load();
     test_ee_runs_elf_entry_instructions();
+    test_mmio_logging_records_unmapped_access();
     test_emulator_exception_does_not_poison_status();
     test_emulator_run_diagnostic_summary();
     std::cout << "Failures: " << g_fail << "\n";

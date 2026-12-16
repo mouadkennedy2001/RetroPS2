@@ -63,19 +63,32 @@ uint8_t* Memory::mapWrite(uint32_t address, uint32_t& offset, uint32_t& size) {
     return nullptr;
 }
 
+void Memory::logMmio(uint32_t address, uint32_t value, uint8_t size, bool write) const {
+    if (!mmioLogging_) return;
+    if (mmioLog_.size() >= mmioLogMax_) { mmioLogDropped_++; return; }
+    MmioAccess a;
+    a.address = address;
+    a.value = value;
+    a.pc = debugPc_;
+    a.size = size;
+    a.write = write;
+    a.known = false;
+    mmioLog_.push_back(a);
+}
+
 uint8_t Memory::read8(uint32_t address) const {
     uint32_t off=0, sz=0; const uint8_t* p = mapRead(address, off, sz);
-    if (!p || off >= sz) return 0;
+    if (!p || off >= sz) { logMmio(address, 0, 1, false); return 0; }
     return p[off];
 }
 uint16_t Memory::read16(uint32_t address) const {
     uint32_t off=0, sz=0; const uint8_t* p = mapRead(address, off, sz);
-    if (!p || off + 1 >= sz) return 0;
+    if (!p || off + 1 >= sz) { logMmio(address, 0, 2, false); return 0; }
     return readLE16(p + off);
 }
 uint32_t Memory::read32(uint32_t address) const {
     uint32_t off=0, sz=0; const uint8_t* p = mapRead(address, off, sz);
-    if (!p || off + 3 >= sz) return 0;
+    if (!p || off + 3 >= sz) { logMmio(address, 0, 4, false); return 0; }
     return readLE32(p + off);
 }
 uint64_t Memory::read64(uint32_t address) const {
@@ -86,17 +99,17 @@ uint64_t Memory::read64(uint32_t address) const {
 
 void Memory::write8(uint32_t address, uint8_t value) {
     uint32_t off=0, sz=0; uint8_t* p = mapWrite(address, off, sz);
-    if (!p || off >= sz) return;
+    if (!p || off >= sz) { logMmio(address, value, 1, true); return; }
     p[off] = value;
 }
 void Memory::write16(uint32_t address, uint16_t value) {
     uint32_t off=0, sz=0; uint8_t* p = mapWrite(address, off, sz);
-    if (!p || off + 1 >= sz) return;
+    if (!p || off + 1 >= sz) { logMmio(address, value, 2, true); return; }
     writeLE16(p + off, value);
 }
 void Memory::write32(uint32_t address, uint32_t value) {
     uint32_t off=0, sz=0; uint8_t* p = mapWrite(address, off, sz);
-    if (!p || off + 3 >= sz) return;
+    if (!p || off + 3 >= sz) { logMmio(address, value, 4, true); return; }
     writeLE32(p + off, value);
 }
 void Memory::write64(uint32_t address, uint64_t value) {

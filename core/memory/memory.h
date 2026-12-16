@@ -9,6 +9,15 @@
 
 namespace retrops2::memory {
 
+struct MmioAccess {
+    uint32_t address = 0;
+    uint32_t value = 0;
+    uint32_t pc = 0;
+    uint8_t size = 0;     // 1,2,4,8
+    bool write = false;
+    bool known = false;   // true if handled by a stub/device model (future use)
+};
+
 // Minimal PS2 memory map foundation (not complete).
 // Focus: EE RAM/scratchpad/BIOS regions with basic mirroring for RAM.
 class Memory {
@@ -34,10 +43,26 @@ public:
 
     size_t biosSize() const { return bios_.size(); }
 
+    // MMIO/unmapped access logging (diagnostic). Helps BIOS boot-path bring-up.
+    void setMmioLogging(bool enabled) { mmioLogging_ = enabled; }
+    bool mmioLogging() const { return mmioLogging_; }
+    void setDebugPc(uint32_t pc) { debugPc_ = pc; }
+    void clearMmioLog() { mmioLog_.clear(); mmioLogDropped_ = 0; }
+    const std::vector<MmioAccess>& mmioLog() const { return mmioLog_; }
+    size_t mmioLogDropped() const { return mmioLogDropped_; }
+
 private:
+    void logMmio(uint32_t address, uint32_t value, uint8_t size, bool write) const;
+
     std::vector<uint8_t> ram_;
     std::array<uint8_t, SCRATCHPAD_SIZE> scratch_{};
     std::vector<uint8_t> bios_;
+
+    mutable bool mmioLogging_ = false;
+    mutable uint32_t debugPc_ = 0;
+    size_t mmioLogMax_ = 1024;
+    mutable size_t mmioLogDropped_ = 0;
+    mutable std::vector<MmioAccess> mmioLog_;
 
     static uint32_t normalize(uint32_t address);
     const uint8_t* mapRead(uint32_t address, uint32_t& offset, uint32_t& size) const;
