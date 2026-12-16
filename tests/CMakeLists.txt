@@ -5,6 +5,8 @@ add_executable(retrops2_basic_tests
     test_main.cpp
     ../bios/bios_validator.cpp
     ../loader/iso_loader.cpp
+    ../core/memory/memory.cpp
+    ../core/ee/ee_interpreter.cpp
 )
 
 target_include_directories(retrops2_basic_tests PRIVATE

@@ -34,11 +34,13 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 # Core stub sources (real files, minimal implementations)
 set(CORE_SOURCES
     core/ee/EE.cpp
+    core/ee/ee_interpreter.cpp
     core/iop/IOP.cpp
     core/vu/VU.cpp
     core/gs/GS.cpp
     core/spu2/SPU2.cpp
     core/system/emulator.cpp
+    core/memory/memory.cpp
     bios/bios_validator.cpp
     loader/iso_loader.cpp
 )

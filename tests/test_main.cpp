@@ -1,5 +1,7 @@
 #include "bios/bios_validator.h"
 #include "loader/iso_loader.h"
+#include "core/memory/memory.h"
+#include "core/ee/ee_interpreter.h"
 #include <iostream>
 #include <vector>
 #include <cstdio>
@@ -73,6 +75,51 @@ static void test_iso_inspect_finds_serial() {
     CHECK(r.region == "USA", "ISO region from serial");
 }
 
+static void test_memory_ram_read_write() {
+    retrops2::memory::Memory mem;
+    mem.write32(0x00001000, 0x12345678);
+    CHECK(mem.read32(0x00001000) == 0x12345678, "RAM read/write 32");
+    CHECK(mem.read32(0x80001000) == 0x12345678, "RAM mirror via KSEG0");
+    mem.write8(0x00001002, 0xAB);
+    CHECK(mem.read8(0x00001002) == 0xAB, "RAM read/write 8");
+}
+
+static void test_memory_bios_load_and_read() {
+    retrops2::memory::Memory mem;
+    std::vector<uint8_t> bios(1024 * 1024, 0);
+    bios[0] = 0xAA; bios[1] = 0xBB; bios[2] = 0xCC; bios[3] = 0xDD;
+    std::string err;
+    bool ok = mem.loadBios(bios.data(), bios.size(), err);
+    CHECK(ok, "BIOS loads into memory");
+    CHECK(mem.read32(0xBFC00000) == 0xDDCCBBAA, "BIOS readable at KSEG1 BIOS base");
+    mem.write32(0xBFC00000, 0x0); // ROM write ignored
+    CHECK(mem.read32(0xBFC00000) == 0xDDCCBBAA, "BIOS ROM write ignored");
+}
+
+static void test_ee_interpreter_basic_ops() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0);
+    mem.write32(0, 0x3C011234);  // LUI r1, 0x1234
+    mem.write32(4, 0x34215678);  // ORI r1, r1, 0x5678
+    mem.write32(8, 0x24220001);  // ADDIU r2, r1, 1
+    mem.write32(12, 0xAC020100); // SW r2, 0x100(r0)
+    mem.write32(16, 0x8C030100); // LW r3, 0x100(r0)
+    mem.write32(20, 0x10430001); // BEQ r2, r3, +1
+    mem.write32(24, 0x24040009); // ADDIU r4, r0, 9 (skipped)
+    mem.write32(28, 0x24050007); // ADDIU r5, r0, 7
+    for (int i = 0; i < 7; ++i) {
+        auto r = ee.step();
+        CHECK(r.ok, "EE step ok");
+    }
+    CHECK(ee.regs().gpr[1] == 0x12345678, "LUI/ORI result");
+    CHECK(ee.regs().gpr[2] == 0x12345679, "ADDIU result");
+    CHECK(mem.read32(0x100) == 0x12345679, "SW stored value");
+    CHECK(ee.regs().gpr[3] == 0x12345679, "LW loaded value");
+    CHECK(ee.regs().gpr[4] == 0, "BEQ skipped instruction");
+    CHECK(ee.regs().gpr[5] == 7, "Instruction after branch executed");
+}
+
 int main() {
     std::cout << "RetroPS2 basic tests\n";
     test_bios_validator_rejects_bad_size();
@@ -82,6 +129,9 @@ int main() {
     test_iso_inspect_missing_file();
     test_iso_inspect_small_file();
     test_iso_inspect_finds_serial();
+    test_memory_ram_read_write();
+    test_memory_bios_load_and_read();
+    test_ee_interpreter_basic_ops();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;
 }

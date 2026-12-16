@@ -1,7 +1,7 @@
 # RetroPS2 — Development Status
 
 **Date:** 2026-12-16  
-**Milestone:** 1 — Project skeleton, Android UI shell, JNI bridge, basic validators
+**Milestone:** 2 (in progress) — Memory map foundation + EE interpreter skeleton + tests (plus Milestone 1 skeleton)
 
 ## Summary
 This milestone establishes a real, buildable project foundation for RetroPS2 (an independent PS2 emulator). It does **not** emulate PS2 games yet. The core subsystems are honest stubs with defined interfaces; the Android UI, BIOS import/validation flow, game library import/scan flow, and native JNI bridge are implemented.
@@ -9,6 +9,8 @@ This milestone establishes a real, buildable project foundation for RetroPS2 (an
 ## What Works
 - **Project structure** created for core/graphics/audio/input/bios/loader/storage/save/jit/tests/docs/android.
 - **CMake build (native)** configured for Android NDK (`arm64-v8a`, `armeabi-v7a` primary target) and host tests.
+- **Memory map foundation (C++)**: `core/memory/*` with EE RAM (32MB), scratchpad, BIOS load/read, KSEG0/KSEG1 mirroring basics, 8/16/32/64 read/write.
+- **EE interpreter skeleton (C++)**: `core/ee/ee_interpreter.*` with register state + small real MIPS subset (LUI/ORI/ADDIU/LW/SW/BEQ/BNE/ADDU/AND/SLL/J/JR/NOP) for bootstrap/tests. Not full R5900.
 - **Android app (Kotlin)** builds as a UI shell with navigation: Home, Games, BIOS Manager, Settings, Controllers, Compatibility, About.
 - **BIOS Manager (real file flow):**
   - Import BIOS via Android Storage Access Framework (`ACTION_OPEN_DOCUMENT`).
@@ -32,7 +34,7 @@ This milestone establishes a real, buildable project foundation for RetroPS2 (an
 - **JNI bridge:** real native methods for init/shutdown/version, BIOS validate/info, ISO load/info, renderer capability report, emulation control stubs.
 - **Native core stubs (C++):** EE/IOP/VU/GS/SPU2 classes with interfaces, reset/state methods, and no fake instruction emulation.
 - **Basic validators (C++, host-testable):** `bios/bios_validator.*`, `loader/iso_loader.*`.
-- **Tests:** `tests/test_main.cpp` covers BIOS size/zero/region heuristic and ISO serial/region/missing/small/parse cases.
+- **Tests:** `tests/test_main.cpp` covers BIOS/ISO validators + memory read/write/mirroring/BIOS ROM behavior + EE interpreter basic instruction flow.
 - **CI:** GitHub Actions workflow to build host tests and assemble Android APK (debug).
 
 ## What Is NOT Implemented (major)
