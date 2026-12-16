@@ -4,6 +4,7 @@
 #include <string>
 #include <cstdint>
 #include <vector>
+#include <memory>
 #include "core/memory/memory.h"
 #include "core/ee/ee_interpreter.h"
 #include "core/scheduler/interrupt_controller.h"
@@ -111,6 +112,7 @@ private:
     std::vector<TraceEntry> trace_;
     size_t traceMax_ = 256;
     RunSummary lastRun_{};
+    std::unique_ptr<retrops2::memory::IMmioHandler> intcMmio_;
 };
 
 } // namespace retrops2::system

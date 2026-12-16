@@ -23,8 +23,10 @@ public:
     void reset();
 
     void raise(uint32_t line);
-    void acknowledge(uint32_t line); // write-1-to-clear behavior, simplified
+    void acknowledge(uint32_t line); // clear a single line
+    void acknowledgeMask(uint16_t bits) { status_ = static_cast<uint16_t>(status_ & ~bits); }
     void setMask(uint16_t mask) { mask_ = mask; }
+    void toggleMask(uint16_t bits) { mask_ = static_cast<uint16_t>(mask_ ^ bits); }
 
     uint16_t status() const { return status_; }
     uint16_t mask() const { return mask_; }

@@ -490,6 +490,72 @@ static void test_mmio_logging_records_unmapped_access() {
     CHECK(mem.mmioLog().empty(), "MMIO logging disabled does not record");
 }
 
+static void test_memory_intc_mmio_handler() {
+    retrops2::memory::Memory mem;
+    retrops2::sched::InterruptController intc;
+    struct Handler : retrops2::memory::IMmioHandler {
+        retrops2::sched::InterruptController& intc;
+        explicit Handler(retrops2::sched::InterruptController& i) : intc(i) {}
+        bool mmioRead(uint32_t phys, uint32_t& value) override {
+            if (phys == 0x1000F000u) { value = intc.status(); return true; }
+            if (phys == 0x1000F010u) { value = intc.mask(); return true; }
+            return false;
+        }
+        bool mmioWrite(uint32_t phys, uint32_t value) override {
+            if (phys == 0x1000F000u) { intc.acknowledgeMask(static_cast<uint16_t>(value & 0xFFFFu)); return true; }
+            if (phys == 0x1000F010u) { intc.toggleMask(static_cast<uint16_t>(value & 0xFFFFu)); return true; }
+            return false;
+        }
+    } handler(intc);
+    mem.setMmioHandler(&handler);
+
+    // MASK toggle via MMIO write.
+    mem.write32(0x1000F010u, (1u << 9));
+    CHECK(mem.read32(0x1000F010u) == (1u << 9), "INTC MMIO mask toggle sets bit");
+    CHECK(intc.mask() == (1u << 9), "INTC controller mask updated by MMIO write");
+    mem.write32(0x1000F010u, (1u << 9) | (1u << 10));
+    CHECK(intc.mask() == (1u << 10), "INTC MMIO mask toggle flips bits");
+
+    // STAT read + write-1-to-clear acknowledge.
+    intc.raise(static_cast<uint32_t>(retrops2::sched::IntcLine::Timer0)); // line 9
+    intc.raise(static_cast<uint32_t>(retrops2::sched::IntcLine::Timer1)); // line 10
+    CHECK(mem.read32(0x1000F000u) == ((1u << 9) | (1u << 10)), "INTC MMIO status read reflects raised lines");
+    mem.write32(0x1000F000u, (1u << 9));
+    CHECK(intc.status() == (1u << 10), "INTC MMIO status write acknowledges selected bit");
+    CHECK(mem.read32(0x1000F000u) == (1u << 10), "INTC MMIO status read after acknowledge");
+}
+
+static void test_emulator_intc_mmio_wired() {
+    // ELF writes INTC_MASK via MMIO then reads it back.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,32); write_u32le(elf,ph+20,32);
+    auto put32=[&](size_t o,uint32_t v){ elf[o]=v&0xFF; elf[o+1]=(v>>8)&0xFF; elf[o+2]=(v>>16)&0xFF; elf[o+3]=(v>>24)&0xFF; };
+    put32(0x80, 0x3C011000); // LUI r1,0x1000
+    put32(0x84, 0x3421F010); // ORI r1,r1,0xF010
+    put32(0x88, 0x24020200); // ADDIU r2,r0,0x200 (bit 9)
+    put32(0x8C, 0xAC220000); // SW r2,0(r1)
+    put32(0x90, 0x8C230000); // LW r3,0(r1)
+    put32(0x94, 0x3C041000); // LUI r4,0x1000
+    put32(0x98, 0x3484F000); // ORI r4,r4,0xF000
+    put32(0x9C, 0x8C850000); // LW r5,0(r4)
+    const char* path = "tmp_intc_mmio.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "emulator loads INTC MMIO ELF");
+    std::remove(path);
+    emu.stepEE(8);
+    CHECK(emu.eeReg(3) == (1u << 9), "ELF reads INTC mask via MMIO");
+    CHECK(emu.intcMask() == (1u << 9), "Emulator INTC mask reflects MMIO write");
+    CHECK(emu.eeReg(5) == 0, "ELF reads INTC status via MMIO (initially zero)");
+}
+
 static void test_emulator_exception_does_not_poison_status() {
     // SYSCALL at entry, then NOP at handler (BEV vector 0xBFC00180).
     std::vector<uint8_t> elf(0x100, 0);
@@ -601,6 +667,8 @@ int main() {
     test_elf_loader_loads_pt_load();
     test_ee_runs_elf_entry_instructions();
     test_mmio_logging_records_unmapped_access();
+    test_memory_intc_mmio_handler();
+    test_emulator_intc_mmio_wired();
     test_emulator_exception_does_not_poison_status();
     test_emulator_run_diagnostic_summary();
     std::cout << "Failures: " << g_fail << "\n";

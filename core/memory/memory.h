@@ -19,6 +19,14 @@ struct MmioAccess {
     bool known = false;   // true if handled by a stub/device model (future use)
 };
 
+class IMmioHandler {
+public:
+    virtual ~IMmioHandler() = default;
+    // Return true if the address is handled. For reads, set value.
+    virtual bool mmioRead(uint32_t phys, uint32_t& value) = 0;
+    virtual bool mmioWrite(uint32_t phys, uint32_t value) = 0;
+};
+
 // Minimal PS2 memory map foundation (not complete).
 // Focus: EE RAM/scratchpad/BIOS regions with basic mirroring for RAM.
 class Memory {
@@ -52,6 +60,8 @@ public:
     const std::vector<MmioAccess>& mmioLog() const { return mmioLog_; }
     size_t mmioLogDropped() const { return mmioLogDropped_; }
 
+    void setMmioHandler(IMmioHandler* handler) { mmioHandler_ = handler; }
+
 private:
     void logMmio(uint32_t address, uint32_t value, uint8_t size, bool write, bool known) const;
     bool isKnownMmio(uint32_t phys) const;
@@ -68,6 +78,7 @@ private:
     mutable size_t mmioLogDropped_ = 0;
     mutable std::vector<MmioAccess> mmioLog_;
     std::unordered_map<uint32_t, uint32_t> mmioStubRegs_;
+    IMmioHandler* mmioHandler_ = nullptr;
 
     static uint32_t normalize(uint32_t address);
     const uint8_t* mapRead(uint32_t address, uint32_t& offset, uint32_t& size) const;

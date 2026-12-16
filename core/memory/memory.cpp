@@ -147,6 +147,7 @@ uint32_t Memory::read32(uint32_t address) const {
     if (p && off + 3 < sz) return readLE32(p + off);
     const uint32_t phys = normalize(address);
     uint32_t v = 0;
+    if (mmioHandler_ && mmioHandler_->mmioRead(phys, v)) { logMmio(phys, v, 4, false, true); return v; }
     if (mmioStubRead(phys, v, 4)) { logMmio(phys, v, 4, false, true); return v; }
     logMmio(phys, 0, 4, false, false);
     return 0;
@@ -175,6 +176,7 @@ void Memory::write32(uint32_t address, uint32_t value) {
     uint32_t off=0, sz=0; uint8_t* p = mapWrite(address, off, sz);
     if (p && off + 3 < sz) { writeLE32(p + off, value); return; }
     const uint32_t phys = normalize(address);
+    if (mmioHandler_ && mmioHandler_->mmioWrite(phys, value)) { logMmio(phys, value, 4, true, true); return; }
     if (mmioStubWrite(phys, value, 4)) { logMmio(phys, value, 4, true, true); return; }
     logMmio(phys, value, 4, true, false);
 }

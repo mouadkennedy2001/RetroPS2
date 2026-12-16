@@ -10,7 +10,27 @@
 
 namespace retrops2::system {
 
-Emulator::Emulator() : ee_(memory_) {}
+namespace {
+struct IntcMmioHandler final : retrops2::memory::IMmioHandler {
+    retrops2::sched::InterruptController& intc;
+    explicit IntcMmioHandler(retrops2::sched::InterruptController& i) : intc(i) {}
+    bool mmioRead(uint32_t phys, uint32_t& value) override {
+        if (phys == 0x1000F000u) { value = intc.status(); return true; } // INTC_STAT
+        if (phys == 0x1000F010u) { value = intc.mask(); return true; }   // INTC_MASK
+        return false;
+    }
+    bool mmioWrite(uint32_t phys, uint32_t value) override {
+        if (phys == 0x1000F000u) { intc.acknowledgeMask(static_cast<uint16_t>(value & 0xFFFFu)); return true; } // write-1-to-clear
+        if (phys == 0x1000F010u) { intc.toggleMask(static_cast<uint16_t>(value & 0xFFFFu)); return true; }      // write-1-to-toggle
+        return false;
+    }
+};
+} // namespace
+
+Emulator::Emulator() : ee_(memory_) {
+    intcMmio_ = std::make_unique<IntcMmioHandler>(intc_);
+    memory_.setMmioHandler(intcMmio_.get());
+}
 Emulator::~Emulator() { shutdown(); }
 
 // Simplified wiring: INTC timer lines 9..11 appear on EE Cause.IP bits 0..2.
