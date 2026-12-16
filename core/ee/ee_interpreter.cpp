@@ -54,6 +54,10 @@ StepResult EEInterpreter::step() {
             case 0x08: // JR
                 branchTo(getReg(rs));
                 break;
+            case 0x09: // JALR
+                setReg(rd == 0 ? 31 : rd, regs_.pc + 8);
+                branchTo(getReg(rs));
+                break;
             case 0x10: // MFHI
                 setReg(rd, regs_.hi);
                 break;
@@ -130,6 +134,12 @@ StepResult EEInterpreter::step() {
                 branchTo(target);
                 break;
             }
+            case 0x03: { // JAL
+                setReg(31, regs_.pc + 8);
+                uint32_t target = (regs_.pc & 0xF0000000u) | ((instr & 0x03FFFFFFu) << 2);
+                branchTo(target);
+                break;
+            }
             case 0x04: // BEQ
                 if (getReg(rs) == getReg(rt)) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
                 break;
@@ -142,6 +152,7 @@ StepResult EEInterpreter::step() {
             case 0x07: // BGTZ
                 if (static_cast<int32_t>(getReg(rs)) > 0) branchTo(regs_.pc + 4 + (static_cast<uint32_t>(simm) << 2));
                 break;
+            case 0x08: // ADDI (same as ADDIU for this simplified no-trap foundation)
             case 0x09: // ADDIU
                 setReg(rt, static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm));
                 break;
@@ -163,9 +174,41 @@ StepResult EEInterpreter::step() {
             case 0x0F: // LUI
                 setReg(rt, uimm << 16);
                 break;
+            case 0x20: { // LB
+                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
+                int8_t v = static_cast<int8_t>(mem_.read8(addr));
+                setReg(rt, static_cast<uint32_t>(static_cast<int32_t>(v)));
+                break;
+            }
+            case 0x21: { // LH
+                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
+                int16_t v = static_cast<int16_t>(mem_.read16(addr));
+                setReg(rt, static_cast<uint32_t>(static_cast<int32_t>(v)));
+                break;
+            }
             case 0x23: { // LW
                 uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
                 setReg(rt, mem_.read32(addr));
+                break;
+            }
+            case 0x24: { // LBU
+                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
+                setReg(rt, mem_.read8(addr));
+                break;
+            }
+            case 0x25: { // LHU
+                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
+                setReg(rt, mem_.read16(addr));
+                break;
+            }
+            case 0x28: { // SB
+                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
+                mem_.write8(addr, static_cast<uint8_t>(getReg(rt) & 0xFF));
+                break;
+            }
+            case 0x29: { // SH
+                uint32_t addr = static_cast<uint32_t>(static_cast<int32_t>(getReg(rs)) + simm);
+                mem_.write16(addr, static_cast<uint16_t>(getReg(rt) & 0xFFFF));
                 break;
             }
             case 0x2B: { // SW

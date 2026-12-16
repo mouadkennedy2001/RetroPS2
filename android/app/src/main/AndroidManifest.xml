@@ -32,6 +32,7 @@
         <activity android:name=".ControllersActivity" android:exported="false" />
         <activity android:name=".CompatibilityActivity" android:exported="false" />
         <activity android:name=".AboutActivity" android:exported="false" />
+        <activity android:name=".DiagnosticsActivity" android:exported="false" />
     </application>
 
 </manifest>

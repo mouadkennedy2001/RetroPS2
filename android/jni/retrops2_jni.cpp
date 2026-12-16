@@ -219,6 +219,25 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetActiveRenderer
     return env->NewStringUTF(g_activeRenderer.c_str());
 }
 
+JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeLoadElf(JNIEnv* env, jobject, jstring pathJ) {
+    const char* pathC = env->GetStringUTFChars(pathJ, nullptr);
+    std::string path(pathC);
+    env->ReleaseStringUTFChars(pathJ, pathC);
+    bool ok = g_emulator.loadElf(path);
+    if (!ok) g_lastError = g_emulator.status().lastError;
+    return ok ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jint JNICALL Java_com_retrops2_NativeBridge_nativeStepEE(JNIEnv*, jobject, jint steps) {
+    return (jint)g_emulator.stepEE((int)steps);
+}
+
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetLastError(JNIEnv* env, jobject) {
+    const auto& st = g_emulator.status();
+    std::string msg = st.lastError.empty() ? g_lastError : st.lastError;
+    return env->NewStringUTF(msg.c_str());
+}
+
 JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeSetRenderer(JNIEnv*, jobject, jint renderer) {
     // Record selection; actual renderer init will be wired when backends exist.
     switch (renderer) {

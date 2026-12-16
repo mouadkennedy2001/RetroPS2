@@ -84,10 +84,43 @@ CI also builds the APK automatically on push (see `.github/workflows/android.yml
 - Emulation cannot boot games yet; this is expected and reported honestly.
 - No automated UI tests yet.
 
-## Next Milestone (proposed)
-1. Add Gradle wrapper & verify local/CI APK build end-to-end.
-2. Implement real memory map + EE interpreter skeleton (MIPS R5900 base instructions) with unit tests.
-3. Implement BIOS loader (load into memory) + ELF loader.
-4. Implement minimal scheduler/timers/interrupt controller.
-5. Add a software framebuffer renderer surface and a basic emulation loop (no game boot expected yet).
-6. Wire Android emulation surface Activity with pause/resume/stop lifecycle.
+## Milestones (realistic, staged)
+
+### Milestone 1 (done - foundation)
+- Project structure, Android UI shell, JNI bridge, CI, Pages.
+- BIOS manager + ISO library (real SAF import/validation/metadata).
+
+### Milestone 2 (in progress - core foundation)
+- [x] Memory map foundation (RAM/Scratchpad/BIOS mirror, R/W helpers).
+- [x] EE interpreter skeleton (MIPS subset) + tests.
+- [x] ELF32 loader + test.
+- [x] BIOS load into emulator memory + reset vector (0xBFC00000).
+- [x] EE stepping diagnostic path (`stepEE`) + ELF execution smoke test.
+- [x] Android Diagnostics screen (load ELF / step / show last error).
+- [x] Real settings persistence (renderer/resolution/aspect/frame limit/vsync/audio sync flags).
+- [ ] Expand EE instruction coverage (more ALU/load/store/branch/syscall/cop0).
+- [ ] Proper delay-slot handling (currently simplified).
+- [ ] BIOS boot execution diagnostics on real BIOS image (user-supplied).
+
+### Milestone 3 (next - boot/loop)
+- [ ] EE execution loop + scheduler + timers/interrupt controller.
+- [ ] ELF homebrew diagnostic run (not commercial games).
+- [ ] Logging/trace ring buffer for debugging.
+
+### Milestone 4 (graphics/audio/input)
+- [ ] Software framebuffer renderer + Android surface.
+- [ ] GLES2 backend (capability-checked).
+- [ ] Input mapping + on-screen pad.
+- [ ] Audio backend (Oboe/OpenSL) + sync.
+
+### Milestone 5 (system completeness)
+- [ ] DMA/VIF/GIF/GS/SPU2/IOP foundations.
+- [ ] Memory cards/save states.
+- [ ] Compatibility database from real tests only.
+
+### Milestone 6 (performance)
+- [ ] ARMv7/NEON optimizations.
+- [ ] JIT (only after interpreter correctness).
+
+## Honest limitation
+Completing a full PS2 emulator is a long multi-stage effort. This repo is progressing in real, testable increments; it does **not** claim commercial game compatibility yet.

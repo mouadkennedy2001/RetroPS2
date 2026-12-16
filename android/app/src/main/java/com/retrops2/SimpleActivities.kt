@@ -26,32 +26,7 @@ open class SimpleInfoActivity(private val titleRes: Int, private val body: () ->
     override fun onSupportNavigateUp(): Boolean { finish(); return true }
 }
 
-class SettingsActivity : SimpleInfoActivity(R.string.settingsTitle, {
-    val caps = try { NativeBridge.nativeGetRendererCapabilities() } catch (_: Throwable) {
-        "Native core not loaded (build the native library to query capabilities)."
-    }
-    """
-    |Graphics
-    |  Renderer: Auto / Software / OpenGL ES 2.0 / OpenGL ES 3.x (selection UI pending wiring)
-    |  Internal resolution: Native / 1.5x / 2x / 3x (pending)
-    |  Aspect ratio: Auto / 4:3 / 16:9 (pending)
-    |  VSync / Frame limiter / Texture filtering / Frame skipping (pending)
-    |
-    |Performance
-    |  Profiles: Auto / Compatibility / Balanced / Performance (pending)
-    |  CPU mode: Interpreter (default). JIT: not implemented.
-    |  Audio sync: planned.
-    |
-    |Audio
-    |  Volume/mute/latency controls: pending (core audio not implemented).
-    |
-    |Detected capabilities (from native):
-    |$caps
-    |
-    |Note: Settings are shown as planned options. Controls will be wired as each
-    |subsystem is implemented. No fake toggles.
-    """.trimMargin()
-})
+// SettingsActivity implemented as a real screen in SettingsActivity.kt
 
 class ControllersActivity : SimpleInfoActivity(R.string.controllersTitle, {
     """

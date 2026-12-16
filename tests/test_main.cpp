@@ -124,6 +124,25 @@ static void test_ee_interpreter_basic_ops() {
 static void write_u16le(std::vector<uint8_t>& b, size_t o, uint16_t v){ b[o]=v&0xFF; b[o+1]=(v>>8)&0xFF; }
 static void write_u32le(std::vector<uint8_t>& b, size_t o, uint32_t v){ b[o]=v&0xFF; b[o+1]=(v>>8)&0xFF; b[o+2]=(v>>16)&0xFF; b[o+3]=(v>>24)&0xFF; }
 
+
+static void test_ee_interpreter_jal_and_bytes() {
+    retrops2::memory::Memory mem;
+    retrops2::ee::EEInterpreter ee(mem);
+    ee.reset(0);
+    mem.write32(0, 0x0C000004);  // JAL 0x10
+    mem.write32(4, 0x24010001);  // delay/simple next slot in our simplified model (executes after jump target not modeled; step executes sequentially by PC)
+    mem.write32(0x10, 0x24020005); // ADDIU r2,r0,5
+    mem.write32(0x14, 0xA0020100); // SB r2,0x100(r0)
+    mem.write32(0x18, 0x80030100); // LB r3,0x100(r0)
+    auto r0 = ee.step(); CHECK(r0.ok && r0.branched, "JAL branches");
+    CHECK(ee.regs().gpr[31] == 8, "JAL sets RA");
+    auto r1 = ee.step(); CHECK(r1.ok, "step after jump ok");
+    auto r2 = ee.step(); CHECK(r2.ok, "SB step ok");
+    auto r3 = ee.step(); CHECK(r3.ok, "LB step ok");
+    CHECK(mem.read8(0x100) == 5, "SB stored byte");
+    CHECK(ee.regs().gpr[3] == 5, "LB loaded byte");
+}
+
 static void test_ee_interpreter_more_ops() {
     retrops2::memory::Memory mem;
     retrops2::ee::EEInterpreter ee(mem);
@@ -231,6 +250,7 @@ int main() {
     test_memory_bios_load_and_read();
     test_ee_interpreter_basic_ops();
     test_ee_interpreter_more_ops();
+    test_ee_interpreter_jal_and_bytes();
     test_elf_loader_loads_pt_load();
     test_ee_runs_elf_entry_instructions();
     std::cout << "Failures: " << g_fail << "\n";

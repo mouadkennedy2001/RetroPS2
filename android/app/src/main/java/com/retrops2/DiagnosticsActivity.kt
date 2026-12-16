@@ -1,0 +1,83 @@
+package com.retrops2
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import java.io.File
+import java.io.FileOutputStream
+
+class DiagnosticsActivity : AppCompatActivity() {
+
+    private lateinit var out: TextView
+    private var elfPath: String? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val layout = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(24, 24, 24, 24)
+            setBackgroundColor(0xFF101828.toInt())
+        }
+        fun btn(label: String, onClick: () -> Unit) = Button(this).apply {
+            text = label
+            setOnClickListener { onClick() }
+        }
+        out = TextView(this).apply {
+            setTextColor(0xFFEAF4FF.toInt())
+            textSize = 13f
+            text = "Diagnostic mode (real EE subset stepping). Not full PS2 emulation."
+        }
+
+        layout.addView(btn("Init native core") {
+            val ok = try { NativeBridge.nativeInit() } catch (e: Throwable) { false }
+            append("nativeInit=$ok version=${safe { NativeBridge.nativeGetVersion() }}")
+        })
+        layout.addView(btn("Pick ELF (homebrew) and load") {
+            val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = "*/*"
+            }
+            startActivityForResult(intent, 9001)
+        })
+        layout.addView(btn("Step 1") { step(1) })
+        layout.addView(btn("Step 100") { step(100) })
+        layout.addView(btn("Step 1000") { step(1000) })
+        layout.addView(btn("Show last error") { append("lastError=${safe { NativeBridge.nativeGetLastError() }}") })
+        layout.addView(out)
+
+        setContentView(layout)
+        title = "Diagnostics"
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+    }
+
+    override fun onSupportNavigateUp(): Boolean { finish(); return true }
+
+    private fun step(n: Int) {
+        val done = try { NativeBridge.nativeStepEE(n) } catch (e: Throwable) { append("step error: ${e.message}"); return }
+        append("step($n) => executed=$done lastError=${safe { NativeBridge.nativeGetLastError() }}")
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 9001 && resultCode == Activity.RESULT_OK) {
+            val uri = data?.data ?: return
+            try {
+                val name = "diag_${System.currentTimeMillis()}.elf"
+                val dest = File(filesDir, name)
+                contentResolver.openInputStream(uri)?.use { inp -> FileOutputStream(dest).use { inp.copyTo(it) } }
+                elfPath = dest.absolutePath
+                val ok = NativeBridge.nativeLoadElf(dest.absolutePath)
+                append("loadElf(${dest.name})=$ok lastError=${safe { NativeBridge.nativeGetLastError() }}")
+            } catch (e: Exception) {
+                append("ELF load failed: ${e.message}")
+            }
+        }
+    }
+
+    private fun append(msg: String) { out.text = out.text.toString() + "\n" + msg }
+    private fun <T> safe(f: () -> T): T? = try { f() } catch (_: Throwable) { null }
+}

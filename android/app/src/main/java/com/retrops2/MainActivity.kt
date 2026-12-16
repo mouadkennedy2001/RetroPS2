@@ -41,6 +41,10 @@ class MainActivity : AppCompatActivity() {
         findViewById<com.google.android.material.floatingactionbutton.FloatingActionButton>(R.id.fab)
             .setOnClickListener { startActivity(Intent(this, GameLibraryActivity::class.java)) }
 
+        findViewById<android.widget.Button>(R.id.btn_open_diagnostics).setOnClickListener {
+            startActivity(Intent(this, DiagnosticsActivity::class.java))
+        }
+
         refreshStatus()
     }
 
