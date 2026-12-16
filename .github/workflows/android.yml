@@ -29,13 +29,26 @@ jobs:
             exit "$build_status"
           fi
       - name: Test
-        run: ctest --test-dir build_host --output-on-failure
+        run: |
+          set +e
+          ctest --test-dir build_host --output-on-failure --verbose > ctest.log 2>&1
+          test_status=$?
+          tail -n 80 ctest.log
+          grep -Ei "failed|error|not ok|exception|assert" ctest.log | tail -n 40 >> "$GITHUB_STEP_SUMMARY" || true
+          if [ "$test_status" -ne 0 ]; then
+            while IFS= read -r message; do
+              echo "::error::$message"
+            done < <(grep -Ei "failed|error|not ok|exception|assert" ctest.log | tail -n 40)
+            exit "$test_status"
+          fi
       - name: Upload host build log
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: host-build-log
-          path: build_host.log
+          name: host-test-logs
+          path: |
+            build_host.log
+            ctest.log
           if-no-files-found: ignore
 
   android-debug-apk:
