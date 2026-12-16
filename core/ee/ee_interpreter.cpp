@@ -97,6 +97,13 @@ StepResult EEInterpreter::step() {
             case 0x26: // XOR
                 setReg(rd, getReg(rs) ^ getReg(rt));
                 break;
+            case 0x27: // NOR
+                setReg(rd, ~(getReg(rs) | getReg(rt)));
+                break;
+            case 0x0C: // SYSCALL (stub: report, do not crash host)
+                r.ok = false; r.error = "SYSCALL encountered (not implemented)."; return r;
+            case 0x0D: // BREAK
+                r.ok = false; r.error = "BREAK encountered (not implemented)."; return r;
             case 0x2A: // SLT
                 setReg(rd, (static_cast<int32_t>(getReg(rs)) < static_cast<int32_t>(getReg(rt))) ? 1u : 0u);
                 break;
@@ -109,6 +116,19 @@ StepResult EEInterpreter::step() {
                 r.ok = false; r.error = oss.str();
                 return r;
             }
+        }
+    } else if (op == 0x10) {
+        // COP0 (minimal stub)
+        // rs==0 MFC0, rs==4 MTC0. Full COP0 registers/exceptions not implemented.
+        if (rs == 0x00) { // MFC0
+            setReg(rt, 0); // stub value
+        } else if (rs == 0x04) { // MTC0
+            // ignore for now
+        } else {
+            std::ostringstream oss;
+            oss << "Unimplemented COP0 rs=0x" << std::hex << rs << " at pc=0x" << regs_.pc;
+            r.ok = false; r.error = oss.str();
+            return r;
         }
     } else if (op == 0x01) {
         // REGIMM
