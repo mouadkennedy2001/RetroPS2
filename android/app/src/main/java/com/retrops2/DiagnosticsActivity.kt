@@ -92,11 +92,14 @@ class DiagnosticsActivity : AppCompatActivity() {
             append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable")
             append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
             append(safe { NativeBridge.nativeGetTrace(16) } ?: "trace unavailable")
-            append(safe { NativeBridge.nativeGetMmioLog(24) } ?: "mmio log unavailable")
+            append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")
         })
         layout.addView(btn("Show CPU state") { append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable") })
         layout.addView(btn("Show trace (last 32)") { append(safe { NativeBridge.nativeGetTrace(32) } ?: "trace unavailable") })
         layout.addView(btn("Show run summary") { append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable") })
+        layout.addView(btn("Show boot diagnostic report (MMIO top 24)") {
+            append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")
+        })
         layout.addView(btn("Enable MMIO logging (clear)") {
             try { NativeBridge.nativeSetMmioLogging(true); append("MMIO logging enabled (log cleared).") }
             catch (e: Throwable) { append("MMIO logging error: ${e.message}") }

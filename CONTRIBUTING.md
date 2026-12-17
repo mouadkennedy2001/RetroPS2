@@ -1,14 +1,26 @@
 # Contributing to RetroPS2
 
-Thanks for your interest.
+شكراً لاهتمامك.
 
-## Project status (important)
-RetroPS2 is in early development. The project currently provides a foundation (UI, BIOS/ISO import + validation, JNI bridge, memory/EE skeleton, loaders) plus **boot diagnostics** (run summary, MMIO top-access summary, CPU state tracing from reset vector 0xBFC00000, `nativeGetBootDiagnosticReport`). It does not yet run commercial PS2 games.
+## حالة المشروع (مهم)
+RetroPS2 في تطوير مبكر. يوفّر المشروع حالياً أساساً (واجهة، استيراد/تحقق BIOS/ISO، جسر JNI، هيكل الذاكرة/EE، loaders) بالإضافة إلى **تشخيصات الإقلاع** (ملخص التشغيل، ملخص الوصول MMIO، تتبع حالة CPU من متجه إعادة التهيئة 0xBFC00000، `nativeGetBootDiagnosticReport`). لا يُشغل ألعاب PS2 التجارية بعد.
+
+## مراحل المشروع (Project Phases)
+
+| المرحلة | التركيز | الحالة |
+|---------|---------|--------|
+| **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ مكتملة |
+| **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import | ✅ مكتملة |
+| **2** | Core foundation: memory map, EE interpreter, ELF, COP0, boot diagnostics, INTC, MMIO | 🔄 جارية |
+| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew run) | ⏳ معلقة |
+| **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ معلقة |
+| **5** | System: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ معلقة |
+| **6** | Performance: ARMv7/NEON + JIT (after interpreter correctness) | ⏳ معلقة |
 
 ## New API endpoint (added this milestone)
 - `NativeBridge.nativeGetBootDiagnosticReport(maxMmioItems)` → returns `Emulator::bootDiagnosticReport()` text (run steps/exceptions + mmio log top-access).
 
-## Rules
+## القواعد
 - Do not add copyrighted PS2 BIOS files or commercial game files.
 - Do not copy code from emulators/projects with incompatible licenses.
 - Prefer small, testable milestones over large unverified dumps.

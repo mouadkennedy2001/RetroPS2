@@ -12,7 +12,23 @@
   <img alt="ABI" src="https://img.shields.io/badge/Android-armeabi--v7a%20%7C%20arm64--v8a%20%7C%20x86--64-1f8f4e?style=for-the-badge">
 </p>
 
-> **شفافية مهمة (Arabic):** مشروع RetroPS2 حالياً في مرحلة تأسيسية **وليس قادراً بعد على تشغيل ألعاب PS2 التجارية**. ما يعمل الآن هو الأساس الحقيقي (واجهة، استيراد BIOS/ISO، تحقق، جسر JNI، أساس الذاكرة ومفسر EE أولي، loaders). الهدف النهائي هو تشغيل ألعاب PS2 تدريجياً بعد اكتمال النواة.
+> **شفافية مهمة (Arabic):** مشروع RetroPS2 حالياً في مرحلة تأسيسية (ألفا) **وليس قادراً بعد على تشغيل ألعاب PS2 التجارية**. ما يعمل الآن هو الأساس الحقيقي (واجهة Android، استيراد BIOS/ISO والتحقق، جسر JNI، أساس الذاكرة، مفسر EE، loaders، تشخيصات الإقلاع). يتم بناء المشروع تدريجياً نحو توافق حقيقي مع ألعاب PS2 بعد اكتمال النواة.
+
+## مراحل المشروع (Project Phases)
+
+يتم بناء RetroPS2 على مراحل مرقمة. يجب أن ينتج عن كل مرحلة كود قابل للاختبار قبل الانتقال للمرحلة التالية؛ ولا توجد إدعاءات زائفة بأن اللعبة "قابل للتشغيل".
+
+| المرحلة | التركيز | الحالة |
+|---------|---------|--------|
+| **المرحلة 0** | واجهة Android + جسر JNI + CI + صفحات GitHub | ✅ مكتملة |
+| **المرحلة 1** | الأساس: هيكل المشروع، واجهة Android، JNI، تدفقات استيراد BIOS/ISO | ✅ مكتملة |
+| **المرحلة 2** | أساس النواة: خريطة الذاكرة، مفسر EE، محمل ELF، استثناءات COP0، **مسار تشخيص الإقلاع**، INTC/المؤقتات، تسجيل MMIO، اختبارات المضيف | 🔄 جارية |
+| **المرحلة 3** | حلقة التشغيل + المجدول + المؤقتات/متحكم المقاطعة (تشغيل تجريبي لـ ELF المنزلي) | ⏳ معلقة |
+| **المرحلة 4** | الرسوميات: عرض برمجي + سطح Android؛ خلفية GLES2 | ⏳ معلقة |
+| **المرحلة 5** | كمال النظام: DMA/VIF/GIF/GS/SPU2/IOP، بطاقات الذاكرة/حالات الحفظ | ⏳ معلقة |
+| **المرحلة 6** | الأداء: تحسينات ARMv7/NEON + JIT (بعد صحة المفسر فقط) | ⏳ معلقة |
+
+التفاصيل لكل مرحلة: راجع **DEVELOPMENT_STATUS.md**.
 
 > **Transparency (English):** RetroPS2 is currently in an alpha foundation stage and **cannot run commercial PS2 games yet**. What works today is the real base (UI, BIOS/ISO import + validation, JNI bridge, memory/EE skeleton, loaders). The project is being built toward real PS2 game compatibility.
 
@@ -51,7 +67,7 @@
   - ELF32 loader (PT_LOAD segments, BSS zeroing, entry point) and diagnostic stepping path
   - BIOS/ISO validators
 - Boot diagnostics path: load active BIOS, step EE subset from reset vector (0xBFC00000) with trace, CPU state, and MMIO top-access summary
-- Android diagnostics screen for ELF loading, EE stepping, CPU state, and traces
+- Android diagnostics screen for ELF loading, EE stepping, CPU state, traces, and boot diagnostic report (MMIO top-access)
 - Persisted emulator settings for renderer, resolution, aspect ratio, frame limit, vsync, and audio sync
 - Host tests (CTest) for validators/memory/EE/ELF
 
