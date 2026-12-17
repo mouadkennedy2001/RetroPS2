@@ -1,10 +1,10 @@
 # RetroPS2 — Development Status
 
-**Date:** 2026-12-16  
-**Milestone:** 2 (in progress) — Memory map foundation + EE interpreter skeleton + tests (plus Milestone 1 skeleton)
+**Date:** 2026-12-17  
+**Milestone:** 2 (in progress) — Memory map foundation + EE interpreter skeleton + tests + boot diagnostics path (plus Milestone 1 skeleton)
 
 ## Summary
-This milestone establishes a real, buildable project foundation for RetroPS2 (an independent PS2 emulator). It does **not** emulate PS2 games yet. The core subsystems are honest stubs with defined interfaces; the Android UI, BIOS import/validation flow, game library import/scan flow, and native JNI bridge are implemented.
+This milestone establishes a real, buildable project foundation for RetroPS2 (an independent PS2 emulator). It does **not** emulate PS2 games yet. The core subsystems are honest stubs with defined interfaces; the Android UI, BIOS import/validation flow, game library import/scan flow, native JNI bridge, and boot diagnostics (run summary, MMIO top-access summary, trace, CPU state) are implemented.
 
 ## Application Delivery Stages
 For this project, completing the current application means reliable BIOS/library/diagnostics/settings flows, truthful capability states, and a tested Android interface. It does not mean full PS2 game compatibility; that remains a separate core roadmap.
@@ -138,6 +138,7 @@ CI also builds the APK automatically on push (see `.github/workflows/android.yml
 - [ ] Full COP0/MMU/exception model (TLB/cache/privilege/accurate exception vectors, interrupt delivery).
 - [x] BIOS boot execution diagnostics path: Emulator/NativeBridge expose loading the active BIOS and stepping the EE subset from the reset vector with trace and CPU state (Diagnostics button).
 - [x] Simplified interrupt controller + EE timer model (`core/scheduler/interrupt_controller.*`): INTC status/mask/pending/acknowledge, 3 timer channels (count/compare/mode, target flag, INTC line raise), EE interrupt delivery (Cause.IP & Status.IM with IE=1, EXL=0, ERL=0 -> ExcCode 0 vector 0x80000180), wired into `Emulator::stepEE`/`runEEUntilError`, with host tests incl. an ELF timer-interrupt flow.
+- [x] Boot diagnostics JNI endpoint: `nativeGetBootDiagnosticReport(maxMmioItems)` provides run summary + MMIO top-access summary for BIOS boot-path analysis.
 - [ ] Validate the BIOS diagnostics path on a real BIOS image (user-supplied) and Android device.
 
 ### Milestone 3 (next - boot/loop)

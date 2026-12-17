@@ -3,7 +3,10 @@
 Thanks for your interest.
 
 ## Project status (important)
-RetroPS2 is in early development. The project currently provides a foundation (UI, BIOS/ISO import, memory/EE skeleton, loaders, JNI) but **does not yet run commercial PS2 games**.
+RetroPS2 is in early development. The project currently provides a foundation (UI, BIOS/ISO import + validation, JNI bridge, memory/EE skeleton, loaders) plus **boot diagnostics** (run summary, MMIO top-access summary, CPU state tracing from reset vector 0xBFC00000, `nativeGetBootDiagnosticReport`). It does not yet run commercial PS2 games.
+
+## New API endpoint (added this milestone)
+- `NativeBridge.nativeGetBootDiagnosticReport(maxMmioItems)` → returns `Emulator::bootDiagnosticReport()` text (run steps/exceptions + mmio log top-access).
 
 ## Rules
 - Do not add copyrighted PS2 BIOS files or commercial game files.

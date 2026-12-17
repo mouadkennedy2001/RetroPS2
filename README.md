@@ -50,6 +50,7 @@
   - EE interpreter subset with delay slots, basic COP0 exception entry/ERET, and trace diagnostics
   - ELF32 loader (PT_LOAD segments, BSS zeroing, entry point) and diagnostic stepping path
   - BIOS/ISO validators
+- Boot diagnostics path: load active BIOS, step EE subset from reset vector (0xBFC00000) with trace, CPU state, and MMIO top-access summary
 - Android diagnostics screen for ELF loading, EE stepping, CPU state, and traces
 - Persisted emulator settings for renderer, resolution, aspect ratio, frame limit, vsync, and audio sync
 - Host tests (CTest) for validators/memory/EE/ELF
@@ -103,6 +104,22 @@ RetroPS2/
   docs/         # GitHub Pages + assets
 ```
 
+## Project Phases
+
+RetroPS2 is built in numbered stages. Each stage must ship testable code before moving on; no fake "playable" claims are made.
+
+| Stage | Focus | Status |
+|-------|-------|--------|
+| **0** | Android UI shell + JNI bridge + CI + Pages | Done |
+| **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | Done |
+| **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC timers/interrupts, MMIO logging, host tests | In progress |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | Pending |
+| **4** | Graphics: software renderer + Android surface; GLES2 backend | Pending |
+| **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | Pending |
+| **6** | Performance: ARMv7/NEON optimizations + JIT (only after interpreter correctness) | Pending |
+
+Per-stage checklists: see **DEVELOPMENT_STATUS.md**.
+
 ## Roadmap (short)
 - [x] Project skeleton + Android UI + JNI + BIOS/ISO import flows
 - [x] Memory map foundation + EE interpreter skeleton
@@ -112,7 +129,8 @@ RetroPS2/
 - [x] COP0 exception entry/return (SYSCALL/BREAK/RI vectors, Status.EXL/EIE, ERET) + tests
 - [x] Active-BIOS load + EE stepping diagnostics path (Emulator/NativeBridge/Diagnostics)
 - [x] Simplified INTC + EE timers + EE interrupt delivery with host tests
-- [ ] Complete BIOS boot path + execution loop diagnostics (validate on real BIOS)
+- [x] Boot diagnostics path: MMIO top-access summary + CPU state tracing from reset vector
+- [ ] Complete BIOS boot path + execution loop diagnostics (validate on real BIOS image)
 - [ ] ELF homebrew bring-up (diagnostic milestone)
 - [ ] GS software renderer + frame presentation
 - [ ] Timers/interrupts/DMA/VIF/GIF/SPU2/IOP (simplified INTC + EE timer model started)
