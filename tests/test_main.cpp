@@ -99,6 +99,40 @@ static void test_memory_bios_load_and_read() {
     CHECK(mem.read32(0xBFC00000) == 0xDDCCBBAA, "BIOS ROM write ignored");
 }
 
+static void test_emulator_bios_boot_diagnostics_synthetic() {
+    // Synthetic 4MB BIOS image (NOT a real PS2 BIOS): validator marker + a tiny
+    // program at the reset vector that polls INTC_STAT via MMIO.
+    std::vector<uint8_t> bios(4 * 1024 * 1024, 0);
+    const char* marker = "Sony Computer Entertainment America";
+    for (size_t i = 0; marker[i]; ++i) bios[0x100 + i] = (uint8_t)marker[i];
+    bios[0] = 0xAA;
+    auto put32 = [&](size_t o, uint32_t v) {
+        bios[o]=(uint8_t)v; bios[o+1]=(uint8_t)(v>>8); bios[o+2]=(uint8_t)(v>>16); bios[o+3]=(uint8_t)(v>>24);
+    };
+    put32(0x00, 0x3C011000); // LUI r1,0x1000
+    put32(0x04, 0x3421F000); // ORI r1,r1,0xF000 (INTC_STAT)
+    put32(0x08, 0x8C220000); // LW r2,0(r1)
+    put32(0x0C, 0x1000FFFD); // BEQ r0,r0,-3 -> loop back to 0x08
+    put32(0x10, 0x00000000); // NOP (delay slot)
+    const char* path = "tmp_synthetic_bios.bin";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(bios.data()), (std::streamsize)bios.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "synthetic BIOS emulator init");
+    CHECK(emu.loadBios(path), "synthetic 4MB BIOS accepted by validation + load path");
+    std::remove(path);
+    CHECK(emu.status().state == retrops2::system::EmulatorState::BiosLoaded, "BIOS load sets BiosLoaded state");
+    CHECK(emu.eePc() == 0xBFC00000u, "EE PC starts at 0xBFC00000 reset vector");
+
+    std::string report = emu.runBiosDiagnosticAndReport(200, 8);
+    CHECK(report.find("steps=200") != std::string::npos, "BIOS diagnostic report executes from reset vector");
+    CHECK(report.find("pc=0x") != std::string::npos, "BIOS report includes CPU state");
+    CHECK(report.find("mmio_top:") != std::string::npos, "BIOS report includes MMIO top summary");
+    CHECK(report.find("INTC_STAT") != std::string::npos, "BIOS report names polled INTC_STAT register");
+    CHECK(emu.lastRunSummary().exceptions == 0, "synthetic BIOS poll loop raises no exceptions");
+    CHECK(emu.status().state != retrops2::system::EmulatorState::Error, "synthetic BIOS run does not poison emulator state");
+}
+
 static void test_ee_interpreter_basic_ops() {
     retrops2::memory::Memory mem;
     retrops2::ee::EEInterpreter ee(mem);
@@ -1020,6 +1054,7 @@ int main() {
     test_iso_inspect_finds_serial();
     test_memory_ram_read_write();
     test_memory_bios_load_and_read();
+    test_emulator_bios_boot_diagnostics_synthetic();
     test_ee_interpreter_basic_ops();
     test_ee_interpreter_more_ops();
     test_ee_interpreter_jal_and_bytes();

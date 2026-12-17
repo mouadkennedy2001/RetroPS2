@@ -1,7 +1,7 @@
 # RetroPS2 — Development Status / حالة التطوير
 
 **Date / التاريخ:** 2026-12-17  
-**Current Stage / المرحلة الحالية:** Stage 2 (in progress, pending real BIOS/device validation) + Stage 3 started (diagnostics/breakpoints) / المرحلة 2 جارية (بانتظار تحقق BIOS/جهاز حقيقي) + بداية المرحلة 3 (تشخيص/نقاط توقف)
+**Current Stage / المرحلة الحالية:** Stage 2 code-complete (pending real BIOS/device validation) + Stage 3 in progress (diagnostics) / المرحلة 2 مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) + المرحلة 3 جارية (تشخيصات)
 
 ## Progress / التقدم (Real / واقعي)
 ### A) First diagnostic alpha APK (`v0.1.0-alpha`)
@@ -62,7 +62,9 @@
 - [x] BIOS boot execution diagnostics path (load active BIOS + step from reset vector with trace/CPU state).
 - [x] Simplified INTC + EE timer model + EE interrupt delivery wired into stepping; host tests incl. ELF timer-interrupt flow.
 - [x] Boot diagnostics JNI endpoint `nativeGetBootDiagnosticReport(maxMmioItems)` + wired in Android Diagnostics screen + host test.
-- [ ] Validate BIOS diagnostics path on a real BIOS image (user-supplied) + Android device.
+- [x] Synthetic-BIOS end-to-end host test (`loadBios` from `0xBFC00000` → `runBiosDiagnosticAndReport`) + CI.
+- [x] Manual validation helper `retrops2_bios_diagnostics_cli` + bilingual protocol in [docs/STAGE2_VALIDATION.md](docs/STAGE2_VALIDATION.md).
+- [ ] Validate BIOS diagnostics path on a real BIOS image (user-supplied) + Android device. **Still pending: no real BIOS/device output has been supplied, so Stage 2 is not 100%.** / لم يصل نتيجة من BIOS حقيقي/جهاز، لذا المرحلة 2 ليست 100%.
 
 ### Stage 3 — Execution loop + scheduler (In progress / جارية)
 - [x] One-call BIOS diagnostic convenience: `runBiosDiagnosticAndReport()` (native/JNI/Android diagnostics) for faster boot-path iteration.

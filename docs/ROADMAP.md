@@ -50,6 +50,7 @@
 - MMIO logging + top-access summary
 - Boot diagnostics path (`0xBFC00000`) + `nativeGetBootDiagnosticReport`
 - Android Diagnostics screen + host tests
+- Synthetic-BIOS end-to-end host test + `retrops2_bios_diagnostics_cli` manual helper (see [STAGE2_VALIDATION.md](STAGE2_VALIDATION.md))
 
 **AR (منجز)**
 - خريطة الذاكرة (RAM/Scratchpad/BIOS، مرايا KSEG، قراءة/كتابة 8/16/32/64)
@@ -60,9 +61,10 @@
 - تسجيل MMIO + ملخص أعلى الوصولات
 - مسار تشخيص الإقلاع (`0xBFC00000`) + `nativeGetBootDiagnosticReport`
 - شاشة التشخيص Android + اختبارات المضيف
+- اختبار مضيف شامل بصورة BIOS اصطناعية + أداة `retrops2_bios_diagnostics_cli` (انظر [STAGE2_VALIDATION.md](STAGE2_VALIDATION.md))
 
 **Remaining / المتبقي**
-- Validate on a real PS2 BIOS image (user-supplied) and Android device / التحقق على BIOS PS2 حقيقي (من المستخدم) وعلى جهاز Android
+- Validate on a real PS2 BIOS image (user-supplied) and Android device / التحقق على BIOS PS2 حقيقي (من المستخدم) وعلى جهاز Android — see [STAGE2_VALIDATION.md](STAGE2_VALIDATION.md). **No real output supplied yet; Stage 2 stays pending, not 100%.** / لم تُرسل نتائج حقيقية بعد؛ المرحلة 2 تبقى بانتظار التحقق وليست 100%.
 
 ---
 

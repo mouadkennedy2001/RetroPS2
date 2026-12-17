@@ -66,6 +66,21 @@ endif()
 if(BUILD_TESTING AND NOT ANDROID)
     enable_testing()
     add_subdirectory(tests)
+
+    # Manual Stage 2 validation helper (BIOS path supplied by the user at runtime).
+    add_executable(retrops2_bios_diagnostics_cli
+        tools/bios_diagnostics_cli.cpp
+        core/system/emulator.cpp
+        core/memory/memory.cpp
+        core/ee/ee_interpreter.cpp
+        core/scheduler/interrupt_controller.cpp
+        bios/bios_validator.cpp
+        loader/iso_loader.cpp
+        loader/elf_loader.cpp
+    )
+    target_include_directories(retrops2_bios_diagnostics_cli PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}
+    )
 endif()
 
 message(STATUS "RetroPS2 configured. Core sources: ${CORE_SOURCES}")
