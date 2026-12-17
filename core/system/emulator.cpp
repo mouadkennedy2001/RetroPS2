@@ -367,9 +367,23 @@ static const char* mmioName(uint32_t addr) {
     return nullptr;
 }
 
+std::string Emulator::cpuStateText() const {
+    char buf[320];
+    std::snprintf(buf, sizeof(buf),
+        "pc=0x%08X ra=0x%08X sp=0x%08X gp=0x%08X v0=0x%08X v1=0x%08X a0=0x%08X a1=0x%08X sr=0x%08X cause=0x%08X epc=0x%08X",
+        (unsigned)ee_.regs().pc,
+        (unsigned)eeReg(31), (unsigned)eeReg(29), (unsigned)eeReg(28),
+        (unsigned)eeReg(2), (unsigned)eeReg(3),
+        (unsigned)eeReg(4), (unsigned)eeReg(5),
+        (unsigned)ee_.regs().cop0[12], (unsigned)ee_.regs().cop0[13], (unsigned)ee_.regs().cop0[14]);
+    return std::string(buf);
+}
+
 std::string Emulator::bootDiagnosticReport(size_t maxMmioItems) const {
     std::string out;
     out += runSummaryText();
+    out += "\n";
+    out += cpuStateText();
     out += "\n";
     out += mmioLogText(maxMmioItems);
     return out;

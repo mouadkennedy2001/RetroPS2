@@ -806,6 +806,7 @@ static void test_emulator_boot_diagnostic_report() {
     (void)emu.runEEDiagnostic(200, 64);
     std::string report = emu.bootDiagnosticReport(8);
     CHECK(report.find("steps=") != std::string::npos, "boot diagnostic report contains run summary");
+    CHECK(report.find("pc=0x") != std::string::npos, "boot diagnostic report contains cpu state");
     CHECK(report.find("mmio_count=") != std::string::npos, "boot diagnostic report contains mmio count");
     CHECK(report.find("mmio_top:") != std::string::npos, "boot diagnostic report contains mmio_top");
     CHECK(report.find("INTC_STAT") != std::string::npos, "boot diagnostic report names INTC_STAT");

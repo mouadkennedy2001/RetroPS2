@@ -93,6 +93,7 @@ public:
 
     const RunSummary& lastRunSummary() const { return lastRun_; }
     std::string runSummaryText() const;
+    std::string cpuStateText() const;
 
     // MMIO/unmapped access diagnostics (for BIOS boot-path bring-up).
     void setMmioLogging(bool enabled) { memory_.setMmioLogging(enabled); }
