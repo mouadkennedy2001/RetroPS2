@@ -54,6 +54,7 @@
 - [ ] Validate BIOS diagnostics path on a real BIOS image (user-supplied) + Android device.
 
 ### Stage 3 — Execution loop + scheduler (Planned / مخطط)
+- [x] One-call BIOS diagnostic convenience: `runBiosDiagnosticAndReport()` (native/JNI/Android diagnostics) for faster boot-path iteration.
 - [ ] Complete EE execution loop + scheduler integration.
 - [ ] Full timer prescalers/accurate modes, MMIO register access coverage, more interrupt sources.
 - [ ] ELF homebrew diagnostic run (not commercial games).

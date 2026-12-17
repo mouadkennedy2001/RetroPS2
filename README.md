@@ -144,6 +144,7 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 - [x] Simplified INTC + EE timers + EE interrupt delivery + host tests / INTC مبسط + مؤقتات EE + تسليم المقاطعات + اختبارات
 - [x] Boot diagnostics path: MMIO top-access summary + CPU state tracing / تشخيص الإقلاع: ملخص MMIO + تتبع CPU
 - [x] Boot diagnostic report wired to Android Diagnostics + host test / ربط تقرير تشخيص الإقلاع بواجهة Android + اختبار مضيف
+- [x] One-call BIOS diagnostic report (native/JNI/Android) / تقرير تشخيص BIOS بنداء واحد (native/JNI/Android)
 - [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
 - [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
 - [ ] ELF homebrew bring-up (diagnostic milestone) / تشغيل ELF homebrew تشخيصياً
