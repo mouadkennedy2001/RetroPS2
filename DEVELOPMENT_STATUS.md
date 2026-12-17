@@ -1,7 +1,7 @@
 # RetroPS2 — Development Status / حالة التطوير
 
 **Date / التاريخ:** 2026-12-17  
-**Current Stage / المرحلة الحالية:** Stage 2 (in progress) — Core foundation + boot diagnostics path
+**Current Stage / المرحلة الحالية:** Stage 2 (in progress, pending real BIOS/device validation) + Stage 3 started (diagnostics/breakpoints) / المرحلة 2 جارية (بانتظار تحقق BIOS/جهاز حقيقي) + بداية المرحلة 3 (تشخيص/نقاط توقف)
 
 ## Summary / ملخص
 **EN:** This milestone establishes a real, buildable foundation for RetroPS2 (independent PS2 emulator). It does **not** run commercial PS2 games yet. Real components today: Android UI, BIOS/ISO import+validation, JNI bridge, memory map, EE interpreter subset, ELF loader, COP0 exceptions, INTC/timer model, MMIO logging, and boot diagnostics (run summary, MMIO top-access summary, CPU state tracing).
@@ -15,7 +15,7 @@
 | **0** | Skeleton & UI shell + JNI bridge + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, boot diagnostics path, INTC timers/interrupts, MMIO logging, host tests | 🔄 In progress / جارية (برمجياً شبه مكتملة؛ المتبقي تحقق BIOS حقيقي على جهاز) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | ⏳ Planned / مخطط |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress / جارية (بداية) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -53,8 +53,9 @@
 - [x] Boot diagnostics JNI endpoint `nativeGetBootDiagnosticReport(maxMmioItems)` + wired in Android Diagnostics screen + host test.
 - [ ] Validate BIOS diagnostics path on a real BIOS image (user-supplied) + Android device.
 
-### Stage 3 — Execution loop + scheduler (Planned / مخطط)
+### Stage 3 — Execution loop + scheduler (In progress / جارية)
 - [x] One-call BIOS diagnostic convenience: `runBiosDiagnosticAndReport()` (native/JNI/Android diagnostics) for faster boot-path iteration.
+- [x] Breakpoint support for EE diagnostic runs (`setBreakpoint/clearBreakpoint`) + JNI/NativeBridge + Android Diagnostics controls + host test.
 - [ ] Complete EE execution loop + scheduler integration.
 - [ ] Full timer prescalers/accurate modes, MMIO register access coverage, more interrupt sources.
 - [ ] ELF homebrew diagnostic run (not commercial games).

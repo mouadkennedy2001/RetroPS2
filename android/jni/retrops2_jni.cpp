@@ -266,6 +266,14 @@ JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetMmioLogging(JNIEn
     g_emulator.clearMmioLog();
 }
 
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetBreakpoint(JNIEnv*, jobject, jint pc) {
+    g_emulator.setBreakpoint(static_cast<uint32_t>(pc));
+}
+
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeClearBreakpoint(JNIEnv*, jobject) {
+    g_emulator.clearBreakpoint();
+}
+
 JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetMmioLog(JNIEnv* env, jobject, jint maxItems) {
     return env->NewStringUTF(g_emulator.mmioLogText((size_t)maxItems).c_str());
 }

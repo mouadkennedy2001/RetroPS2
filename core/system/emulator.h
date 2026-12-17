@@ -72,6 +72,12 @@ public:
     // Richer diagnostic run for BIOS/ELF boot probing. Records periodic trace entries.
     RunSummary runEEDiagnostic(int maxSteps, int traceEvery = 4096);
 
+    // Debug/bring-up helpers (Stage 3 diagnostics).
+    void setBreakpoint(uint32_t pc) { breakpointEnabled_ = true; breakpointPc_ = pc; }
+    void clearBreakpoint() { breakpointEnabled_ = false; }
+    bool hasBreakpoint() const { return breakpointEnabled_; }
+    uint32_t breakpointPc() const { return breakpointPc_; }
+
     // Load an ELF (homebrew diagnostic path) and set PC to entry.
     bool loadElf(const std::string& path);
 
@@ -117,6 +123,8 @@ private:
     size_t traceMax_ = 256;
     RunSummary lastRun_{};
     std::unique_ptr<retrops2::memory::IMmioHandler> intcMmio_;
+    bool breakpointEnabled_ = false;
+    uint32_t breakpointPc_ = 0;
 };
 
 } // namespace retrops2::system

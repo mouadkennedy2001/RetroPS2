@@ -54,6 +54,8 @@ object NativeBridge {
     external fun nativeGetBootDiagnosticReport(maxMmioItems: Int): String
     external fun nativeRunBiosDiagnosticAndReport(maxSteps: Int, maxMmioItems: Int): String
     external fun nativeSetMmioLogging(enabled: Boolean)
+    external fun nativeSetBreakpoint(pc: Int)
+    external fun nativeClearBreakpoint()
     external fun nativeGetMmioLog(maxItems: Int): String
     external fun nativeGetLastError(): String
     external fun nativeGetCpuState(): String

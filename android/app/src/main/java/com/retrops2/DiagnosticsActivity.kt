@@ -97,6 +97,20 @@ class DiagnosticsActivity : AppCompatActivity() {
         layout.addView(btn("Show boot diagnostic report (MMIO top 24)") {
             append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")
         })
+        layout.addView(btn("Set breakpoint = current PC") {
+            try {
+                val pcText = safe { NativeBridge.nativeGetCpuState() } ?: ""
+                val m = Regex("pc=0x([0-9A-Fa-f]+)").find(pcText)
+                if (m == null) { append("Cannot read PC from CPU state"); return@btn }
+                val pc = m.groupValues[1].toLong(16).toInt()
+                NativeBridge.nativeSetBreakpoint(pc)
+                append("Breakpoint set at 0x${m.groupValues[1].uppercase()}")
+            } catch (e: Throwable) { append("set breakpoint error: ${e.message}") }
+        })
+        layout.addView(btn("Clear breakpoint") {
+            try { NativeBridge.nativeClearBreakpoint(); append("Breakpoint cleared.") }
+            catch (e: Throwable) { append("clear breakpoint error: ${e.message}") }
+        })
         layout.addView(btn("Enable MMIO logging (clear)") {
             try { NativeBridge.nativeSetMmioLogging(true); append("MMIO logging enabled (log cleared).") }
             catch (e: Throwable) { append("MMIO logging error: ${e.message}") }

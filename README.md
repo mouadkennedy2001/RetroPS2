@@ -123,7 +123,7 @@ RetroPS2 is built in numbered stages. Each stage must ship testable code before 
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC/timers, MMIO logging, host tests | 🔄 In progress (code-complete, pending real BIOS/device validation) / جارية (مكتملة برمجياً، بانتظار تحقق BIOS حقيقي على جهاز) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | ⏳ Planned / مخطط |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (initial diagnostics: one-call BIOS report + breakpoints) / جارية (بداية: تقرير BIOS بنداء واحد + نقاط توقف) |
 | **4** | Graphics: software framebuffer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -145,6 +145,7 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 - [x] Boot diagnostics path: MMIO top-access summary + CPU state tracing / تشخيص الإقلاع: ملخص MMIO + تتبع CPU
 - [x] Boot diagnostic report wired to Android Diagnostics + host test / ربط تقرير تشخيص الإقلاع بواجهة Android + اختبار مضيف
 - [x] One-call BIOS diagnostic report (native/JNI/Android) / تقرير تشخيص BIOS بنداء واحد (native/JNI/Android)
+- [x] EE breakpoint diagnostics (core/JNI/Android Diagnostics) / نقاط توقف EE للتشخيص (core/JNI/واجهة Android)
 - [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
 - [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
 - [ ] ELF homebrew bring-up (diagnostic milestone) / تشغيل ELF homebrew تشخيصياً

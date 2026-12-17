@@ -64,16 +64,24 @@
 ---
 
 ## Stage 3 — Execution Loop & Scheduler / حلقة التنفيذ والمجدول
-**Status / الحالة:** ⏳ Planned / مخطط
+**Status / الحالة:** 🔄 In progress / جارية (initial diagnostics)
 
-**EN**
+**EN (done so far)**
+- One-call BIOS diagnostic report (`runBiosDiagnosticAndReport`) across core/JNI/Android
+- EE breakpoint support for diagnostic runs (`setBreakpoint/clearBreakpoint`) + JNI/Android controls + host test
+
+**EN (remaining)**
 - More complete EE execution loop integration
 - Scheduler/timer accuracy improvements (prescalers/modes)
 - Broader MMIO register coverage
 - ELF homebrew diagnostic runs (not commercial games)
 - Better long-run trace/log controls
 
-**AR**
+**AR (منجز حتى الآن)**
+- تقرير تشخيص BIOS بنداء واحد (`runBiosDiagnosticAndReport`) عبر core/JNI/Android
+- دعم نقاط توقف EE للتشغيل التشخيصي (`setBreakpoint/clearBreakpoint`) + JNI/أزرار Android + اختبار مضيف
+
+**AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE
 - تحسين دقة المجدول/المؤقتات (prescalers/modes)
 - تغطية أوسع لسجلات MMIO

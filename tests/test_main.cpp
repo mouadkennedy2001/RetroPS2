@@ -779,6 +779,33 @@ static void test_emulator_run_diagnostic_summary() {
     CHECK(emu3.lastRunSummary().reachedLimit, "runEEUntilError stores summary");
 }
 
+static void test_emulator_breakpoint_stops_run() {
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,16); write_u32le(elf,ph+20,16);
+    write_u32le(elf,0x80,0x24010001); // ADDIU r1,r0,1
+    write_u32le(elf,0x84,0x24020002); // ADDIU r2,r0,2
+    write_u32le(elf,0x88,0x24030003); // ADDIU r3,r0,3 (breakpoint target)
+    write_u32le(elf,0x8C,0x24040004); // ADDIU r4,r0,4
+    const char* path = "tmp_bp.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "emulator loads breakpoint ELF");
+    std::remove(path);
+    emu.setBreakpoint(0x00100008u);
+    auto s = emu.runEEDiagnostic(100, 16);
+    CHECK(s.stopReason == "breakpoint hit", "run stops on breakpoint");
+    CHECK(s.stepsExecuted == 2, "breakpoint stops before executing target PC");
+    CHECK(emu.eePc() == 0x00100008u, "PC remains at breakpoint");
+    CHECK(emu.eeReg(1) == 1 && emu.eeReg(2) == 2 && emu.eeReg(3) == 0, "instructions before breakpoint executed only");
+}
+
 static void test_emulator_boot_diagnostic_report() {
     // ELF that reads INTC_STAT (MMIO) in a loop to generate mmio log entries.
     std::vector<uint8_t> elf(0x100, 0);
@@ -866,6 +893,7 @@ int main() {
     test_emulator_intc_mmio_wired();
     test_emulator_exception_does_not_poison_status();
     test_emulator_run_diagnostic_summary();
+    test_emulator_breakpoint_stops_run();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;

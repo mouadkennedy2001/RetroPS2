@@ -232,6 +232,13 @@ Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery) {
     if (traceEvery <= 0) traceEvery = 1024;
     for (int i = 0; i < maxSteps; ++i) {
         const uint32_t pc = ee_.regs().pc;
+        if (breakpointEnabled_ && pc == breakpointPc_) {
+            summary.lastPc = pc;
+            summary.lastInstr = memory_.read32(pc);
+            summary.stopReason = "breakpoint hit";
+            pushTrace(pc, summary.lastInstr, true, "breakpoint");
+            break;
+        }
         memory_.setDebugPc(pc);
         const uint32_t instr = memory_.read32(pc);
         const uint64_t cyclesBefore = ee_.regs().cycles;
@@ -261,7 +268,7 @@ Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery) {
         }
         summary.stepsExecuted++;
     }
-    if (!summary.stoppedOnError) {
+    if (!summary.stoppedOnError && summary.stopReason.empty()) {
         if (summary.stepsExecuted >= maxSteps) {
             summary.reachedLimit = true;
             summary.stopReason = "step limit reached";

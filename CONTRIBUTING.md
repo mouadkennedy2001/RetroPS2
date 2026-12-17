@@ -14,7 +14,7 @@ Thanks for your interest! / شكراً لاهتمامك!
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF, COP0, boot diagnostics, INTC, MMIO | 🔄 In progress / جارية (بانتظار تحقق BIOS حقيقي على جهاز) |
-| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew run) | ⏳ Planned / مخطط |
+| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew run) | 🔄 In progress / جارية (بداية) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
