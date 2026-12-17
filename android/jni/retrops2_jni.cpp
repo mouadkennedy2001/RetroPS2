@@ -261,6 +261,21 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeRunBiosDiagnostic
     return env->NewStringUTF(g_emulator.runBiosDiagnosticAndReport(steps, n, 4096).c_str());
 }
 
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeRunDiagnosticAndReport(JNIEnv* env, jobject, jint maxSteps, jint maxMmioItems) {
+    int steps = (maxSteps > 0) ? static_cast<int>(maxSteps) : 50000;
+    size_t n = (maxMmioItems > 0) ? static_cast<size_t>(maxMmioItems) : 16;
+    return env->NewStringUTF(g_emulator.runDiagnosticAndReport(steps, n, 4096).c_str());
+}
+
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeRunElfDiagnosticAndReport(JNIEnv* env, jobject, jstring path, jint maxSteps, jint maxMmioItems) {
+    const char* p = env->GetStringUTFChars(path, nullptr);
+    std::string sp = p ? p : "";
+    env->ReleaseStringUTFChars(path, p);
+    int steps = (maxSteps > 0) ? static_cast<int>(maxSteps) : 50000;
+    size_t n = (maxMmioItems > 0) ? static_cast<size_t>(maxMmioItems) : 16;
+    return env->NewStringUTF(g_emulator.runElfDiagnosticAndReport(sp, steps, n, 4096).c_str());
+}
+
 JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetMmioLogging(JNIEnv*, jobject, jboolean enabled) {
     g_emulator.setMmioLogging(enabled == JNI_TRUE);
     g_emulator.clearMmioLog();

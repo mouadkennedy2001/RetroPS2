@@ -106,8 +106,11 @@ public:
     void clearMmioLog() { memory_.clearMmioLog(); }
     std::string mmioLogText(size_t maxItems = 64) const;
     std::string bootDiagnosticReport(size_t maxMmioItems = 16) const;
-    // Convenience for BIOS bring-up: enables MMIO logging, clears old log, runs, returns report.
+    // Convenience for boot/ELF bring-up: enables MMIO logging, clears old log, runs, returns report.
+    std::string runDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096);
     std::string runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096);
+    // Load ELF then run diagnostic report (Stage 3 homebrew/diagnostic path).
+    std::string runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096);
 
     EmulatorStatus status() const;
 

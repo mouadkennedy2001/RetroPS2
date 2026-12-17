@@ -53,6 +53,8 @@ object NativeBridge {
     external fun nativeGetRunSummary(): String
     external fun nativeGetBootDiagnosticReport(maxMmioItems: Int): String
     external fun nativeRunBiosDiagnosticAndReport(maxSteps: Int, maxMmioItems: Int): String
+    external fun nativeRunDiagnosticAndReport(maxSteps: Int, maxMmioItems: Int): String
+    external fun nativeRunElfDiagnosticAndReport(path: String, maxSteps: Int, maxMmioItems: Int): String
     external fun nativeSetMmioLogging(enabled: Boolean)
     external fun nativeSetBreakpoint(pc: Int)
     external fun nativeClearBreakpoint()

@@ -3,6 +3,8 @@
 > **EN:** This roadmap is honest and staged. RetroPS2 does **not** run commercial PS2 games yet.  
 > **AR:** هذه خارطة طريق واقعية ومرحلية. مشروع RetroPS2 **لا يشغل** ألعاب PS2 التجارية بعد.
 
+**First diagnostic alpha release progress / التقدم نحو أول إصدار Alpha تشخيصي:** 70% (`v0.1.0-alpha`) — remaining: real BIOS/device validation, ELF homebrew sample, signed/tagged release. / المتبقي: تحقق BIOS/جهاز حقيقي، عينة ELF homebrew، إصدار موقع وموسوم.
+
 ## Stages / المراحل
 
 ## Stage 0 — Skeleton & UI Shell / الهيكل والواجهة
@@ -69,6 +71,7 @@
 **EN (done so far)**
 - One-call BIOS diagnostic report (`runBiosDiagnosticAndReport`) across core/JNI/Android
 - EE breakpoint support for diagnostic runs (`setBreakpoint/clearBreakpoint`) + JNI/Android controls + host test
+- Generic/ELF diagnostic report wrappers (`runDiagnosticAndReport`, `runElfDiagnosticAndReport`) + JNI/Android button + host test
 
 **EN (remaining)**
 - More complete EE execution loop integration
@@ -80,6 +83,7 @@
 **AR (منجز حتى الآن)**
 - تقرير تشخيص BIOS بنداء واحد (`runBiosDiagnosticAndReport`) عبر core/JNI/Android
 - دعم نقاط توقف EE للتشغيل التشخيصي (`setBreakpoint/clearBreakpoint`) + JNI/أزرار Android + اختبار مضيف
+- أغلفة تقرير تشخيص عامة/ELF (`runDiagnosticAndReport`, `runElfDiagnosticAndReport`) + JNI/زر Android + اختبار مضيف
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE

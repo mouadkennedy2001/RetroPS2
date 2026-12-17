@@ -11,6 +11,7 @@
   <a href="https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android.yml"><img alt="Android CI" src="https://img.shields.io/github/actions/workflow/status/mouadkennedy2001/RetroPS2/android.yml?branch=main&style=for-the-badge&label=Android%20CI"></a>
   <a href="https://mouadkennedy2001/RetroPS2.github.io/RetroPS2/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-Live-5b3fd1?style=for-the-badge&logo=github"></a>
   <img alt="Status" src="https://img.shields.io/badge/Status-Alpha%20Foundation-f39c12?style=for-the-badge">
+  <img alt="Release Progress" src="https://img.shields.io/badge/v0.1_Alpha_Release_Progress-70%25-f39c12?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-1f8f4e?style=for-the-badge">
 </p>
 
@@ -39,6 +40,27 @@
 > **EN:** RetroPS2 is in an **alpha foundation** stage and **cannot run commercial PS2 games yet**. What exists today is real groundwork (UI, BIOS/ISO import + validation, JNI bridge, memory/EE skeleton, loaders, boot diagnostics). No fake compatibility claims.
 > 
 > **AR:** مشروع RetroPS2 حالياً في مرحلة **تأسيسية (Alpha)** و**لا يستطيع تشغيل ألعاب PS2 التجارية بعد**. ما يعمل الآن هو أساس حقيقي (واجهة Android، استيراد BIOS/ISO والتحقق، جسر JNI، خريطة الذاكرة، مفسر EE، loaders، تشخيصات الإقلاع). لا توجد ادعاءات توافق زائفة.
+
+---
+
+## 📊 Progress to first diagnostic alpha release / التقدم نحو أول إصدار Alpha تشخيصي
+
+**Target / الهدف:** `v0.1.0-alpha` (first public diagnostic APK release / أول إصدار APK تشخيصي عام)  
+**Progress / التقدم:** **70%** `███████░░░`
+
+| Milestone / المعلم | Status / الحالة |
+|---|---|
+| Android UI shell + navigation / واجهة Android والتنقل | ✅ |
+| BIOS/ISO import + validation + persistence / استيراد BIOS/ISO + تحقق + حفظ | ✅ |
+| Native core foundation (memory/EE/ELF/COP0/JNI) / أساس النواة الأصلية | ✅ |
+| Boot diagnostics path (reset vector, MMIO, trace, report) / مسار تشخيص الإقلاع | ✅ |
+| Android diagnostics workflow / سير عمل التشخيص في Android | ✅ |
+| Stage 3 diagnostic controls (report wrappers + breakpoints) / أدوات تشخيص Stage 3 | ✅ |
+| Real BIOS/device validation / تحقق على BIOS وجهاز حقيقي | ⏳ |
+| ELF homebrew diagnostic sample + documented run / عينة ELF homebrew وتشغيل موثق | ⏳ |
+| Signed/tagged alpha APK release / إصدار APK Alpha موقع وموسوم | ⏳ |
+
+> **Note / ملاحظة:** This measures progress to a **diagnostic alpha release**, not PS2 game compatibility. / هذا يقيس التقدم نحو **إصدار Alpha تشخيصي**، وليس توافق ألعاب PS2.
 
 ---
 
@@ -146,6 +168,7 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 - [x] Boot diagnostic report wired to Android Diagnostics + host test / ربط تقرير تشخيص الإقلاع بواجهة Android + اختبار مضيف
 - [x] One-call BIOS diagnostic report (native/JNI/Android) / تقرير تشخيص BIOS بنداء واحد (native/JNI/Android)
 - [x] EE breakpoint diagnostics (core/JNI/Android Diagnostics) / نقاط توقف EE للتشخيص (core/JNI/واجهة Android)
+- [x] Generic/ELF diagnostic report wrappers (core/JNI/Android) / أغلفة تقارير تشخيص عامة/ELF (core/JNI/Android)
 - [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
 - [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
 - [ ] ELF homebrew bring-up (diagnostic milestone) / تشغيل ELF homebrew تشخيصياً

@@ -806,6 +806,29 @@ static void test_emulator_breakpoint_stops_run() {
     CHECK(emu.eeReg(1) == 1 && emu.eeReg(2) == 2 && emu.eeReg(3) == 0, "instructions before breakpoint executed only");
 }
 
+static void test_emulator_elf_diagnostic_report_wrapper() {
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,8); write_u32le(elf,ph+20,8);
+    write_u32le(elf,0x80,0x2402002A); // ADDIU v0,zero,42
+    write_u32le(elf,0x84,0x0000000C); // SYSCALL
+    const char* path = "tmp_elf_report.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "elf report wrapper init");
+    std::string report = emu.runElfDiagnosticAndReport(path, 64, 8, 16);
+    std::remove(path);
+    CHECK(report.find("steps=") != std::string::npos, "elf report contains run summary");
+    CHECK(report.find("pc=0x") != std::string::npos, "elf report contains cpu state");
+    CHECK(report.find("mmio_top:") != std::string::npos, "elf report contains mmio top");
+}
+
 static void test_emulator_boot_diagnostic_report() {
     // ELF that reads INTC_STAT (MMIO) in a loop to generate mmio log entries.
     std::vector<uint8_t> elf(0x100, 0);
@@ -894,6 +917,7 @@ int main() {
     test_emulator_exception_does_not_poison_status();
     test_emulator_run_diagnostic_summary();
     test_emulator_breakpoint_stops_run();
+    test_emulator_elf_diagnostic_report_wrapper();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;
