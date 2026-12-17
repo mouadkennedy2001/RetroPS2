@@ -98,6 +98,7 @@ public:
     void setMmioLogging(bool enabled) { memory_.setMmioLogging(enabled); }
     void clearMmioLog() { memory_.clearMmioLog(); }
     std::string mmioLogText(size_t maxItems = 64) const;
+    std::string bootDiagnosticReport(size_t maxMmioItems = 16) const;
 
     EmulatorStatus status() const;
 

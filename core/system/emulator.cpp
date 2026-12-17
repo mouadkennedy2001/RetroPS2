@@ -367,6 +367,14 @@ static const char* mmioName(uint32_t addr) {
     return nullptr;
 }
 
+std::string Emulator::bootDiagnosticReport(size_t maxMmioItems) const {
+    std::string out;
+    out += runSummaryText();
+    out += "\n";
+    out += mmioLogText(maxMmioItems);
+    return out;
+}
+
 std::string Emulator::mmioLogText(size_t maxItems) const {
     const auto& log = memory_.mmioLog();
     std::string out;

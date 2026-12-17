@@ -1,0 +1,14 @@
+{
+  "name": "retrops2-agentmail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AgentMail inbox, send, reply and receive tool for the RetroPS2 agent.",
+  "scripts": {
+    "start": "node retrops2-agentmail.mjs"
+  },
+  "dependencies": {
+    "agentmail": "0.5.60",
+    "dotenv": "18.0.10"
+  }
+}
