@@ -107,10 +107,10 @@ public:
     std::string mmioLogText(size_t maxItems = 64) const;
     std::string bootDiagnosticReport(size_t maxMmioItems = 16) const;
     // Convenience for boot/ELF bring-up: enables MMIO logging, clears old log, runs, returns report.
-    std::string runDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096);
-    std::string runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096);
+    std::string runDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false);
+    std::string runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false);
     // Load ELF then run diagnostic report (Stage 3 homebrew/diagnostic path).
-    std::string runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096);
+    std::string runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false);
 
     EmulatorStatus status() const;
 

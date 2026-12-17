@@ -71,11 +71,19 @@ class DiagnosticsActivity : AppCompatActivity() {
             append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
         })
         layout.addView(btn("Run loaded ELF/BIOS diagnostic report (50000)") {
-            val report = try { NativeBridge.nativeRunDiagnosticAndReport(50000, 24) } catch (e: Throwable) {
+            val report = try { NativeBridge.nativeRunDiagnosticAndReport(50000, 24, false) } catch (e: Throwable) {
                 append("run diagnostic error: ${e.message}"); return@btn
             }
             append("=== Diagnostic report (current state) ===")
             append(report)
+        })
+        layout.addView(btn("Run 50000 diagnostic report (stop on exception)") {
+            val report = try { NativeBridge.nativeRunDiagnosticAndReport(50000, 24, true) } catch (e: Throwable) {
+                append("run diagnostic error: ${e.message}"); return@btn
+            }
+            append("=== Diagnostic report (stop on exception) ===")
+            append(report)
+            append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable")
         })
         layout.addView(btn("Run active BIOS diagnostic (50000)") {
             val biosPath = getSharedPreferences("retrops2_prefs", MODE_PRIVATE).getString("active_bios_path", null)
@@ -91,7 +99,7 @@ class DiagnosticsActivity : AppCompatActivity() {
                 append("lastError=${safe { NativeBridge.nativeGetLastError() }}")
                 return@btn
             }
-            val report = try { NativeBridge.nativeRunBiosDiagnosticAndReport(50000, 24) } catch (e: Throwable) {
+            val report = try { NativeBridge.nativeRunBiosDiagnosticAndReport(50000, 24, false) } catch (e: Throwable) {
                 append("run error: ${e.message}"); return@btn
             }
             append("=== BIOS diagnostic report ===")

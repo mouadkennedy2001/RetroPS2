@@ -74,6 +74,7 @@
 - EE breakpoint support for diagnostic runs (`setBreakpoint/clearBreakpoint`) + JNI/Android controls + host test
 - Generic/ELF diagnostic report wrappers (`runDiagnosticAndReport`, `runElfDiagnosticAndReport`) + JNI/Android button + host test
 - Stop-on-exception diagnostic option (`runEEDiagnostic(..., stopOnException)`) + host test
+- Stop-on-exception param on report wrappers (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + Android Diagnostics button + host test
 
 **EN (remaining)**
 - More complete EE execution loop integration
@@ -87,6 +88,7 @@
 - دعم نقاط توقف EE للتشغيل التشخيصي (`setBreakpoint/clearBreakpoint`) + JNI/أزرار Android + اختبار مضيف
 - أغلفة تقرير تشخيص عامة/ELF (`runDiagnosticAndReport`, `runElfDiagnosticAndReport`) + JNI/زر Android + اختبار مضيف
 - خيار إيقاف عند الاستثناء (`runEEDiagnostic(..., stopOnException)`) + اختبار مضيف
+- تمرير خيار الإيقاف عند الاستثناء إلى أغلفة التقارير (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + زر Android + اختبار مضيف
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE

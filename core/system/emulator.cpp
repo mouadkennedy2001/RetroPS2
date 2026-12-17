@@ -402,24 +402,24 @@ std::string Emulator::bootDiagnosticReport(size_t maxMmioItems) const {
     return out;
 }
 
-std::string Emulator::runDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery) {
+std::string Emulator::runDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException) {
     setMmioLogging(true);
     clearMmioLog();
-    (void)runEEDiagnostic(maxSteps, traceEvery);
+    (void)runEEDiagnostic(maxSteps, traceEvery, stopOnException);
     return bootDiagnosticReport(maxMmioItems);
 }
 
-std::string Emulator::runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery) {
-    return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery);
+std::string Emulator::runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException) {
+    return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery, stopOnException);
 }
 
-std::string Emulator::runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems, int traceEvery) {
+std::string Emulator::runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException) {
     if (!loadElf(path)) {
         std::string out = "ELF load failed: " + status_.lastError + "\n";
         out += bootDiagnosticReport(maxMmioItems);
         return out;
     }
-    return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery);
+    return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery, stopOnException);
 }
 
 std::string Emulator::mmioLogText(size_t maxItems) const {
