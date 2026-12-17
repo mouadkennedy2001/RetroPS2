@@ -11,7 +11,8 @@
   <a href="https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android.yml"><img alt="Android CI" src="https://img.shields.io/github/actions/workflow/status/mouadkennedy2001/RetroPS2/android.yml?branch=main&style=for-the-badge&label=Android%20CI"></a>
   <a href="https://mouadkennedy2001/RetroPS2.github.io/RetroPS2/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-Live-5b3fd1?style=for-the-badge&logo=github"></a>
   <img alt="Status" src="https://img.shields.io/badge/Status-Alpha%20Foundation-f39c12?style=for-the-badge">
-  <img alt="Release Progress" src="https://img.shields.io/badge/v0.1_Alpha_Release_Progress-70%25-f39c12?style=for-the-badge">
+  <img alt="v0.1 Alpha Progress" src="https://img.shields.io/badge/v0.1_Alpha_Diagnostic-70%25-f39c12?style=for-the-badge">
+  <img alt="v1.0 Stable Progress" src="https://img.shields.io/badge/v1.0_Stable-4%25-8b0000?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-1f8f4e?style=for-the-badge">
 </p>
 
@@ -43,10 +44,10 @@
 
 ---
 
-## 📊 Progress to first diagnostic alpha release / التقدم نحو أول إصدار Alpha تشخيصي
+## 📊 Progress / التقدم (Real / واقعي)
 
-**Target / الهدف:** `v0.1.0-alpha` (first public diagnostic APK release / أول إصدار APK تشخيصي عام)  
-**Progress / التقدم:** **70%** `███████░░░`
+### A) First diagnostic alpha APK / أول إصدار APK تشخيصي (`v0.1.0-alpha`)
+**Progress / التقدم:** **70%** `███████░░░` (near-term / قريب المدى)
 
 | Milestone / المعلم | Status / الحالة |
 |---|---|
@@ -55,12 +56,25 @@
 | Native core foundation (memory/EE/ELF/COP0/JNI) / أساس النواة الأصلية | ✅ |
 | Boot diagnostics path (reset vector, MMIO, trace, report) / مسار تشخيص الإقلاع | ✅ |
 | Android diagnostics workflow / سير عمل التشخيص في Android | ✅ |
-| Stage 3 diagnostic controls (report wrappers + breakpoints) / أدوات تشخيص Stage 3 | ✅ |
+| Stage 3 diagnostic controls (wrappers + breakpoints + stop-on-exception) / أدوات تشخيص Stage 3 | ✅ |
 | Real BIOS/device validation / تحقق على BIOS وجهاز حقيقي | ⏳ |
 | ELF homebrew diagnostic sample + documented run / عينة ELF homebrew وتشغيل موثق | ⏳ |
 | Signed/tagged alpha APK release / إصدار APK Alpha موقع وموسوم | ⏳ |
 
-> **Note / ملاحظة:** This measures progress to a **diagnostic alpha release**, not PS2 game compatibility. / هذا يقيس التقدم نحو **إصدار Alpha تشخيصي**، وليس توافق ألعاب PS2.
+### B) Stable release / الإصدار المستقر (`v1.0-stable`)
+**Progress / التقدم:** **4%** `░░░░░░░░░░` (long-term / بعيد المدى)
+
+| Stable milestone / معلم الاستقرار | Status / الحالة |
+|---|---|
+| Foundation + diagnostics (Stages 0-2 partial) / الأساس + التشخيص | 🔄 |
+| Full CPU/system emulation (EE/IOP/VU/DMA/timers/interrupts) / اكتمال محاكاة النظام | ⏳ |
+| GS/GPU + audio + input + save states / الرسوميات + الصوت + الإدخال + الحفظ | ⏳ |
+| Homebrew compatibility / توافق Homebrew | ⏳ |
+| Commercial game compatibility + stability/performance / توافق ألعاب تجارية + ثبات/أداء | ⏳ |
+
+> **Honesty / شفافية:** 70% = near-term **diagnostic alpha APK** readiness, not a playable PS2 emulator.  
+> 4% = realistic progress toward a **stable v1.0** with meaningful compatibility. PS2 emulation is a long, staged project.  
+> **AR:** 70% تعني قرب **إصدار Alpha تشخيصي**، وليس محاكي PS2 قابل للعب. 4% تعني تقدماً واقعياً نحو **إصدار مستقر v1.0** بتوافق meaningful (عمل طويل المدى).
 
 ---
 
@@ -169,6 +183,7 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 - [x] One-call BIOS diagnostic report (native/JNI/Android) / تقرير تشخيص BIOS بنداء واحد (native/JNI/Android)
 - [x] EE breakpoint diagnostics (core/JNI/Android Diagnostics) / نقاط توقف EE للتشخيص (core/JNI/واجهة Android)
 - [x] Generic/ELF diagnostic report wrappers (core/JNI/Android) / أغلفة تقارير تشخيص عامة/ELF (core/JNI/Android)
+- [x] Stop-on-exception diagnostic option (core/test) / خيار إيقاف عند الاستثناء (core/test)
 - [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
 - [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
 - [ ] ELF homebrew bring-up (diagnostic milestone) / تشغيل ELF homebrew تشخيصياً

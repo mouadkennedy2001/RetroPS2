@@ -220,7 +220,7 @@ int Emulator::runEEUntilError(int maxSteps) {
     return runEEDiagnostic(maxSteps, 1024).stepsExecuted;
 }
 
-Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery) {
+Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery, bool stopOnException) {
     RunSummary summary;
     summary.startPc = ee_.regs().pc;
     summary.lastPc = summary.startPc;
@@ -262,6 +262,12 @@ Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery) {
                 char note[48];
                 std::snprintf(note, sizeof(note), "EXC %u -> 0x%08X", (unsigned)r.exceptionCode, (unsigned)ee_.regs().pc);
                 pushTrace(pc, instr, true, note);
+            }
+            if (stopOnException) {
+                summary.stepsExecuted++;
+                summary.stopReason = "exception stop";
+                pushTrace(pc, instr, true, "exception-stop");
+                break;
             }
         } else if ((summary.stepsExecuted % traceEvery) == 0) {
             pushTrace(pc, instr, true, "run");

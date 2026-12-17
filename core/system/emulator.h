@@ -70,7 +70,7 @@ public:
     int runEEUntilError(int maxSteps);
 
     // Richer diagnostic run for BIOS/ELF boot probing. Records periodic trace entries.
-    RunSummary runEEDiagnostic(int maxSteps, int traceEvery = 4096);
+    RunSummary runEEDiagnostic(int maxSteps, int traceEvery = 4096, bool stopOnException = false);
 
     // Debug/bring-up helpers (Stage 3 diagnostics).
     void setBreakpoint(uint32_t pc) { breakpointEnabled_ = true; breakpointPc_ = pc; }

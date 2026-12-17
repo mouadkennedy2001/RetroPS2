@@ -3,12 +3,16 @@
 **Date / التاريخ:** 2026-12-17  
 **Current Stage / المرحلة الحالية:** Stage 2 (in progress, pending real BIOS/device validation) + Stage 3 started (diagnostics/breakpoints) / المرحلة 2 جارية (بانتظار تحقق BIOS/جهاز حقيقي) + بداية المرحلة 3 (تشخيص/نقاط توقف)
 
-## Progress to first diagnostic alpha release / التقدم نحو أول إصدار Alpha تشخيصي
-- **Target / الهدف:** `v0.1.0-alpha` (diagnostic APK / APK تشخيصي)
+## Progress / التقدم (Real / واقعي)
+### A) First diagnostic alpha APK (`v0.1.0-alpha`)
 - **Progress / التقدم:** 70% `███████░░░`
-- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints
+- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception
 - **Remaining / المتبقي:** real BIOS/device validation, ELF homebrew sample + documented run, signed/tagged alpha release
-- **Scope note / ملاحظة:** diagnostic alpha only, not commercial PS2 game compatibility / إصدار تشخيصي فقط وليس توافق ألعاب PS2 التجارية
+
+### B) Stable release (`v1.0-stable`, meaningful compatibility)
+- **Progress / التقدم:** 4% `░░░░░░░░░░`
+- **Reality / الواقع:** foundation/diagnostics only; full EE/IOP/GS/DMA/audio/input/save states/compatibility/perf still mostly unimplemented.
+- **Scope note / ملاحظة:** 70% is for **diagnostic alpha APK**, not game compatibility. / 70% لإصدار تشخيصي فقط وليست لتوافق الألعاب.
 
 ## Summary / ملخص
 **EN:** This milestone establishes a real, buildable foundation for RetroPS2 (independent PS2 emulator). It does **not** run commercial PS2 games yet. Real components today: Android UI, BIOS/ISO import+validation, JNI bridge, memory map, EE interpreter subset, ELF loader, COP0 exceptions, INTC/timer model, MMIO logging, and boot diagnostics (run summary, MMIO top-access summary, CPU state tracing).
@@ -64,6 +68,7 @@
 - [x] One-call BIOS diagnostic convenience: `runBiosDiagnosticAndReport()` (native/JNI/Android diagnostics) for faster boot-path iteration.
 - [x] Breakpoint support for EE diagnostic runs (`setBreakpoint/clearBreakpoint`) + JNI/NativeBridge + Android Diagnostics controls + host test.
 - [x] Generic/ELF diagnostic report wrappers: `runDiagnosticAndReport()` / `runElfDiagnosticAndReport()` + JNI/NativeBridge + Android Diagnostics button + host test.
+- [x] `runEEDiagnostic(..., stopOnException)` option for BIOS/ELF bring-up + host test.
 - [ ] Complete EE execution loop + scheduler integration.
 - [ ] Full timer prescalers/accurate modes, MMIO register access coverage, more interrupt sources.
 - [ ] ELF homebrew diagnostic run (not commercial games).
