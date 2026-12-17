@@ -75,6 +75,7 @@
 - [ ] JIT (only after interpreter correctness).
 
 ## What works / ما يعمل
+**EN**
 - Android UI + BIOS Manager + Game Library (real SAF import/validation/persistence flows).
 - Native JNI bridge (real methods).
 - Memory map + EE interpreter subset + delay slots + COP0 exceptions/ERET.
@@ -82,11 +83,27 @@
 - Boot diagnostics path (BIOS load at reset vector, trace/CPU state/MMIO top-access summary).
 - Host tests (CTest) covering validators/memory/EE/ELF/INTC/timers/MMIO/boot report.
 
+**AR**
+- واجهة Android + مدير BIOS + مكتبة الألعاب (تدفقات SAF حقيقية للاستيراد/التحقق/الحفظ).
+- جسر JNI حقيقي.
+- خريطة الذاكرة + مجموعة فرعية من مفسر EE + delay slots + استثناءات COP0/ERET.
+- محمل ELF32 + تنفيذ تشخيصي بالخطوات.
+- مسار تشخيص الإقلاع (تحميل BIOS عند reset vector، trace/حالة CPU/ملخص MMIO).
+- اختبارات المضيف (CTest) للمدققات/الذاكرة/EE/ELF/INTC/Timers/MMIO/تقرير الإقلاع.
+
 ## What is NOT implemented / ما لم يُنفذ بعد
+**EN**
 - Running commercial PS2 games (not implemented).
 - Full EE/IOP/GS/VU/VIF/GIF/DMA/SPU2/timers/interrupts/scheduler behavior.
 - Real rendering backends and emulation loop.
 - Audio output/sync, controller mapping, save states, memory cards.
+- JIT.
+
+**AR**
+- تشغيل ألعاب PS2 التجارية (غير منفذ).
+- اكتمال سلوك EE/IOP/GS/VU/VIF/GIF/DMA/SPU2/timers/interrupts/scheduler.
+- واجهات عرض حقيقية وحلقة محاكاة كاملة.
+- الصوت/المزامنة، ربط المتحكم، حفظ الحالة، بطاقات الذاكرة.
 - JIT.
 
 ## Build / البناء
@@ -105,10 +122,18 @@ cd android
 Windows PowerShell: `cd android; .\gradlew.bat :app:assembleDebug`
 
 ## Known limitations / قيود معروفة
+**EN**
 - BIOS validation is heuristic (not a full authenticity check).
 - ISO import copies files into app storage (SAF streaming planned).
 - No automated UI tests yet.
 - Real BIOS boot-path validation requires a user-supplied BIOS and Android device.
 
+**AR**
+- تحقق BIOS تقريبي (ليس تحقق أصالة كامل).
+- استيراد ISO ينسخ الملفات إلى مساحة التطبيق (دعم SAF streaming مخطط).
+- لا توجد اختبارات UI مؤتمتة بعد.
+- التحقق من مسار إقلاع BIOS الحقيقي يتطلب BIOS من المستخدم وجهاز Android.
+
 ## Honest limitation / قيد صريح
-Completing a full PS2 emulator is a long multi-stage effort. This repo progresses in real, testable increments; it does **not** claim commercial game compatibility yet.
+**EN:** Completing a full PS2 emulator is a long multi-stage effort. This repo progresses in real, testable increments; it does **not** claim commercial game compatibility yet.  
+**AR:** إكمال محاكي PS2 كامل هو عمل طويل متعدد المراحل. هذا المستودع يتقدم بزيادات حقيقية قابلة للاختبار؛ ولا يدّعي توافق ألعاب PS2 التجارية حالياً.

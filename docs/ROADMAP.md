@@ -1,0 +1,131 @@
+# RetroPS2 Roadmap / خارطة الطريق
+
+> **EN:** This roadmap is honest and staged. RetroPS2 does **not** run commercial PS2 games yet.  
+> **AR:** هذه خارطة طريق واقعية ومرحلية. مشروع RetroPS2 **لا يشغل** ألعاب PS2 التجارية بعد.
+
+## Stages / المراحل
+
+## Stage 0 — Skeleton & UI Shell / الهيكل والواجهة
+**Status / الحالة:** ✅ Done / مكتملة
+
+**EN**
+- Android app shell (Home/Games/BIOS/Settings/Controllers/Compatibility/About)
+- JNI bridge
+- CI workflows + GitHub Pages
+
+**AR**
+- هيكل تطبيق Android (الرئيسية/الألعاب/BIOS/الإعدادات/المتحكمات/التوافق/حول)
+- جسر JNI
+- CI + صفحات GitHub
+
+---
+
+## Stage 1 — Foundation / الأساس
+**Status / الحالة:** ✅ Done / مكتملة
+
+**EN**
+- BIOS import/validation/selection (SAF, app-private copy)
+- ISO import/scan/library persistence
+- Honest "boot unavailable" behavior
+
+**AR**
+- استيراد/تحقق/اختيار BIOS (SAF، نسخة خاصة بالتطبيق)
+- استيراد/فحص ISO وحفظ المكتبة
+- سلوك صريح: الإقلاع غير متاح حالياً
+
+---
+
+## Stage 2 — Core Foundation + Boot Diagnostics / أساس النواة + تشخيص الإقلاع
+**Status / الحالة:** 🔄 In progress (code-complete, pending real BIOS/device validation) / جارية (مكتملة برمجياً، بانتظار تحقق BIOS حقيقي على جهاز)
+
+**EN (done)**
+- Memory map (RAM/Scratchpad/BIOS, KSEG mirrors, R/W 8/16/32/64)
+- EE interpreter subset + delay slots
+- ELF32 loader + tests
+- COP0 basic exception/ERET handling
+- Simplified INTC + EE timers + interrupt delivery
+- MMIO logging + top-access summary
+- Boot diagnostics path (`0xBFC00000`) + `nativeGetBootDiagnosticReport`
+- Android Diagnostics screen + host tests
+
+**AR (منجز)**
+- خريطة الذاكرة (RAM/Scratchpad/BIOS، مرايا KSEG، قراءة/كتابة 8/16/32/64)
+- مجموعة فرعية من مفسر EE + delay slots
+- محمل ELF32 + اختبارات
+- معالجة أساسية لاستثناءات COP0 وERET
+- نموذج مبسط لـ INTC + مؤقتات EE + تسليم المقاطعات
+- تسجيل MMIO + ملخص أعلى الوصولات
+- مسار تشخيص الإقلاع (`0xBFC00000`) + `nativeGetBootDiagnosticReport`
+- شاشة التشخيص Android + اختبارات المضيف
+
+**Remaining / المتبقي**
+- Validate on a real PS2 BIOS image (user-supplied) and Android device / التحقق على BIOS PS2 حقيقي (من المستخدم) وعلى جهاز Android
+
+---
+
+## Stage 3 — Execution Loop & Scheduler / حلقة التنفيذ والمجدول
+**Status / الحالة:** ⏳ Planned / مخطط
+
+**EN**
+- More complete EE execution loop integration
+- Scheduler/timer accuracy improvements (prescalers/modes)
+- Broader MMIO register coverage
+- ELF homebrew diagnostic runs (not commercial games)
+- Better long-run trace/log controls
+
+**AR**
+- تكامل أكمل لحلقة تنفيذ EE
+- تحسين دقة المجدول/المؤقتات (prescalers/modes)
+- تغطية أوسع لسجلات MMIO
+- تشغيل تشخيصي لـ ELF homebrew (وليس ألعاب تجارية)
+- تحكم أفضل في trace/log للتشغيل الطويل
+
+---
+
+## Stage 4 — Graphics / الرسوميات
+**Status / الحالة:** ⏳ Planned / مخطط
+
+**EN**
+- Software framebuffer renderer + Android surface
+- GS/VIF/GIF path (minimal)
+- GLES2 backend (capability-checked)
+
+**AR**
+- عارض framebuffer برمجي + سطح Android
+- مسار GS/VIF/GIF (بحد أدنى)
+- واجهة GLES2 (مع فحص القدرات)
+
+---
+
+## Stage 5 — System Completeness / اكتمال النظام
+**Status / الحالة:** ⏳ Planned / مخطط
+
+**EN**
+- DMA/VIF/GIF/GS/SPU2/IOP foundations
+- Controller input mapping
+- Save states / memory cards
+- Compatibility DB from real tests only
+
+**AR**
+- أساس DMA/VIF/GIF/GS/SPU2/IOP
+- ربط إدخال المتحكم
+- حفظ الحالة / بطاقات الذاكرة
+- قاعدة توافق من اختبارات حقيقية فقط
+
+---
+
+## Stage 6 — Performance / الأداء
+**Status / الحالة:** ⏳ Planned / مخطط
+
+**EN**
+- ARMv7/NEON optimizations
+- JIT (only after interpreter correctness)
+
+**AR**
+- تحسينات ARMv7/NEON
+- JIT (فقط بعد صحة المفسر)
+
+## Definition of Done (global) / معيار الاكتمال (عام)
+**EN:** A stage is "done" only when code is implemented, tested (host/CI where possible), documented honestly, and does not claim unsupported game compatibility.
+
+**AR:** تُعتبر المرحلة "مكتملة" فقط عندما يكون الكود منفذاً ومختبراً (host/CI عندما أمكن) وموثقاً بصدق، وبدون ادعاء توافق ألعاب غير مدعوم.

@@ -122,35 +122,35 @@ RetroPS2 is built in numbered stages. Each stage must ship testable code before 
 |---|---|---|
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
-| **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC/timers, MMIO logging, host tests | 🔄 In progress (code-complete, pending real BIOS/device validation) / جارية (اكتملت برمجياً، بانتظار اختبار BIOS حقيقي على جهاز) |
+| **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC/timers, MMIO logging, host tests | 🔄 In progress (code-complete, pending real BIOS/device validation) / جارية (مكتملة برمجياً، بانتظار تحقق BIOS حقيقي على جهاز) |
 | **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | ⏳ Planned / مخطط |
 | **4** | Graphics: software framebuffer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
 
-Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)
+Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [docs/ROADMAP.md](docs/ROADMAP.md)
 
 ---
 
-## 🗺️ Roadmap (short)
+## 🗺️ Roadmap (short) / خارطة الطريق (مختصرة)
 
-- [x] Project skeleton + Android UI + JNI + BIOS/ISO import flows
-- [x] Memory map foundation + EE interpreter skeleton
-- [x] ELF32 loader + basic tests
-- [x] ELF diagnostics screen, EE stepping, CPU state, and trace view
-- [x] Expanded EE subset, delay slots, and basic COP0 diagnostics
-- [x] COP0 exception entry/return (SYSCALL/BREAK/RI vectors, Status.EXL/EIE, ERET) + tests
-- [x] Active-BIOS load + EE stepping diagnostics path (Emulator/NativeBridge/Diagnostics)
-- [x] Simplified INTC + EE timers + EE interrupt delivery with host tests
-- [x] Boot diagnostics path: MMIO top-access summary + CPU state tracing from reset vector
-- [x] Boot diagnostic report wired to Android Diagnostics + host test
-- [ ] Validate BIOS diagnostics path on a real BIOS image (user-supplied) + Android device
-- [ ] Complete BIOS boot path + execution loop diagnostics
-- [ ] ELF homebrew bring-up (diagnostic milestone)
-- [ ] GS software renderer + frame presentation
-- [ ] Timers/interrupts/DMA/VIF/GIF/SPU2/IOP
-- [ ] Save states / memory cards / controller mapping
-- [ ] ARMv7 optimizations + JIT (after correctness)
+- [x] Project skeleton + Android UI + JNI + BIOS/ISO import flows / هيكل المشروع + واجهة Android + JNI + تدفقات BIOS/ISO
+- [x] Memory map foundation + EE interpreter skeleton / أساس خريطة الذاكرة + هيكل مفسر EE
+- [x] ELF32 loader + basic tests / محمل ELF32 + اختبارات أساسية
+- [x] ELF diagnostics screen, EE stepping, CPU state, and trace view / شاشة تشخيص ELF + خطوات EE + حالة CPU + trace
+- [x] Expanded EE subset, delay slots, and basic COP0 diagnostics / توسيع تعليمات EE + delay slots + تشخيص COP0
+- [x] COP0 exception entry/return (SYSCALL/BREAK/RI, EXL/EIE, ERET) + tests / استثناءات COP0 وERET + اختبارات
+- [x] Active-BIOS load + EE stepping diagnostics path / تحميل BIOS النشط + تشخيص خطوات EE
+- [x] Simplified INTC + EE timers + EE interrupt delivery + host tests / INTC مبسط + مؤقتات EE + تسليم المقاطعات + اختبارات
+- [x] Boot diagnostics path: MMIO top-access summary + CPU state tracing / تشخيص الإقلاع: ملخص MMIO + تتبع CPU
+- [x] Boot diagnostic report wired to Android Diagnostics + host test / ربط تقرير تشخيص الإقلاع بواجهة Android + اختبار مضيف
+- [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
+- [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
+- [ ] ELF homebrew bring-up (diagnostic milestone) / تشغيل ELF homebrew تشخيصياً
+- [ ] GS software renderer + frame presentation / عارض GS برمجي + عرض الإطارات
+- [ ] Timers/interrupts/DMA/VIF/GIF/SPU2/IOP / المؤقتات/المقاطعات/DMA/VIF/GIF/SPU2/IOP
+- [ ] Save states / memory cards / controller mapping / حفظ الحالة / بطاقات الذاكرة / ربط المتحكم
+- [ ] ARMv7 optimizations + JIT (after correctness) / تحسينات ARMv7 + JIT (بعد الصحة)
 
 ---
 
@@ -218,10 +218,11 @@ PRs are welcome for small, testable, honest improvements.
 
 ---
 
-## 📚 Docs
+## 📚 Docs / الوثائق
+- [docs/ROADMAP.md](docs/ROADMAP.md) — roadmap / خارطة الطريق
 - [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — detailed status / الحالة التفصيلية
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules / قواعد المساهمة
-- [docs/index.html](docs/index.html) — GitHub Pages
+- [docs/index.html](docs/index.html) — GitHub Pages page source
 
 ## License
 MIT — see [LICENSE](LICENSE).
