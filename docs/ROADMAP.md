@@ -75,13 +75,14 @@
 - Generic/ELF diagnostic report wrappers (`runDiagnosticAndReport`, `runElfDiagnosticAndReport`) + JNI/Android button + host test
 - Stop-on-exception diagnostic option (`runEEDiagnostic(..., stopOnException)`) + host test
 - Stop-on-exception param on report wrappers (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + Android Diagnostics button + host test
+- Long-run trace controls: clear/drop counters + unified `traceText()` + JNI/NativeBridge + Android button + host test
 
 **EN (remaining)**
 - More complete EE execution loop integration
 - Scheduler/timer accuracy improvements (prescalers/modes)
 - Broader MMIO register coverage
 - ELF homebrew diagnostic runs (not commercial games)
-- Better long-run trace/log controls
+- Long-run trace filtering/export controls (basic clear/drop counters are in place)
 
 **AR (منجز حتى الآن)**
 - تقرير تشخيص BIOS بنداء واحد (`runBiosDiagnosticAndReport`) عبر core/JNI/Android
@@ -89,13 +90,14 @@
 - أغلفة تقرير تشخيص عامة/ELF (`runDiagnosticAndReport`, `runElfDiagnosticAndReport`) + JNI/زر Android + اختبار مضيف
 - خيار إيقاف عند الاستثناء (`runEEDiagnostic(..., stopOnException)`) + اختبار مضيف
 - تمرير خيار الإيقاف عند الاستثناء إلى أغلفة التقارير (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + زر Android + اختبار مضيف
+- أدوات تتبع للتشغيلات الطويلة: مسح + عدّاد إسقاط + `traceText()` موحّد + JNI/NativeBridge + زر Android + اختبار مضيف
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE
 - تحسين دقة المجدول/المؤقتات (prescalers/modes)
 - تغطية أوسع لسجلات MMIO
 - تشغيل تشخيصي لـ ELF homebrew (وليس ألعاب تجارية)
-- تحكم أفضل في trace/log للتشغيل الطويل
+- تصفية/تصدير trace/log للتشغيل الطويل (المسح وعدّاد الإسقاط الأساسي متوفران)
 
 ---
 

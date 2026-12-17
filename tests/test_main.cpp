@@ -875,6 +875,46 @@ static void test_emulator_elf_report_stop_on_exception() {
     CHECK(emu.lastRunSummary().stopReason == "exception stop", "last run summary records exception stop");
 }
 
+static void test_emulator_trace_controls() {
+    // Simple infinite loop: ADDIU r1,r0,1 ; BEQ r0,r0,-1 ; NOP
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,12); write_u32le(elf,ph+20,12);
+    write_u32le(elf,0x80,0x24010001);
+    write_u32le(elf,0x84,0x1000FFFF);
+    write_u32le(elf,0x88,0x00000000);
+    const char* path = "tmp_trace_controls.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "trace controls init");
+    CHECK(emu.loadElf(path), "trace controls ELF loads");
+    std::remove(path);
+    emu.clearTrace();
+    CHECK(emu.traceEntryCount() == 0 && emu.traceDroppedCount() == 0, "clearTrace resets entries and drop count");
+
+    auto s = emu.runEEDiagnostic(300, 1); // traceEvery=1 -> one entry per step
+    CHECK(s.stepsExecuted == 300, "trace run executes full budget");
+    CHECK(emu.traceEntryCount() == 256, "trace ring buffer keeps last 256 entries");
+    CHECK(emu.traceDroppedCount() == 44, "trace drop count records evicted entries");
+
+    std::string t = emu.traceText(4);
+    CHECK(t.find("trace_count=256") != std::string::npos, "traceText reports retained count");
+    CHECK(t.find("dropped=44") != std::string::npos, "traceText reports dropped count");
+    CHECK(t.find("pc=0x") != std::string::npos, "traceText includes decoded entries");
+    CHECK(emu.lastTrace(4).size() == 4, "lastTrace respects maxItems");
+
+    emu.clearTrace();
+    CHECK(emu.traceEntryCount() == 0 && emu.traceDroppedCount() == 0, "clearTrace works after long run");
+    CHECK(emu.lastTrace(4).empty(), "lastTrace empty after clear");
+}
+
 static void test_emulator_boot_diagnostic_report() {
     // ELF that reads INTC_STAT (MMIO) in a loop to generate mmio log entries.
     std::vector<uint8_t> elf(0x100, 0);
@@ -966,6 +1006,7 @@ int main() {
     test_emulator_breakpoint_stops_run();
     test_emulator_elf_diagnostic_report_wrapper();
     test_emulator_elf_report_stop_on_exception();
+    test_emulator_trace_controls();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;

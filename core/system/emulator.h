@@ -96,6 +96,11 @@ public:
 
     struct TraceEntry { uint32_t pc; uint32_t instr; bool ok; char note[48]; };
     std::vector<TraceEntry> lastTrace(size_t maxItems = 64) const;
+    // Long-run trace controls (Stage 3 diagnostics).
+    void clearTrace();
+    size_t traceEntryCount() const { return trace_.size(); }
+    size_t traceDroppedCount() const { return traceDropped_; }
+    std::string traceText(size_t maxItems = 16) const;
 
     const RunSummary& lastRunSummary() const { return lastRun_; }
     std::string runSummaryText() const;
@@ -124,6 +129,7 @@ private:
     retrops2::sched::Timers timers_;
     std::vector<TraceEntry> trace_;
     size_t traceMax_ = 256;
+    size_t traceDropped_ = 0;
     RunSummary lastRun_{};
     std::unique_ptr<retrops2::memory::IMmioHandler> intcMmio_;
     bool breakpointEnabled_ = false;

@@ -108,6 +108,10 @@ class DiagnosticsActivity : AppCompatActivity() {
         })
         layout.addView(btn("Show CPU state") { append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable") })
         layout.addView(btn("Show trace (last 32)") { append(safe { NativeBridge.nativeGetTrace(32) } ?: "trace unavailable") })
+        layout.addView(btn("Clear trace") {
+            try { NativeBridge.nativeClearTrace(); append("Trace cleared (including drop counter).") }
+            catch (e: Throwable) { append("clear trace error: ${e.message}") }
+        })
         layout.addView(btn("Show run summary") { append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable") })
         layout.addView(btn("Show boot diagnostic report (MMIO top 24)") {
             append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")

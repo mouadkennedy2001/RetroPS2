@@ -82,6 +82,7 @@ bool Emulator::init() {
     memory_.reset();
     intc_.reset();
     timers_.reset();
+    clearTrace();
     status_.state = EmulatorState::Ready;
     return true;
 }
@@ -123,7 +124,7 @@ bool Emulator::loadBios(const std::string& path) {
     }
     status_.biosPath = path;
     // PS2 reset vector (EE) is at 0xBFC00000 (KSEG1 BIOS). This is a diagnostic starting point only.
-    trace_.clear();
+    clearTrace();
     lastRun_ = RunSummary{};
     memory_.clearMmioLog();
     intc_.reset();
@@ -175,14 +176,38 @@ void Emulator::pushTrace(uint32_t pc, uint32_t instr, bool ok, const std::string
     std::strncpy(e.note, note.c_str(), sizeof(e.note) - 1);
     trace_.push_back(e);
     if (trace_.size() > traceMax_) {
+        traceDropped_ += trace_.size() - traceMax_;
         trace_.erase(trace_.begin(), trace_.begin() + (trace_.size() - traceMax_));
     }
+}
+
+void Emulator::clearTrace() {
+    trace_.clear();
+    traceDropped_ = 0;
 }
 
 std::vector<Emulator::TraceEntry> Emulator::lastTrace(size_t maxItems) const {
     if (maxItems >= trace_.size()) return trace_;
     const size_t start = trace_.size() - maxItems;
     return std::vector<TraceEntry>(trace_.begin() + static_cast<std::vector<TraceEntry>::difference_type>(start), trace_.end());
+}
+
+std::string Emulator::traceText(size_t maxItems) const {
+    char line[176];
+    std::snprintf(line, sizeof(line), "trace_count=%u dropped=%u\n",
+        (unsigned)trace_.size(), (unsigned)traceDropped_);
+    std::string out(line);
+    const auto entries = lastTrace(maxItems);
+    if (entries.empty()) {
+        out += "(no trace)\n";
+        return out;
+    }
+    for (const auto& e : entries) {
+        std::snprintf(line, sizeof(line), "pc=0x%08X instr=0x%08X %s %s\n",
+            (unsigned)e.pc, (unsigned)e.instr, e.ok ? "OK" : "ERR", e.note);
+        out += line;
+    }
+    return out;
 }
 
 int Emulator::stepEE(int steps) {
@@ -293,7 +318,7 @@ bool Emulator::loadElf(const std::string& path) {
         status_.lastError = "ELF load failed: " + r.error;
         return false;
     }
-    trace_.clear();
+    clearTrace();
     lastRun_ = RunSummary{};
     memory_.clearMmioLog();
     intc_.reset();
