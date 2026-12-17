@@ -245,7 +245,7 @@ int Emulator::runEEUntilError(int maxSteps) {
     return runEEDiagnostic(maxSteps, 1024).stepsExecuted;
 }
 
-Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery, bool stopOnException) {
+Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery, bool stopOnException, uint64_t maxCycles) {
     RunSummary summary;
     summary.startPc = ee_.regs().pc;
     summary.lastPc = summary.startPc;
@@ -269,7 +269,10 @@ Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery, boo
         const uint64_t cyclesBefore = ee_.regs().cycles;
         ee_.setInterruptPending(eeIpFromIntc(intc_.pending()));
         auto r = ee_.step();
-        timers_.tick(ee_.regs().cycles - cyclesBefore, intc_);
+        const uint64_t stepCycles = ee_.regs().cycles - cyclesBefore;
+        timers_.tick(stepCycles, intc_);
+        summary.cyclesExecuted += stepCycles;
+        const bool cycleBudgetReached = (maxCycles > 0 && summary.cyclesExecuted >= maxCycles);
         summary.lastPc = pc;
         summary.lastInstr = instr;
         if (!r.ok) {
@@ -298,6 +301,11 @@ Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery, boo
             pushTrace(pc, instr, true, "run");
         }
         summary.stepsExecuted++;
+        if (cycleBudgetReached) {
+            summary.stopReason = "cycle budget reached";
+            pushTrace(pc, instr, true, "cycle-stop");
+            break;
+        }
     }
     if (!summary.stoppedOnError && summary.stopReason.empty()) {
         if (summary.stepsExecuted >= maxSteps) {
@@ -331,10 +339,11 @@ bool Emulator::loadElf(const std::string& path) {
 }
 
 std::string Emulator::runSummaryText() const {
-    char buf[320];
+    char buf[384];
     std::snprintf(buf, sizeof(buf),
-        "steps=%d exceptions=%d stoppedOnError=%s reachedLimit=%s startPC=0x%08X lastPC=0x%08X lastInstr=0x%08X reason=%s",
+        "steps=%d cycles=%llu exceptions=%d stoppedOnError=%s reachedLimit=%s startPC=0x%08X lastPC=0x%08X lastInstr=0x%08X reason=%s",
         lastRun_.stepsExecuted,
+        (unsigned long long)lastRun_.cyclesExecuted,
         lastRun_.exceptions,
         lastRun_.stoppedOnError ? "true" : "false",
         lastRun_.reachedLimit ? "true" : "false",
@@ -427,24 +436,24 @@ std::string Emulator::bootDiagnosticReport(size_t maxMmioItems) const {
     return out;
 }
 
-std::string Emulator::runDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException) {
+std::string Emulator::runDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException, uint64_t maxCycles) {
     setMmioLogging(true);
     clearMmioLog();
-    (void)runEEDiagnostic(maxSteps, traceEvery, stopOnException);
+    (void)runEEDiagnostic(maxSteps, traceEvery, stopOnException, maxCycles);
     return bootDiagnosticReport(maxMmioItems);
 }
 
-std::string Emulator::runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException) {
-    return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery, stopOnException);
+std::string Emulator::runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException, uint64_t maxCycles) {
+    return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery, stopOnException, maxCycles);
 }
 
-std::string Emulator::runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException) {
+std::string Emulator::runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems, int traceEvery, bool stopOnException, uint64_t maxCycles) {
     if (!loadElf(path)) {
         std::string out = "ELF load failed: " + status_.lastError + "\n";
         out += bootDiagnosticReport(maxMmioItems);
         return out;
     }
-    return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery, stopOnException);
+    return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery, stopOnException, maxCycles);
 }
 
 std::string Emulator::mmioLogText(size_t maxItems) const {

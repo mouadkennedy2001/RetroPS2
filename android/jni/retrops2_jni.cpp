@@ -246,6 +246,14 @@ JNIEXPORT jint JNICALL Java_com_retrops2_NativeBridge_nativeRunEEUntilError(JNIE
     return (jint)g_emulator.runEEUntilError((int)maxSteps);
 }
 
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeRunEEDiagnostic(JNIEnv* env, jobject, jint maxSteps, jint traceEvery, jboolean stopOnException, jlong maxCycles) {
+    int steps = (maxSteps > 0) ? static_cast<int>(maxSteps) : 50000;
+    int every = (traceEvery > 0) ? static_cast<int>(traceEvery) : 4096;
+    uint64_t cycles = (maxCycles > 0) ? static_cast<uint64_t>(maxCycles) : 0u;
+    g_emulator.runEEDiagnostic(steps, every, stopOnException == JNI_TRUE, cycles);
+    return env->NewStringUTF(g_emulator.runSummaryText().c_str());
+}
+
 JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetRunSummary(JNIEnv* env, jobject) {
     return env->NewStringUTF(g_emulator.runSummaryText().c_str());
 }

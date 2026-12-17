@@ -76,9 +76,10 @@
 - Stop-on-exception diagnostic option (`runEEDiagnostic(..., stopOnException)`) + host test
 - Stop-on-exception param on report wrappers (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + Android Diagnostics button + host test
 - Long-run trace controls: clear/drop counters + unified `traceText()` + JNI/NativeBridge + Android button + host test
+- EE cycle budget: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + JNI/NativeBridge + Android button + host test
 
 **EN (remaining)**
-- More complete EE execution loop integration
+- More complete EE execution loop integration (cycle budget is available, full scheduler alignment is not)
 - Scheduler/timer accuracy improvements (prescalers/modes)
 - Broader MMIO register coverage
 - ELF homebrew diagnostic runs (not commercial games)
@@ -91,9 +92,10 @@
 - خيار إيقاف عند الاستثناء (`runEEDiagnostic(..., stopOnException)`) + اختبار مضيف
 - تمرير خيار الإيقاف عند الاستثناء إلى أغلفة التقارير (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + زر Android + اختبار مضيف
 - أدوات تتبع للتشغيلات الطويلة: مسح + عدّاد إسقاط + `traceText()` موحّد + JNI/NativeBridge + زر Android + اختبار مضيف
+- ميزانية دورات EE: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + JNI/NativeBridge + زر Android + اختبار مضيف
 
 **AR (المتبقي)**
-- تكامل أكمل لحلقة تنفيذ EE
+- تكامل أكمل لحلقة تنفيذ EE (ميزانية الدورات متوفرة، لكن المحاذاة الكاملة للمجدول لم تكتمل)
 - تحسين دقة المجدول/المؤقتات (prescalers/modes)
 - تغطية أوسع لسجلات MMIO
 - تشغيل تشخيصي لـ ELF homebrew (وليس ألعاب تجارية)

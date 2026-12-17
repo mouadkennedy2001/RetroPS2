@@ -6,7 +6,7 @@
 ## Progress / التقدم (Real / واقعي)
 ### A) First diagnostic alpha APK (`v0.1.0-alpha`)
 - **Progress / التقدم:** 70% `███████░░░`
-- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception (including report wrappers + JNI/Android) + trace clear/drop counters
+- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception (including report wrappers + JNI/Android) + trace clear/drop counters + EE cycle budget
 - **Remaining / المتبقي:** real BIOS/device validation, ELF homebrew sample + documented run, signed/tagged alpha release
 
 ### B) Stable release (`v1.0-stable`, meaningful compatibility)
@@ -71,6 +71,7 @@
 - [x] `runEEDiagnostic(..., stopOnException)` option for BIOS/ELF bring-up + host test.
 - [x] Stop-on-exception param on report wrappers (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + Android Diagnostics button + host test.
 - [x] Long-run trace controls: `clearTrace()`, `traceEntryCount()`, `traceDroppedCount()`, `traceText()` + JNI/NativeBridge + Android "Clear trace" button + host test.
+- [x] EE cycle budget: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + `runSummaryText()` + JNI/NativeBridge + Android Diagnostics button + host test.
 - [ ] Complete EE execution loop + scheduler integration.
 - [ ] Full timer prescalers/accurate modes, MMIO register access coverage, more interrupt sources.
 - [ ] ELF homebrew diagnostic run (not commercial games).

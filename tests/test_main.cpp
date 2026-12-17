@@ -875,6 +875,51 @@ static void test_emulator_elf_report_stop_on_exception() {
     CHECK(emu.lastRunSummary().stopReason == "exception stop", "last run summary records exception stop");
 }
 
+static void test_emulator_cycle_budget() {
+    // ADDIU r1,r0,1 (1 cycle) ; BEQ r0,r0,-1 + NOP (2 cycles per loop step)
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,12); write_u32le(elf,ph+20,12);
+    write_u32le(elf,0x80,0x24010001);
+    write_u32le(elf,0x84,0x1000FFFF);
+    write_u32le(elf,0x88,0x00000000);
+    const char* path = "tmp_cycle_budget.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "cycle budget init");
+    CHECK(emu.loadElf(path), "cycle budget ELF loads");
+    std::remove(path);
+
+    auto s = emu.runEEDiagnostic(1000, 4096, false, 10);
+    CHECK(s.stepsExecuted == 6, "cycle budget stops after completing the crossing step");
+    CHECK(s.cyclesExecuted == 11, "cycle budget counts branch+delay-slot cycles");
+    CHECK(s.stopReason == "cycle budget reached", "cycle budget sets stop reason");
+    CHECK(!s.reachedLimit, "cycle budget is not the step limit");
+    CHECK(!s.stoppedOnError, "cycle budget stop is not an error");
+    CHECK(emu.lastRunSummary().cyclesExecuted == 11, "cycle count stored in last summary");
+    CHECK(emu.runSummaryText().find("cycles=11") != std::string::npos, "summary text reports cycles");
+    auto cycleTrace = emu.lastTrace(4);
+    CHECK(cycleTrace.size() == 2, "cycle stop adds an entry after the initial periodic trace");
+    CHECK(std::string(cycleTrace.back().note) == "cycle-stop", "cycle stop trace note recorded");
+
+    // Without a budget the same step count ends at the step limit with identical cycles.
+    retrops2::system::Emulator emu2;
+    CHECK(emu2.init() && emu2.loadElf("tmp_cycle_budget.elf") == false, "cycle ELF removed after load");
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+    retrops2::system::Emulator emu3;
+    CHECK(emu3.init() && emu3.loadElf(path), "cycle ELF recreated for step-limit check");
+    std::remove(path);
+    auto s3 = emu3.runEEDiagnostic(6, 4096);
+    CHECK(s3.cyclesExecuted == 11 && s3.reachedLimit, "step limit path still counts cycles");
+}
+
 static void test_emulator_trace_controls() {
     // Simple infinite loop: ADDIU r1,r0,1 ; BEQ r0,r0,-1 ; NOP
     std::vector<uint8_t> elf(0x100, 0);
@@ -1006,6 +1051,7 @@ int main() {
     test_emulator_breakpoint_stops_run();
     test_emulator_elf_diagnostic_report_wrapper();
     test_emulator_elf_report_stop_on_exception();
+    test_emulator_cycle_budget();
     test_emulator_trace_controls();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";

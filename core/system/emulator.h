@@ -57,6 +57,7 @@ public:
 
     struct RunSummary {
         int stepsExecuted = 0;
+        uint64_t cyclesExecuted = 0;
         int exceptions = 0;
         bool stoppedOnError = false;
         bool reachedLimit = false;
@@ -70,7 +71,9 @@ public:
     int runEEUntilError(int maxSteps);
 
     // Richer diagnostic run for BIOS/ELF boot probing. Records periodic trace entries.
-    RunSummary runEEDiagnostic(int maxSteps, int traceEvery = 4096, bool stopOnException = false);
+    // maxCycles=0 disables the cycle budget. A step that crosses the budget is
+    // still completed (instructions are atomic); the run then stops cleanly.
+    RunSummary runEEDiagnostic(int maxSteps, int traceEvery = 4096, bool stopOnException = false, uint64_t maxCycles = 0);
 
     // Debug/bring-up helpers (Stage 3 diagnostics).
     void setBreakpoint(uint32_t pc) { breakpointEnabled_ = true; breakpointPc_ = pc; }
@@ -112,10 +115,10 @@ public:
     std::string mmioLogText(size_t maxItems = 64) const;
     std::string bootDiagnosticReport(size_t maxMmioItems = 16) const;
     // Convenience for boot/ELF bring-up: enables MMIO logging, clears old log, runs, returns report.
-    std::string runDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false);
-    std::string runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false);
+    std::string runDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false, uint64_t maxCycles = 0);
+    std::string runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false, uint64_t maxCycles = 0);
     // Load ELF then run diagnostic report (Stage 3 homebrew/diagnostic path).
-    std::string runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false);
+    std::string runElfDiagnosticAndReport(const std::string& path, int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false, uint64_t maxCycles = 0);
 
     EmulatorStatus status() const;
 

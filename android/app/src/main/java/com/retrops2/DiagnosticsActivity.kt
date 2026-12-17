@@ -70,6 +70,14 @@ class DiagnosticsActivity : AppCompatActivity() {
             append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable")
             append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
         })
+        layout.addView(btn("Run diagnostic with 5000-cycle budget") {
+            val summary = try { NativeBridge.nativeRunEEDiagnostic(100000, 4096, false, 5000) } catch (e: Throwable) {
+                append("cycle run error: ${e.message}"); return@btn
+            }
+            append("=== Cycle-budget run ===")
+            append(summary)
+            append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
+        })
         layout.addView(btn("Run loaded ELF/BIOS diagnostic report (50000)") {
             val report = try { NativeBridge.nativeRunDiagnosticAndReport(50000, 24, false) } catch (e: Throwable) {
                 append("run diagnostic error: ${e.message}"); return@btn

@@ -50,6 +50,7 @@ object NativeBridge {
     external fun nativeLoadElf(path: String): Boolean
     external fun nativeStepEE(steps: Int): Int
     external fun nativeRunEEUntilError(maxSteps: Int): Int
+    external fun nativeRunEEDiagnostic(maxSteps: Int, traceEvery: Int, stopOnException: Boolean, maxCycles: Long): String
     external fun nativeGetRunSummary(): String
     external fun nativeGetBootDiagnosticReport(maxMmioItems: Int): String
     external fun nativeRunBiosDiagnosticAndReport(maxSteps: Int, maxMmioItems: Int, stopOnException: Boolean): String
