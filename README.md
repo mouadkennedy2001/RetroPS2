@@ -1,142 +1,139 @@
-# RetroPS2
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="RetroPS2 banner" width="100%" />
+</p>
 
 <p align="center">
   <b>Independent PlayStation 2 emulator project (from scratch)</b><br/>
-  C++ Core + Android NDK + Kotlin UI
+  <sub>مشروع محاكي PlayStation 2 مستقل (من الصفر)</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android.yml"><img alt="Android CI" src="https://img.shields.io/badge/CI-Android%20Build-2b6cff?style=for-the-badge"></a>
-  <a href="https://mouadkennedy2001.github.io/RetroPS2/"><img alt="Download Page" src="https://img.shields.io/badge/Download-PS2%20Style%20Page-5b3fd1?style=for-the-badge"></a>
+  <a href="https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android.yml"><img alt="Android CI" src="https://img.shields.io/github/actions/workflow/status/mouadkennedy2001/RetroPS2/android.yml?branch=main&style=for-the-badge&label=Android%20CI"></a>
+  <a href="https://mouadkennedy2001/RetroPS2.github.io/RetroPS2/"><img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub%20Pages-Live-5b3fd1?style=for-the-badge&logo=github"></a>
   <img alt="Status" src="https://img.shields.io/badge/Status-Alpha%20Foundation-f39c12?style=for-the-badge">
-  <img alt="ABI" src="https://img.shields.io/badge/Android-armeabi--v7a%20%7C%20arm64--v8a%20%7C%20x86--64-1f8f4e?style=for-the-badge">
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-1f8f4e?style=for-the-badge">
 </p>
 
-> **شفافية مهمة (Arabic):** مشروع RetroPS2 حالياً في مرحلة تأسيسية (ألفا) **وليس قادراً بعد على تشغيل ألعاب PS2 التجارية**. ما يعمل الآن هو الأساس الحقيقي (واجهة Android، استيراد BIOS/ISO والتحقق، جسر JNI، أساس الذاكرة، مفسر EE، loaders، تشخيصات الإقلاع). يتم بناء المشروع تدريجياً نحو توافق حقيقي مع ألعاب PS2 بعد اكتمال النواة.
+<p align="center">
+  <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=c%2B%2B&logoColor=white">
+  <img alt="Kotlin" src="https://img.shields.io/badge/Kotlin-Android-7F52FF?style=flat-square&logo=kotlin&logoColor=white">
+  <img alt="Android NDK" src="https://img.shields.io/badge/Android-NDK-3DDC84?style=flat-square&logo=android&logoColor=white">
+  <img alt="CMake" src="https://img.shields.io/badge/CMake-Build-064F8C?style=flat-square&logo=cmake&logoColor=white">
+  <img alt="ABI" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a%20%7C%20x86__64-444?style=flat-square">
+  <img alt="Platform" src="https://img.shields.io/badge/Platform-Android-2ea44f?style=flat-square&logo=android&logoColor=white">
+  <img alt="PRs Welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square">
+</p>
 
-## مراحل المشروع (Project Phases)
-
-يتم بناء RetroPS2 على مراحل مرقمة. يجب أن ينتج عن كل مرحلة كود قابل للاختبار قبل الانتقال للمرحلة التالية؛ ولا توجد إدعاءات زائفة بأن اللعبة "قابل للتشغيل".
-
-| المرحلة | التركيز | الحالة |
-|---------|---------|--------|
-| **المرحلة 0** | واجهة Android + جسر JNI + CI + صفحات GitHub | ✅ مكتملة |
-| **المرحلة 1** | الأساس: هيكل المشروع، واجهة Android، JNI، تدفقات استيراد BIOS/ISO | ✅ مكتملة |
-| **المرحلة 2** | أساس النواة: خريطة الذاكرة، مفسر EE، محمل ELF، استثناءات COP0، **مسار تشخيص الإقلاع**، INTC/المؤقتات، تسجيل MMIO، اختبارات المضيف | 🔄 جارية |
-| **المرحلة 3** | حلقة التشغيل + المجدول + المؤقتات/متحكم المقاطعة (تشغيل تجريبي لـ ELF المنزلي) | ⏳ معلقة |
-| **المرحلة 4** | الرسوميات: عرض برمجي + سطح Android؛ خلفية GLES2 | ⏳ معلقة |
-| **المرحلة 5** | كمال النظام: DMA/VIF/GIF/GS/SPU2/IOP، بطاقات الذاكرة/حالات الحفظ | ⏳ معلقة |
-| **المرحلة 6** | الأداء: تحسينات ARMv7/NEON + JIT (بعد صحة المفسر فقط) | ⏳ معلقة |
-
-التفاصيل لكل مرحلة: راجع **DEVELOPMENT_STATUS.md**.
-
-> **Transparency (English):** RetroPS2 is currently in an alpha foundation stage and **cannot run commercial PS2 games yet**. What works today is the real base (UI, BIOS/ISO import + validation, JNI bridge, memory/EE skeleton, loaders). The project is being built toward real PS2 game compatibility.
+<p align="center">
+  <a href="#-english">English</a> •
+  <a href="#-العربية">العربية</a> •
+  <a href="#-screenshots--صور">Screenshots</a> •
+  <a href="#-project-phases--مراحل-المشروع">Phases</a> •
+  <a href="#-build--البناء">Build</a>
+</p>
 
 ---
 
-## Screenshots (UI mockups / current app direction)
+> **⚠️ Transparency / شفافية**
+> 
+> **EN:** RetroPS2 is in an **alpha foundation** stage and **cannot run commercial PS2 games yet**. What exists today is real groundwork (UI, BIOS/ISO import + validation, JNI bridge, memory/EE skeleton, loaders, boot diagnostics). No fake compatibility claims.
+> 
+> **AR:** مشروع RetroPS2 حالياً في مرحلة **تأسيسية (Alpha)** و**لا يستطيع تشغيل ألعاب PS2 التجارية بعد**. ما يعمل الآن هو أساس حقيقي (واجهة Android، استيراد BIOS/ISO والتحقق، جسر JNI، خريطة الذاكرة، مفسر EE، loaders، تشخيصات الإقلاع). لا توجد ادعاءات توافق زائفة.
+
+---
+
+## 🇬🇧 English
+
+### What is RetroPS2?
+RetroPS2 is an independent PlayStation 2 emulator project built from scratch. The goal is to grow a real, testable emulator core step by step (correctness first), with an Android-first UI and JNI bridge.
+
+### What works right now (real)
+- **Android app UI**: Home / Games / BIOS / Settings / Controllers / Compatibility / About
+- **BIOS Manager**: SAF import, size/non-zero/region heuristic validation, active BIOS selection, rescan/remove (app copy only), persistent selection
+- **Game Library**: SAF ISO import, basic scan (serial like `SLUS_203.12`, region, size, title fallback), rescan/remove (app copy only), JSON persistence
+- **Native JNI bridge**: real calls (init/shutdown/version, BIOS/ISO info, renderer capability report, diagnostics controls)
+- **C++ core foundation**:
+  - Memory map (RAM/Scratchpad/BIOS, KSEG mirrors, R/W 8/16/32/64)
+  - EE interpreter subset with delay slots, basic COP0 exception entry/ERET, trace diagnostics
+  - ELF32 loader (PT_LOAD segments, BSS zeroing, entry point)
+  - BIOS/ISO validators
+  - Boot diagnostics path: load active BIOS + step EE subset from reset vector (`0xBFC00000`) with trace, CPU state, and MMIO top-access summary (`nativeGetBootDiagnosticReport`)
+- **Android diagnostics screen**: ELF load/step, BIOS diagnostic run, CPU state, trace, MMIO log, boot diagnostic report
+- **Persisted settings**: renderer/resolution/aspect/frame limit/vsync/audio sync
+- **Host tests (CTest)**: validators/memory/EE/ELF/interrupts/MMIO/boot diagnostics
+
+### What does NOT work yet (honest)
+- Booting/running commercial PS2 games
+- Full EE (R5900) / COP0/MMU/VU completeness
+- Full IOP, DMA, VIF, GIF, GS, SPU2, timers/interrupts/scheduler behavior
+- Real graphics rendering backend (software/GLES2/GLES3) and emulation loop
+- Audio output/sync, controller mapping, save states, memory cards
+- JIT (comes only after interpreter correctness)
+
+---
+
+## 🇸🇦 العربية
+
+### ما هو RetroPS2؟
+RetroPS2 هو مشروع محاكي PlayStation 2 مستقل يُبنى من الصفر. الهدف هو تطوير نواة محاكاة حقيقية وقابلة للاختبار خطوة بخطوة (الأولوية للصحة Correctness)، مع واجهة Android وجسر JNI.
+
+### ما الذي يعمل الآن (حقيقي)
+- **واجهة Android**: الرئيسية / الألعاب / BIOS / الإعدادات / المتحكمات / التوافق / حول
+- **مدير BIOS**: استيراد عبر SAF، تحقق (الحجم/غير صفري/علامات منطقة تقريبية)، اختيار BIOS نشط، إعادة مسح/حذف (نسخة التطبيق فقط)، حفظ الاختيار
+- **مكتبة الألعاب**: استيراد ISO عبر SAF، فحص أساسي (Serial مثل `SLUS_203.12`، المنطقة، الحجم، اسم احتياطي)، إعادة مسح/حذف (نسخة التطبيق فقط)، حفظ JSON
+- **جسر JNI حقيقي**: تهيئة/إيقاف/إصدار، معلومات BIOS/ISO، قدرات renderer، أدوات التشخيص
+- **أساس نواة C++**:
+  - خريطة الذاكرة (RAM/Scratchpad/BIOS، مرايا KSEG، قراءة/كتابة 8/16/32/64)
+  - مفسر EE (مجموعة فرعية) مع delay slots واستثناءات COP0 الأساسية وERET وتتبع
+  - محمل ELF32 (قطاعات PT_LOAD، تصفير BSS، نقطة الدخول)
+  - مدققات BIOS/ISO
+  - مسار تشخيص الإقلاع: تحميل BIOS النشط + تنفيذ خطوات EE من متجه reset (`0xBFC00000`) مع trace وحالة CPU وملخص أعلى وصول MMIO (`nativeGetBootDiagnosticReport`)
+- **شاشة تشخيص Android**: تحميل/تشغيل ELF، تشغيل تشخيص BIOS، حالة CPU، trace، سجل MMIO، تقرير تشخيص الإقلاع
+- **إعدادات محفوظة**: renderer/resolution/aspect/frame limit/vsync/audio sync
+- **اختبارات مضيف (CTest)**: مدققات/ذاكرة/EE/ELF/مقاطعات/MMIO/تشخيص الإقلاع
+
+### ما الذي لا يعمل بعد (بصراحة)
+- تشغيل ألعاب PS2 التجارية
+- اكتمال EE (R5900) / COP0/MMU/VU
+- اكتمال IOP, DMA, VIF, GIF, GS, SPU2, timers/interrupts/scheduler
+- واجهة عرض رسومي حقيقية (software/GLES2/GLES3) وحلقة تشغيل كاملة
+- الصوت/المزامنة، ربط المتحكم، save states، بطاقات الذاكرة
+- JIT (بعد صحة المفسر فقط)
+
+---
+
+## 📸 Screenshots / صور
 
 | Home | BIOS Manager | Game Library |
 |---|---|---|
 | ![Home UI](docs/assets/ui-home.svg) | ![BIOS Manager UI](docs/assets/ui-bios.svg) | ![Game Library UI](docs/assets/ui-games.svg) |
 
-> The images are project UI mockups included in the repo to document the interface direction. They are not proof of PS2 game compatibility.
-> Real Android screen captures and an animated UI tour are generated by the [Android Demo Capture workflow](https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android-demo.yml); its output is available as a workflow artifact.
+> These are UI mockups/direction assets in the repo (not proof of game compatibility). Real Android emulator captures can be produced by the [Android Demo Capture workflow](https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android-demo.yml).  
+> هذه صور توضيحية لواجهة المشروع (وليست دليلاً على تشغيل الألعاب). يمكن توليد لقطات Android حقيقية عبر Workflow الخاص بالعرض.
 
-## Download
-- **GitHub Pages (PS2-style):** https://mouadkennedy2001.github.io/RetroPS2/
-- **Actions (debug APK artifact):** https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android.yml
-- **Android emulator screenshots and GIF:** https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android-demo.yml
-- **Releases:** https://github.com/mouadkennedy2001/RetroPS2/releases
+---
 
-## What works right now (real)
-- Android app UI (Home / Games / BIOS / Settings / Controllers / Compatibility / About)
-- BIOS Manager:
-  - Import BIOS via SAF (user-provided file)
-  - Basic validation (size + non-zero + heuristic region/version markers)
-  - Select active BIOS / rescan / remove app copy
-  - Persistent selection
-- Game Library:
-  - Import ISO via SAF
-  - Basic scan (serial like `SLUS_203.12`, region, size, title fallback)
-  - Save/rescan/remove from library (does not delete user's original source file)
-- Native JNI bridge (real calls)
-- C++ foundation:
-  - Memory map base (RAM/Scratchpad/BIOS region, KSEG mirrors, R/W 8/16/32/64)
-  - EE interpreter subset with delay slots, basic COP0 exception entry/ERET, and trace diagnostics
-  - ELF32 loader (PT_LOAD segments, BSS zeroing, entry point) and diagnostic stepping path
-  - BIOS/ISO validators
-- Boot diagnostics path: load active BIOS, step EE subset from reset vector (0xBFC00000) with trace, CPU state, and MMIO top-access summary
-- Android diagnostics screen for ELF loading, EE stepping, CPU state, traces, and boot diagnostic report (MMIO top-access)
-- Persisted emulator settings for renderer, resolution, aspect ratio, frame limit, vsync, and audio sync
-- Host tests (CTest) for validators/memory/EE/ELF
+## 🧭 Project Phases / مراحل المشروع
 
-## What does NOT work yet (honest)
-- Booting/running commercial PS2 games (not implemented yet)
-- Full EE (R5900) instruction set / COP0/MMU/VU integration
-- IOP, DMA, VIF, GIF, GS, SPU2, timers/interrupts/scheduler full emulation
-- Real graphics rendering backend (software/GLES2/GLES3) and emulation loop
-- Audio output/sync
-- Controller mapping to PS2 pad, save states, memory cards
-- JIT (will come only after interpreter correctness)
+RetroPS2 is built in numbered stages. Each stage must ship testable code before moving on; no fake "playable" claims.  
+يتم بناء RetroPS2 على مراحل مرقمة. كل مرحلة يجب أن تنتج كوداً قابلاً للاختبار قبل الانتقال للتالية.
 
-## Legal
-- **No PS2 BIOS included** and no BIOS download/linking.
-- **No commercial games included**.
-- You must use legally obtained BIOS and game dumps.
+| Stage / المرحلة | Focus / التركيز | Status / الحالة |
+|---|---|---|
+| **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
+| **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
+| **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC/timers, MMIO logging, host tests | 🔄 In progress (code-complete, pending real BIOS/device validation) / جارية (اكتملت برمجياً، بانتظار اختبار BIOS حقيقي على جهاز) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | ⏳ Planned / مخطط |
+| **4** | Graphics: software framebuffer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
+| **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
+| **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
 
-## Build
+Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md)
 
-### Android (Debug APK)
-Requirements: Android SDK + NDK + CMake + JDK 17. The Gradle wrapper downloads the pinned Gradle version.
+---
 
-```bash
-cd android
-./gradlew :app:assembleDebug
-```
+## 🗺️ Roadmap (short)
 
-On Windows PowerShell, run `.\gradlew.bat :app:assembleDebug` from the `android` directory.
-
-APK output:
-`android/app/build/outputs/apk/debug/app-debug.apk`
-
-### Host tests
-```bash
-cmake -S . -B build_host -DBUILD_TESTING=ON
-cmake --build build_host -j
-ctest --test-dir build_host --output-on-failure
-```
-
-## Project structure
-```text
-RetroPS2/
-  android/      # Kotlin app + JNI bridge
-  core/         # EE/IOP/VU/GS/SPU2/DMA/... (foundation/stubs)
-  bios/         # BIOS validation
-  loader/       # ISO/ELF loaders
-  graphics/     # software/opengles/common (planned)
-  audio/        # audio backend (planned)
-  tests/        # host tests
-  docs/         # GitHub Pages + assets
-```
-
-## Project Phases
-
-RetroPS2 is built in numbered stages. Each stage must ship testable code before moving on; no fake "playable" claims are made.
-
-| Stage | Focus | Status |
-|-------|-------|--------|
-| **0** | Android UI shell + JNI bridge + CI + Pages | Done |
-| **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | Done |
-| **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC timers/interrupts, MMIO logging, host tests | In progress |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | Pending |
-| **4** | Graphics: software renderer + Android surface; GLES2 backend | Pending |
-| **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | Pending |
-| **6** | Performance: ARMv7/NEON optimizations + JIT (only after interpreter correctness) | Pending |
-
-Per-stage checklists: see **DEVELOPMENT_STATUS.md**.
-
-## Roadmap (short)
 - [x] Project skeleton + Android UI + JNI + BIOS/ISO import flows
 - [x] Memory map foundation + EE interpreter skeleton
 - [x] ELF32 loader + basic tests
@@ -146,15 +143,85 @@ Per-stage checklists: see **DEVELOPMENT_STATUS.md**.
 - [x] Active-BIOS load + EE stepping diagnostics path (Emulator/NativeBridge/Diagnostics)
 - [x] Simplified INTC + EE timers + EE interrupt delivery with host tests
 - [x] Boot diagnostics path: MMIO top-access summary + CPU state tracing from reset vector
-- [ ] Complete BIOS boot path + execution loop diagnostics (validate on real BIOS image)
+- [x] Boot diagnostic report wired to Android Diagnostics + host test
+- [ ] Validate BIOS diagnostics path on a real BIOS image (user-supplied) + Android device
+- [ ] Complete BIOS boot path + execution loop diagnostics
 - [ ] ELF homebrew bring-up (diagnostic milestone)
 - [ ] GS software renderer + frame presentation
-- [ ] Timers/interrupts/DMA/VIF/GIF/SPU2/IOP (simplified INTC + EE timer model started)
+- [ ] Timers/interrupts/DMA/VIF/GIF/SPU2/IOP
 - [ ] Save states / memory cards / controller mapping
 - [ ] ARMv7 optimizations + JIT (after correctness)
 
-## Contributing
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+---
+
+## 🛠️ Build / البناء
+
+### Android (Debug APK)
+Requirements: Android SDK + NDK + CMake + JDK 17.
+
+```bash
+cd android
+./gradlew :app:assembleDebug
+```
+
+Windows PowerShell:
+```powershell
+cd android
+.\gradlew.bat :app:assembleDebug
+```
+
+APK output: `android/app/build/outputs/apk/debug/app-debug.apk`
+
+### Host tests (CMake + C++ compiler)
+```bash
+cmake -S . -B build_host -DBUILD_TESTING=ON
+cmake --build build_host -j
+ctest --test-dir build_host --output-on-failure
+```
+
+---
+
+## 📁 Project Structure / هيكل المشروع
+
+```text
+RetroPS2/
+  android/      # Kotlin app + JNI bridge
+  core/         # EE/IOP/VU/GS/SPU2/DMA/scheduler/memory/system (foundation/stubs)
+  bios/         # BIOS validation
+  loader/       # ISO/ELF loaders
+  graphics/     # software/opengles/common (planned)
+  audio/        # audio backend (planned)
+  input/        # input (planned)
+  save/         # save states/memcards (planned)
+  jit/          # JIT (planned, after correctness)
+  tests/        # host tests
+  docs/         # GitHub Pages + assets
+  .github/      # CI workflows
+```
+
+---
+
+## 🔒 Legal / قانوني
+- **No PS2 BIOS included** and no BIOS download/linking.
+- **No commercial games included**.
+- You must use legally obtained BIOS and game dumps.
+- لا يتم تضمين BIOS أو ألعاب تجارية، ويجب استخدام ملفات قانونية يملكها المستخدم.
+
+---
+
+## 🤝 Contributing / المساهمة
+See [CONTRIBUTING.md](CONTRIBUTING.md).  
+PRs are welcome for small, testable, honest improvements.
+
+**Suggested GitHub topics/tags (for repo discoverability):**  
+`playstation2` `ps2` `emulator` `android` `android-ndk` `kotlin` `cpp` `cmake` `jni` `retro-gaming` `homebrew` `emulation` `mips` `r5900` `arm64` `armv7`
+
+---
+
+## 📚 Docs
+- [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — detailed status / الحالة التفصيلية
+- [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules / قواعد المساهمة
+- [docs/index.html](docs/index.html) — GitHub Pages
 
 ## License
-MIT (see [LICENSE](LICENSE)).
+MIT — see [LICENSE](LICENSE).
