@@ -84,15 +84,12 @@ class DiagnosticsActivity : AppCompatActivity() {
                 append("lastError=${safe { NativeBridge.nativeGetLastError() }}")
                 return@btn
             }
-            try { NativeBridge.nativeSetMmioLogging(true) } catch (ignored: Throwable) {}
-            val done = try { NativeBridge.nativeRunEEUntilError(50000) } catch (e: Throwable) {
+            val report = try { NativeBridge.nativeRunBiosDiagnosticAndReport(50000, 24) } catch (e: Throwable) {
                 append("run error: ${e.message}"); return@btn
             }
-            append("bios run(50000) => executed=$done")
-            append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable")
-            append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable")
+            append("=== BIOS diagnostic report ===")
+            append(report)
             append(safe { NativeBridge.nativeGetTrace(16) } ?: "trace unavailable")
-            append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")
         })
         layout.addView(btn("Show CPU state") { append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable") })
         layout.addView(btn("Show trace (last 32)") { append(safe { NativeBridge.nativeGetTrace(32) } ?: "trace unavailable") })

@@ -255,6 +255,12 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetBootDiagnostic
     return env->NewStringUTF(g_emulator.bootDiagnosticReport(n).c_str());
 }
 
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeRunBiosDiagnosticAndReport(JNIEnv* env, jobject, jint maxSteps, jint maxMmioItems) {
+    int steps = (maxSteps > 0) ? static_cast<int>(maxSteps) : 50000;
+    size_t n = (maxMmioItems > 0) ? static_cast<size_t>(maxMmioItems) : 16;
+    return env->NewStringUTF(g_emulator.runBiosDiagnosticAndReport(steps, n, 4096).c_str());
+}
+
 JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetMmioLogging(JNIEnv*, jobject, jboolean enabled) {
     g_emulator.setMmioLogging(enabled == JNI_TRUE);
     g_emulator.clearMmioLog();

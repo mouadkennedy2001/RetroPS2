@@ -100,6 +100,8 @@ public:
     void clearMmioLog() { memory_.clearMmioLog(); }
     std::string mmioLogText(size_t maxItems = 64) const;
     std::string bootDiagnosticReport(size_t maxMmioItems = 16) const;
+    // Convenience for BIOS bring-up: enables MMIO logging, clears old log, runs, returns report.
+    std::string runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096);
 
     EmulatorStatus status() const;
 

@@ -52,6 +52,7 @@ object NativeBridge {
     external fun nativeRunEEUntilError(maxSteps: Int): Int
     external fun nativeGetRunSummary(): String
     external fun nativeGetBootDiagnosticReport(maxMmioItems: Int): String
+    external fun nativeRunBiosDiagnosticAndReport(maxSteps: Int, maxMmioItems: Int): String
     external fun nativeSetMmioLogging(enabled: Boolean)
     external fun nativeGetMmioLog(maxItems: Int): String
     external fun nativeGetLastError(): String

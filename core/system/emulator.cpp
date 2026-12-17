@@ -389,6 +389,13 @@ std::string Emulator::bootDiagnosticReport(size_t maxMmioItems) const {
     return out;
 }
 
+std::string Emulator::runBiosDiagnosticAndReport(int maxSteps, size_t maxMmioItems, int traceEvery) {
+    setMmioLogging(true);
+    clearMmioLog();
+    (void)runEEDiagnostic(maxSteps, traceEvery);
+    return bootDiagnosticReport(maxMmioItems);
+}
+
 std::string Emulator::mmioLogText(size_t maxItems) const {
     const auto& log = memory_.mmioLog();
     std::string out;

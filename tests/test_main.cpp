@@ -810,6 +810,21 @@ static void test_emulator_boot_diagnostic_report() {
     CHECK(report.find("mmio_count=") != std::string::npos, "boot diagnostic report contains mmio count");
     CHECK(report.find("mmio_top:") != std::string::npos, "boot diagnostic report contains mmio_top");
     CHECK(report.find("INTC_STAT") != std::string::npos, "boot diagnostic report names INTC_STAT");
+
+    // Convenience wrapper should run + return report in one call.
+    retrops2::system::Emulator emu2;
+    CHECK(emu2.init() && emu2.loadElf(path) == false, "boot diagnostic wrapper missing ELF fails cleanly");
+    {
+        std::ofstream f(path, std::ios::binary);
+        f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size());
+    }
+    retrops2::system::Emulator emu3;
+    CHECK(emu3.init() && emu3.loadElf(path), "emulator loads ELF for diagnostic wrapper");
+    std::remove(path);
+    std::string report2 = emu3.runBiosDiagnosticAndReport(120, 8, 64);
+    CHECK(report2.find("steps=") != std::string::npos, "wrapper report contains run summary");
+    CHECK(report2.find("pc=0x") != std::string::npos, "wrapper report contains cpu state");
+    CHECK(report2.find("mmio_top:") != std::string::npos, "wrapper report contains mmio top");
 }
 
 
