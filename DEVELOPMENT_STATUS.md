@@ -26,7 +26,7 @@
 | **0** | Skeleton & UI shell + JNI bridge + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, boot diagnostics path, INTC timers/interrupts, MMIO logging, host tests | 🔄 In progress / جارية (برمجياً شبه مكتملة؛ المتبقي تحقق BIOS حقيقي على جهاز) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress / جارية (بداية) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers + breakpoints + reproducible ELF sample) / جارية (تشخيصات: أغلفة تقارير + نقاط توقف + عيّنة ELF قابلة للتكرار) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -75,9 +75,10 @@
 - [x] Long-run trace controls: `clearTrace()`, `traceEntryCount()`, `traceDroppedCount()`, `traceText()` + JNI/NativeBridge + Android "Clear trace" button + host test.
 - [x] EE cycle budget: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + `runSummaryText()` + JNI/NativeBridge + Android Diagnostics button + host test.
 - [x] Multiple EE breakpoints: `addBreakpoint/removeBreakpoint/clearBreakpoint/breakpointsText()` + JNI/NativeBridge + Android Diagnostics buttons + host test.
+- [x] Reproducible ELF diagnostic sample: `scripts/make_diagnostic_elf.py` + `retrops2_elf_diagnostics_cli` + host test + bilingual [docs/ELF_DIAGNOSTICS.md](docs/ELF_DIAGNOSTICS.md).
 - [ ] Complete EE execution loop + scheduler integration.
 - [ ] Full timer prescalers/accurate modes, MMIO register access coverage, more interrupt sources.
-- [ ] ELF homebrew diagnostic run (not commercial games).
+- [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games).
 - [ ] Better trace/log controls for long BIOS runs.
 
 ### Stage 4 — Graphics/audio/input (Planned / مخطط)

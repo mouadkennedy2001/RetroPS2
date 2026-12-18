@@ -1040,6 +1040,37 @@ static void test_emulator_trace_controls() {
     CHECK(emu.lastTrace(4).empty(), "lastTrace empty after clear");
 }
 
+static void test_emulator_diagnostic_elf_sample() {
+    // Mirrors scripts/make_diagnostic_elf.py: v0=42 then poll INTC_STAT in a loop.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,24); write_u32le(elf,ph+20,24);
+    write_u32le(elf,0x80,0x2402002A); // ADDIU v0,zero,42
+    write_u32le(elf,0x84,0x3C011000); // LUI r1,0x1000
+    write_u32le(elf,0x88,0x3421F000); // ORI r1,r1,0xF000
+    write_u32le(elf,0x8C,0x8C230000); // LW r3,0(r1) (keep v0=42)
+    write_u32le(elf,0x90,0x1000FFFE); // BEQ r0,r0,-2 -> 0x8C (LW)
+    write_u32le(elf,0x94,0x00000000); // NOP delay slot
+    const char* path = "tmp_diag_sample.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "diagnostic sample ELF init");
+    std::string report = emu.runElfDiagnosticAndReport(path, 200, 8, 4096);
+    std::remove(path);
+    CHECK(report.find("steps=200") != std::string::npos, "diagnostic sample report has run summary");
+    CHECK(report.find("pc=0x") != std::string::npos, "diagnostic sample report has CPU state");
+    CHECK(report.find("INTC_STAT") != std::string::npos, "diagnostic sample report names polled MMIO");
+    CHECK(emu.eeReg(2) == 42u, "diagnostic sample sets v0=42");
+    CHECK(emu.status().state != retrops2::system::EmulatorState::Error, "diagnostic sample stays out of Error");
+}
+
 static void test_emulator_boot_diagnostic_report() {
     // ELF that reads INTC_STAT (MMIO) in a loop to generate mmio log entries.
     std::vector<uint8_t> elf(0x100, 0);
@@ -1132,6 +1163,7 @@ int main() {
     test_emulator_breakpoint_stops_run();
     test_emulator_multiple_breakpoints();
     test_emulator_elf_diagnostic_report_wrapper();
+    test_emulator_diagnostic_elf_sample();
     test_emulator_elf_report_stop_on_exception();
     test_emulator_cycle_budget();
     test_emulator_trace_controls();

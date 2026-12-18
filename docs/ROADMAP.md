@@ -80,12 +80,13 @@
 - Long-run trace controls: clear/drop counters + unified `traceText()` + JNI/NativeBridge + Android button + host test
 - EE cycle budget: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + JNI/NativeBridge + Android button + host test
 - Multiple EE breakpoints (add/remove/list) + JNI/NativeBridge + Android buttons + host test
+- Reproducible ELF diagnostic sample + host CLI + host test (see [ELF_DIAGNOSTICS.md](ELF_DIAGNOSTICS.md))
 
 **EN (remaining)**
 - More complete EE execution loop integration (cycle budget is available, full scheduler alignment is not)
 - Scheduler/timer accuracy improvements (prescalers/modes)
 - Broader MMIO register coverage
-- ELF homebrew diagnostic runs (not commercial games)
+- Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games)
 - Long-run trace filtering/export controls (basic clear/drop counters are in place)
 
 **AR (منجز حتى الآن)**
@@ -97,12 +98,13 @@
 - أدوات تتبع للتشغيلات الطويلة: مسح + عدّاد إسقاط + `traceText()` موحّد + JNI/NativeBridge + زر Android + اختبار مضيف
 - ميزانية دورات EE: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + JNI/NativeBridge + زر Android + اختبار مضيف
 - نقاط توقف EE متعددة (إضافة/إزالة/عرض) + JNI/NativeBridge + أزرار Android + اختبار مضيف
+- عيّنة ELF تشخيصية قابلة للتكرار + CLI مضيف + اختبار مضيف (انظر [ELF_DIAGNOSTICS.md](ELF_DIAGNOSTICS.md))
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE (ميزانية الدورات متوفرة، لكن المحاذاة الكاملة للمجدول لم تكتمل)
 - تحسين دقة المجدول/المؤقتات (prescalers/modes)
 - تغطية أوسع لسجلات MMIO
-- تشغيل تشخيصي لـ ELF homebrew (وليس ألعاب تجارية)
+- تغطية أوسع لـ homebrew تتجاوز العيّنة التشخيصية الصغيرة (وليس ألعاب تجارية)
 - تصفية/تصدير trace/log للتشغيل الطويل (المسح وعدّاد الإسقاط الأساسي متوفران)
 
 ---
