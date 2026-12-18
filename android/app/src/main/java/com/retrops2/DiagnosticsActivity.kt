@@ -164,6 +164,8 @@ class DiagnosticsActivity : AppCompatActivity() {
             catch (e: Throwable) { append("MMIO logging error: ${e.message}") }
         })
         layout.addView(btn("Show MMIO log (last 64)") { append(safe { NativeBridge.nativeGetMmioLog(64) } ?: "mmio log unavailable") })
+        layout.addView(btn("Show MMIO statistics") { append(safe { NativeBridge.nativeGetMmioStatistics() } ?: "mmio statistics unavailable") })
+        layout.addView(btn("Show known MMIO only (last 64)") { append(safe { NativeBridge.nativeGetKnownMmioLog(64) } ?: "known mmio log unavailable") })
         layout.addView(btn("Show last error") { append("lastError=${safe { NativeBridge.nativeGetLastError() }}") })
         layout.addView(out)
 

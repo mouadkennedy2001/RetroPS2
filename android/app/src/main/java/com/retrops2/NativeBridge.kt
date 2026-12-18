@@ -64,6 +64,8 @@ object NativeBridge {
     external fun nativeGetBreakpoints(): String
     external fun nativeClearBreakpoint()
     external fun nativeGetMmioLog(maxItems: Int): String
+    external fun nativeGetMmioStatistics(): String
+    external fun nativeGetKnownMmioLog(maxItems: Int): String
     external fun nativeGetLastError(): String
     external fun nativeGetCpuState(): String
     external fun nativeGetTrace(maxItems: Int): String

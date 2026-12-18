@@ -642,6 +642,54 @@ static void test_emulator_mmio_log_names() {
     CHECK(log2.find("DMA1_CHCR") != std::string::npos, "MMIO log includes DMA channel name");
 }
 
+static void test_emulator_known_mmio_filter() {
+    // One known MMIO read (INTC_STAT) and one unknown/unmapped read (0xDEADBEEF).
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,28); write_u32le(elf,ph+20,28);
+    write_u32le(elf,0x80,0x3C011000); // LUI r1,0x1000
+    write_u32le(elf,0x84,0x3421F000); // ORI r1,r1,0xF000 -> 0x1000F000
+    write_u32le(elf,0x88,0x8C230000); // LW r3,0(r1)  -> known INTC_STAT
+    write_u32le(elf,0x8C,0x3C02DEAD); // LUI r2,0xDEAD
+    write_u32le(elf,0x90,0x3442BEEF); // ORI r2,r2,0xBEEF -> 0xDEADBEEF
+    write_u32le(elf,0x94,0x8C440000); // LW r4,0(r2)  -> unknown MMIO
+    write_u32le(elf,0x98,0x00000000); // NOP
+    const char* path = "tmp_mmio_filter.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "known-MMIO filter emulator init");
+    emu.setMmioLogging(true);
+    emu.clearMmioLog();
+    CHECK(emu.loadElf(path), "known-MMIO filter ELF loads");
+    std::remove(path);
+    emu.stepEE(6);
+
+    CHECK(emu.mmioAccessCount() == 2, "known/unknown MMIO accesses both recorded");
+    CHECK(emu.mmioUnknownCount() == 1, "unknown MMIO access counted separately");
+    std::string stats = emu.mmioStatisticsText();
+    CHECK(stats.find("mmio_count=2") != std::string::npos, "MMIO stats report total count");
+    CHECK(stats.find("known=1") != std::string::npos, "MMIO stats report known count");
+    CHECK(stats.find("unknown=1") != std::string::npos, "MMIO stats report unknown count");
+
+    std::string all = emu.mmioLogText(16);
+    CHECK(all.find("mmio_count=2 dropped=0") != std::string::npos, "default MMIO log header unchanged");
+    CHECK(all.find("INTC_STAT") != std::string::npos, "default MMIO log includes known register");
+    CHECK(all.find("0xDEADBEEF") != std::string::npos, "default MMIO log includes unknown address");
+
+    std::string known = emu.mmioLogText(16, true);
+    CHECK(known.find("known=1") != std::string::npos, "known-only log header reports known count");
+    CHECK(known.find("INTC_STAT") != std::string::npos, "known-only log keeps named access");
+    CHECK(known.find("DEADBEEF") == std::string::npos, "known-only log hides unknown access");
+    CHECK(known.find("mmio_top:") != std::string::npos, "known-only log keeps top summary");
+}
+
 static void test_emulator_sif_dmac_mmio_stub() {
     std::vector<uint8_t> elf(0x100, 0);
     elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
@@ -1154,6 +1202,7 @@ int main() {
     test_memory_intc_mmio_handler();
     test_timer_mmio_regs();
     test_emulator_mmio_log_names();
+    test_emulator_known_mmio_filter();
     test_emulator_mmio_top_summary();
     test_emulator_sif_dmac_mmio_stub();
     test_emulator_intc_mmio_wired();

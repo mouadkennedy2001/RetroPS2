@@ -118,7 +118,11 @@ public:
     // MMIO/unmapped access diagnostics (for BIOS boot-path bring-up).
     void setMmioLogging(bool enabled) { memory_.setMmioLogging(enabled); }
     void clearMmioLog() { memory_.clearMmioLog(); }
-    std::string mmioLogText(size_t maxItems = 64) const;
+    size_t mmioAccessCount() const { return memory_.mmioLog().size(); }
+    size_t mmioUnknownCount() const;
+    // knownOnly=true hides unknown/unmapped accesses from the top summary and detail lines.
+    std::string mmioLogText(size_t maxItems = 64, bool knownOnly = false) const;
+    std::string mmioStatisticsText() const;
     std::string bootDiagnosticReport(size_t maxMmioItems = 16) const;
     // Convenience for boot/ELF bring-up: enables MMIO logging, clears old log, runs, returns report.
     std::string runDiagnosticAndReport(int maxSteps, size_t maxMmioItems = 16, int traceEvery = 4096, bool stopOnException = false, uint64_t maxCycles = 0);

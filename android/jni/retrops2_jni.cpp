@@ -317,6 +317,15 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetMmioLog(JNIEnv
     return env->NewStringUTF(g_emulator.mmioLogText((size_t)maxItems).c_str());
 }
 
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetMmioStatistics(JNIEnv* env, jobject) {
+    return env->NewStringUTF(g_emulator.mmioStatisticsText().c_str());
+}
+
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetKnownMmioLog(JNIEnv* env, jobject, jint maxItems) {
+    size_t n = (maxItems > 0) ? static_cast<size_t>(maxItems) : 64;
+    return env->NewStringUTF(g_emulator.mmioLogText(n, true).c_str());
+}
+
 JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetLastError(JNIEnv* env, jobject) {
     const auto& st = g_emulator.status();
     std::string msg = st.lastError.empty() ? g_lastError : st.lastError;

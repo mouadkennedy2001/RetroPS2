@@ -495,21 +495,50 @@ std::string Emulator::runElfDiagnosticAndReport(const std::string& path, int max
     return runDiagnosticAndReport(maxSteps, maxMmioItems, traceEvery, stopOnException, maxCycles);
 }
 
-std::string Emulator::mmioLogText(size_t maxItems) const {
+size_t Emulator::mmioUnknownCount() const {
     const auto& log = memory_.mmioLog();
+    return static_cast<size_t>(std::count_if(log.begin(), log.end(), [](const auto& a){ return !a.known; }));
+}
+
+std::string Emulator::mmioStatisticsText() const {
+    const size_t total = memory_.mmioLog().size();
+    const size_t unknown = mmioUnknownCount();
+    char line[200];
+    std::snprintf(line, sizeof(line), "mmio_count=%u known=%u unknown=%u dropped=%u\n",
+        (unsigned)total, (unsigned)(total - unknown), (unsigned)unknown, (unsigned)memory_.mmioLogDropped());
+    return std::string(line);
+}
+
+std::string Emulator::mmioLogText(size_t maxItems, bool knownOnly) const {
+    const auto& log = memory_.mmioLog();
+    std::vector<const retrops2::memory::MmioAccess*> filtered;
+    filtered.reserve(log.size());
+    for (const auto& a : log) {
+        if (!knownOnly || a.known) filtered.push_back(&a);
+    }
+
     std::string out;
     char line[200];
-    const size_t total = log.size();
-    const size_t start = (total > maxItems) ? (total - maxItems) : 0;
-    std::snprintf(line, sizeof(line), "mmio_count=%u dropped=%u\n", (unsigned)total, (unsigned)memory_.mmioLogDropped());
+    if (knownOnly) {
+        const size_t detailShown = filtered.size() < maxItems ? filtered.size() : maxItems;
+        std::snprintf(line, sizeof(line), "mmio_count=%u known=%u shown=%u dropped=%u\n",
+            (unsigned)log.size(), (unsigned)filtered.size(), (unsigned)detailShown, (unsigned)memory_.mmioLogDropped());
+    } else {
+        std::snprintf(line, sizeof(line), "mmio_count=%u dropped=%u\n",
+            (unsigned)log.size(), (unsigned)memory_.mmioLogDropped());
+    }
     out += line;
+
+    const size_t total = filtered.size();
+    const size_t start = (total > maxItems) ? (total - maxItems) : 0;
 
     // Top accessed MMIO addresses (helps identify BIOS polling loops).
     struct TopKey { uint32_t addr; bool write; };
     struct TopVal { uint32_t count; std::string name; };
     std::vector<std::pair<TopKey, TopVal>> tops;
     // small N log; linear scan is fine.
-    for (const auto& a : log) {
+    for (const auto* ptr : filtered) {
+        const auto& a = *ptr;
         bool found = false;
         for (auto& kv : tops) {
             if (kv.first.addr == a.address && kv.first.write == a.write) {
@@ -539,7 +568,7 @@ std::string Emulator::mmioLogText(size_t maxItems) const {
     }
 
     for (size_t i = start; i < total; ++i) {
-        const auto& a = log[i];
+        const auto& a = *filtered[i];
         const char* name = mmioName(a.address);
         if (name) {
             std::snprintf(line, sizeof(line), "%s %s pc=0x%08X addr=0x%08X (%s) size=%u value=0x%08X\n",
@@ -554,7 +583,9 @@ std::string Emulator::mmioLogText(size_t maxItems) const {
         }
         out += line;
     }
-    if (total == 0) out += "(no unmapped/MMIO accesses recorded)\n";
+    if (total == 0) {
+        out += knownOnly ? "(no known MMIO accesses recorded)\n" : "(no unmapped/MMIO accesses recorded)\n";
+    }
     return out;
 }
 
