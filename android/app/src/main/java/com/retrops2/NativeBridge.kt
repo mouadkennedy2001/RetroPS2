@@ -58,6 +58,10 @@ object NativeBridge {
     external fun nativeRunElfDiagnosticAndReport(path: String, maxSteps: Int, maxMmioItems: Int, stopOnException: Boolean): String
     external fun nativeSetMmioLogging(enabled: Boolean)
     external fun nativeSetBreakpoint(pc: Int)
+    external fun nativeAddBreakpoint(pc: Int)
+    external fun nativeRemoveBreakpoint(pc: Int): Boolean
+    external fun nativeBreakpointCount(): Int
+    external fun nativeGetBreakpoints(): String
     external fun nativeClearBreakpoint()
     external fun nativeGetMmioLog(maxItems: Int): String
     external fun nativeGetLastError(): String

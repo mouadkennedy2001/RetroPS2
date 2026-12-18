@@ -124,18 +124,35 @@ class DiagnosticsActivity : AppCompatActivity() {
         layout.addView(btn("Show boot diagnostic report (MMIO top 24)") {
             append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")
         })
-        layout.addView(btn("Set breakpoint = current PC") {
+        layout.addView(btn("Set breakpoint = current PC (replace list)") {
+            val pc = currentPc()
+            if (pc == null) { append("Cannot read PC from CPU state"); return@btn }
             try {
-                val pcText = safe { NativeBridge.nativeGetCpuState() } ?: ""
-                val m = Regex("pc=0x([0-9A-Fa-f]+)").find(pcText)
-                if (m == null) { append("Cannot read PC from CPU state"); return@btn }
-                val pc = m.groupValues[1].toLong(16).toInt()
                 NativeBridge.nativeSetBreakpoint(pc)
-                append("Breakpoint set at 0x${m.groupValues[1].uppercase()}")
+                append("Breakpoints replaced with 0x${pc.toUInt().toString(16).uppercase()}")
             } catch (e: Throwable) { append("set breakpoint error: ${e.message}") }
         })
+        layout.addView(btn("Add breakpoint = current PC") {
+            val pc = currentPc()
+            if (pc == null) { append("Cannot read PC from CPU state"); return@btn }
+            try {
+                NativeBridge.nativeAddBreakpoint(pc)
+                append("Added breakpoint 0x${pc.toUInt().toString(16).uppercase()}")
+            } catch (e: Throwable) { append("add breakpoint error: ${e.message}") }
+        })
+        layout.addView(btn("Remove breakpoint = current PC") {
+            val pc = currentPc()
+            if (pc == null) { append("Cannot read PC from CPU state"); return@btn }
+            try {
+                val removed = NativeBridge.nativeRemoveBreakpoint(pc)
+                append("Removed breakpoint at current PC=$removed")
+            } catch (e: Throwable) { append("remove breakpoint error: ${e.message}") }
+        })
+        layout.addView(btn("Show breakpoints") {
+            append(safe { NativeBridge.nativeGetBreakpoints() } ?: "breakpoints unavailable")
+        })
         layout.addView(btn("Clear breakpoint") {
-            try { NativeBridge.nativeClearBreakpoint(); append("Breakpoint cleared.") }
+            try { NativeBridge.nativeClearBreakpoint(); append("All breakpoints cleared.") }
             catch (e: Throwable) { append("clear breakpoint error: ${e.message}") }
         })
         layout.addView(btn("Enable MMIO logging (clear)") {
@@ -161,6 +178,12 @@ class DiagnosticsActivity : AppCompatActivity() {
     private fun step(n: Int) {
         val done = try { NativeBridge.nativeStepEE(n) } catch (e: Throwable) { append("step error: ${e.message}"); return }
         append("step($n) => executed=$done lastError=${safe { NativeBridge.nativeGetLastError() }}")
+    }
+
+    private fun currentPc(): Int? {
+        val text = safe { NativeBridge.nativeGetCpuState() } ?: return null
+        val match = Regex("pc=0x([0-9A-Fa-f]+)").find(text) ?: return null
+        return try { match.groupValues[1].toLong(16).toInt() } catch (e: NumberFormatException) { null }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

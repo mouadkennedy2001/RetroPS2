@@ -74,6 +74,7 @@
 - [x] Stop-on-exception param on report wrappers (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + Android Diagnostics button + host test.
 - [x] Long-run trace controls: `clearTrace()`, `traceEntryCount()`, `traceDroppedCount()`, `traceText()` + JNI/NativeBridge + Android "Clear trace" button + host test.
 - [x] EE cycle budget: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + `runSummaryText()` + JNI/NativeBridge + Android Diagnostics button + host test.
+- [x] Multiple EE breakpoints: `addBreakpoint/removeBreakpoint/clearBreakpoint/breakpointsText()` + JNI/NativeBridge + Android Diagnostics buttons + host test.
 - [ ] Complete EE execution loop + scheduler integration.
 - [ ] Full timer prescalers/accurate modes, MMIO register access coverage, more interrupt sources.
 - [ ] ELF homebrew diagnostic run (not commercial games).

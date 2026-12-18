@@ -76,10 +76,16 @@ public:
     RunSummary runEEDiagnostic(int maxSteps, int traceEvery = 4096, bool stopOnException = false, uint64_t maxCycles = 0);
 
     // Debug/bring-up helpers (Stage 3 diagnostics).
-    void setBreakpoint(uint32_t pc) { breakpointEnabled_ = true; breakpointPc_ = pc; }
-    void clearBreakpoint() { breakpointEnabled_ = false; }
-    bool hasBreakpoint() const { return breakpointEnabled_; }
-    uint32_t breakpointPc() const { return breakpointPc_; }
+    // setBreakpoint() replaces the list with a single PC (legacy convenience).
+    void setBreakpoint(uint32_t pc);
+    void addBreakpoint(uint32_t pc);
+    bool removeBreakpoint(uint32_t pc);
+    void clearBreakpoint();
+    bool hasBreakpoint() const { return !breakpoints_.empty(); }
+    uint32_t breakpointPc() const; // first breakpoint, or 0 when none
+    size_t breakpointCount() const { return breakpoints_.size(); }
+    std::vector<uint32_t> breakpoints() const { return breakpoints_; }
+    std::string breakpointsText() const;
 
     // Load an ELF (homebrew diagnostic path) and set PC to entry.
     bool loadElf(const std::string& path);
@@ -135,8 +141,7 @@ private:
     size_t traceDropped_ = 0;
     RunSummary lastRun_{};
     std::unique_ptr<retrops2::memory::IMmioHandler> intcMmio_;
-    bool breakpointEnabled_ = false;
-    uint32_t breakpointPc_ = 0;
+    std::vector<uint32_t> breakpoints_;
 };
 
 } // namespace retrops2::system

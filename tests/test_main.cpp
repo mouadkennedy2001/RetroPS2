@@ -863,6 +863,52 @@ static void test_emulator_breakpoint_stops_run() {
     CHECK(emu.eeReg(1) == 1 && emu.eeReg(2) == 2 && emu.eeReg(3) == 0, "instructions before breakpoint executed only");
 }
 
+static void test_emulator_multiple_breakpoints() {
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,16); write_u32le(elf,ph+20,16);
+    write_u32le(elf,0x80,0x24010001); // r1=1
+    write_u32le(elf,0x84,0x24020002); // r2=2
+    write_u32le(elf,0x88,0x24030003); // r3=3
+    write_u32le(elf,0x8C,0x24040004); // r4=4
+    const char* path = "tmp_multi_bp.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "multi-breakpoint ELF loads");
+    emu.addBreakpoint(0x00100004u);
+    emu.addBreakpoint(0x00100008u);
+    emu.addBreakpoint(0x00100004u); // duplicate ignored
+    CHECK(emu.breakpointCount() == 2, "addBreakpoint ignores duplicates");
+    CHECK(emu.breakpointPc() == 0x00100004u, "breakpointPc returns first entry");
+    CHECK(emu.breakpointsText().find("bp=0x00100008") != std::string::npos, "breakpointsText lists all PCs");
+
+    auto s1 = emu.runEEDiagnostic(100, 16);
+    CHECK(s1.stopReason == "breakpoint hit" && s1.stepsExecuted == 1, "first run stops at lowest breakpoint");
+    CHECK(emu.eePc() == 0x00100004u, "PC held at first breakpoint");
+
+    CHECK(emu.removeBreakpoint(0x00100004u), "removeBreakpoint removes existing entry");
+    CHECK(!emu.removeBreakpoint(0x001000DEADu), "removeBreakpoint reports missing entry");
+    CHECK(emu.breakpointCount() == 1, "one breakpoint remains");
+
+    CHECK(emu.loadElf(path), "multi-breakpoint ELF reloads for second run");
+    auto s2 = emu.runEEDiagnostic(100, 16);
+    CHECK(s2.stopReason == "breakpoint hit" && s2.stepsExecuted == 2, "second run stops at remaining breakpoint");
+    CHECK(emu.eePc() == 0x00100008u, "PC held at second breakpoint");
+
+    emu.setBreakpoint(0x0010000Cu);
+    CHECK(emu.breakpointCount() == 1 && emu.breakpointPc() == 0x0010000Cu, "setBreakpoint replaces list");
+    emu.clearBreakpoint();
+    CHECK(!emu.hasBreakpoint() && emu.breakpointCount() == 0 && emu.breakpointPc() == 0, "clearBreakpoint removes all");
+    std::remove(path);
+}
+
 static void test_emulator_elf_diagnostic_report_wrapper() {
     std::vector<uint8_t> elf(0x100, 0);
     elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
@@ -1084,6 +1130,7 @@ int main() {
     test_emulator_stop_on_exception();
     test_emulator_run_diagnostic_summary();
     test_emulator_breakpoint_stops_run();
+    test_emulator_multiple_breakpoints();
     test_emulator_elf_diagnostic_report_wrapper();
     test_emulator_elf_report_stop_on_exception();
     test_emulator_cycle_budget();

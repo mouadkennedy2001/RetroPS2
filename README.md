@@ -159,7 +159,7 @@ RetroPS2 is built in numbered stages. Each stage must ship testable code before 
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC/timers, MMIO logging, host tests | 🔄 Code-complete (synthetic-BIOS path tested on host; manual real-BIOS/device validation pending — see [validation protocol](docs/STAGE2_VALIDATION.md)) / مكتملة برمجياً (مسار BIOS اصطناعي مُختبر على المضيف؛ تحقق يدوي بـBIOS حقيقي وجهاز قيد الانتظار — انظر [بروتوكول التحقق](docs/STAGE2_VALIDATION.md)) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: one-call BIOS report + breakpoints + stop-on-exception + trace/cycle-budget controls) / جارية (تشخيصات: تقرير BIOS بنداء واحد + نقاط توقف + إيقاف عند الاستثناء + أدوات التتبع وميزانية الدورات) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: one-call BIOS report + multi-breakpoints + stop-on-exception + trace/cycle-budget controls) / جارية (تشخيصات: تقرير BIOS بنداء واحد + نقاط توقف متعددة + إيقاف عند الاستثناء + أدوات التتبع وميزانية الدورات) |
 | **4** | Graphics: software framebuffer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -187,6 +187,7 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 - [x] Stop-on-exception wired into report wrappers + JNI/Android button / ربط الإيقاف عند الاستثناء بأغلفة التقارير + JNI/زر Android
 - [x] Trace controls: clear/drop counters + unified traceText + JNI/Android button / أدوات التتبع: مسح + عدّاد إسقاط + نص موحّد + زر Android
 - [x] EE cycle budget in diagnostic runner + JNI/Android button + host test / ميزانية دورات EE في مشغّل التشخيص + JNI/زر Android + اختبار مضيف
+- [x] Multiple EE breakpoints (add/remove/list) + JNI/Android controls + host test / نقاط توقف EE متعددة (إضافة/إزالة/عرض) + JNI/أزرار Android + اختبار مضيف
 - [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
 - [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
 - [ ] ELF homebrew bring-up (diagnostic milestone) / تشغيل ELF homebrew تشخيصياً

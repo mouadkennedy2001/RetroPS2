@@ -79,6 +79,7 @@
 - Stop-on-exception param on report wrappers (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + Android Diagnostics button + host test
 - Long-run trace controls: clear/drop counters + unified `traceText()` + JNI/NativeBridge + Android button + host test
 - EE cycle budget: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + JNI/NativeBridge + Android button + host test
+- Multiple EE breakpoints (add/remove/list) + JNI/NativeBridge + Android buttons + host test
 
 **EN (remaining)**
 - More complete EE execution loop integration (cycle budget is available, full scheduler alignment is not)
@@ -95,6 +96,7 @@
 - تمرير خيار الإيقاف عند الاستثناء إلى أغلفة التقارير (`runDiagnosticAndReport` / `runBiosDiagnosticAndReport` / `runElfDiagnosticAndReport`) + JNI/NativeBridge + زر Android + اختبار مضيف
 - أدوات تتبع للتشغيلات الطويلة: مسح + عدّاد إسقاط + `traceText()` موحّد + JNI/NativeBridge + زر Android + اختبار مضيف
 - ميزانية دورات EE: `runEEDiagnostic(..., maxCycles)` + `RunSummary::cyclesExecuted` + JNI/NativeBridge + زر Android + اختبار مضيف
+- نقاط توقف EE متعددة (إضافة/إزالة/عرض) + JNI/NativeBridge + أزرار Android + اختبار مضيف
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE (ميزانية الدورات متوفرة، لكن المحاذاة الكاملة للمجدول لم تكتمل)

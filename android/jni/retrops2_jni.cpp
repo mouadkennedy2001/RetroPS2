@@ -293,6 +293,22 @@ JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetBreakpoint(JNIEnv
     g_emulator.setBreakpoint(static_cast<uint32_t>(pc));
 }
 
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeAddBreakpoint(JNIEnv*, jobject, jint pc) {
+    g_emulator.addBreakpoint(static_cast<uint32_t>(pc));
+}
+
+JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeRemoveBreakpoint(JNIEnv*, jobject, jint pc) {
+    return g_emulator.removeBreakpoint(static_cast<uint32_t>(pc)) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT jint JNICALL Java_com_retrops2_NativeBridge_nativeBreakpointCount(JNIEnv*, jobject) {
+    return static_cast<jint>(g_emulator.breakpointCount());
+}
+
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetBreakpoints(JNIEnv* env, jobject) {
+    return env->NewStringUTF(g_emulator.breakpointsText().c_str());
+}
+
 JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeClearBreakpoint(JNIEnv*, jobject) {
     g_emulator.clearBreakpoint();
 }

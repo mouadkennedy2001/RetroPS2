@@ -245,6 +245,45 @@ int Emulator::runEEUntilError(int maxSteps) {
     return runEEDiagnostic(maxSteps, 1024).stepsExecuted;
 }
 
+void Emulator::setBreakpoint(uint32_t pc) {
+    breakpoints_.clear();
+    breakpoints_.push_back(pc);
+}
+
+void Emulator::addBreakpoint(uint32_t pc) {
+    if (std::find(breakpoints_.begin(), breakpoints_.end(), pc) == breakpoints_.end()) {
+        breakpoints_.push_back(pc);
+    }
+}
+
+bool Emulator::removeBreakpoint(uint32_t pc) {
+    auto it = std::find(breakpoints_.begin(), breakpoints_.end(), pc);
+    if (it == breakpoints_.end()) return false;
+    breakpoints_.erase(it);
+    return true;
+}
+
+void Emulator::clearBreakpoint() {
+    breakpoints_.clear();
+}
+
+uint32_t Emulator::breakpointPc() const {
+    return breakpoints_.empty() ? 0u : breakpoints_.front();
+}
+
+std::string Emulator::breakpointsText() const {
+    char line[64];
+    std::string out;
+    std::snprintf(line, sizeof(line), "breakpoint_count=%u\n", (unsigned)breakpoints_.size());
+    out += line;
+    for (uint32_t pc : breakpoints_) {
+        std::snprintf(line, sizeof(line), "bp=0x%08X\n", (unsigned)pc);
+        out += line;
+    }
+    if (breakpoints_.empty()) out += "(no breakpoints)\n";
+    return out;
+}
+
 Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery, bool stopOnException, uint64_t maxCycles) {
     RunSummary summary;
     summary.startPc = ee_.regs().pc;
@@ -257,7 +296,7 @@ Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery, boo
     if (traceEvery <= 0) traceEvery = 1024;
     for (int i = 0; i < maxSteps; ++i) {
         const uint32_t pc = ee_.regs().pc;
-        if (breakpointEnabled_ && pc == breakpointPc_) {
+        if (!breakpoints_.empty() && std::find(breakpoints_.begin(), breakpoints_.end(), pc) != breakpoints_.end()) {
             summary.lastPc = pc;
             summary.lastInstr = memory_.read32(pc);
             summary.stopReason = "breakpoint hit";
