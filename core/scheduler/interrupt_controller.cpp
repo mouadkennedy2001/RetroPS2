@@ -26,26 +26,40 @@ void Timers::reset() {
     channels_.fill(TimerChannel{});
 }
 
+static inline bool legacyMode(uint32_t mode) {
+    // Legacy simplified API uses bits 0/1 for enable/IRQ and bit 2 for reset.
+    return (mode & (TimerEnabled | TimerIrqOnTarget)) != 0;
+}
 static inline bool modeEnabled(uint32_t mode) {
     // Legacy simplified bit0 or PS2 CUE bit7.
-    return (mode & TimerEnabled) != 0 || (mode & (1u << 7)) != 0;
+    return (mode & TimerEnabled) != 0 || (mode & TimerCue) != 0;
 }
 static inline bool modeIrqOnTarget(uint32_t mode) {
     // Legacy simplified bit1 or PS2 CMPE bit8.
-    return (mode & TimerIrqOnTarget) != 0 || (mode & (1u << 8)) != 0;
+    return (mode & TimerIrqOnTarget) != 0 || (mode & TimerCmpe) != 0;
 }
 static inline bool modeResetOnTarget(uint32_t mode) {
-    // Legacy simplified bit2 or PS2 ZRET bit6.
-    return (mode & TimerResetOnTarget) != 0 || (mode & (1u << 6)) != 0;
+    // Legacy simplified bit2 (with no prescaler) or PS2 ZRET bit6.
+    if (legacyMode(mode)) return (mode & TimerResetOnTarget) != 0;
+    return (mode & TimerZret) != 0;
+}
+
+static inline uint32_t modePrescaler(uint32_t mode) {
+    if (legacyMode(mode)) return 1u; // keep legacy 1:1 ticking
+    const uint32_t clks = (mode >> TimerClksShift) & 3u;
+    static constexpr uint32_t divisors[4] = { 1u, 16u, 256u, 1024u };
+    return divisors[clks];
 }
 
 bool Timers::configure(uint32_t idx, uint32_t compare, uint32_t mode) {
     if (idx >= NUM_TIMERS) return false;
     TimerChannel& ch = channels_[idx];
     ch.compare = compare;
-    ch.mode = mode;
+    ch.mode = mode & ~(TimerCof | TimerCmpeFlag);
     ch.count = 0;
     ch.targetReached = false;
+    ch.counterOverflow = false;
+    ch.prescaleAccum = 0;
     return true;
 }
 
@@ -54,21 +68,26 @@ void Timers::tick(uint64_t eeCycles, InterruptController& intc) {
     for (uint32_t i = 0; i < NUM_TIMERS; ++i) {
         TimerChannel& ch = channels_[i];
         if (!modeEnabled(ch.mode)) continue;
-        if (ch.compare == 0) continue; // no target configured
-        const uint64_t next = static_cast<uint64_t>(ch.count) + eeCycles;
-        if (next < ch.compare) {
-            ch.count = static_cast<uint32_t>(next);
-            continue;
-        }
-        // Target reached.
-        if (modeResetOnTarget(ch.mode)) {
-            ch.count = static_cast<uint32_t>((next - ch.compare) % ch.compare);
+        const uint32_t divisor = modePrescaler(ch.mode);
+        ch.prescaleAccum += eeCycles;
+        const uint64_t effective = ch.prescaleAccum / divisor;
+        ch.prescaleAccum %= divisor;
+        if (effective == 0) continue;
+
+        const uint64_t next = static_cast<uint64_t>(ch.count) + effective;
+        const bool crossedCompare = (ch.compare != 0) && (ch.count < ch.compare) && (next >= ch.compare);
+        if (next > 0xFFFFFFFFull) ch.counterOverflow = true;
+
+        if (modeResetOnTarget(ch.mode) && ch.compare != 0 && (crossedCompare || ch.counterOverflow)) {
+            ch.count = static_cast<uint32_t>(next % ch.compare);
         } else {
             ch.count = static_cast<uint32_t>(next);
         }
-        ch.targetReached = true;
-        if (modeIrqOnTarget(ch.mode)) {
-            intc.raise(lineFor(i));
+        if (crossedCompare) {
+            ch.targetReached = true;
+            if (modeIrqOnTarget(ch.mode)) {
+                intc.raise(lineFor(i));
+            }
         }
     }
 }
@@ -108,7 +127,11 @@ bool Timers::mmioRead(uint32_t phys, uint32_t& value) const {
     const TimerChannel& ch = channels_[idx];
     switch (reg) {
         case 0x00: value = ch.count; return true;
-        case 0x10: value = ch.mode; return true;
+        case 0x10:
+            value = ch.mode
+                  | (ch.counterOverflow ? TimerCof : 0u)
+                  | (ch.targetReached ? TimerCmpeFlag : 0u);
+            return true;
         case 0x20: value = ch.compare; return true;
         case 0x30: value = 0; return true; // HOLD (not modeled)
         default: return false;
@@ -122,9 +145,10 @@ bool Timers::mmioWrite(uint32_t phys, uint32_t value) {
     switch (reg) {
         case 0x00: ch.count = value; return true;
         case 0x10:
-            ch.mode = value;
-            // Writing MODE clears compare/overflow flags on real HW (bits 10/11). Keep simplified.
+            // Writing MODE clears COF/CMPE flags on real HW (bits 10/11).
+            ch.mode = value & ~(TimerCof | TimerCmpeFlag);
             ch.targetReached = false;
+            ch.counterOverflow = false;
             return true;
         case 0x20: ch.compare = value; return true;
         case 0x30: return true; // HOLD ignored

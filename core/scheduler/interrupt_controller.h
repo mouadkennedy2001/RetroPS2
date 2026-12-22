@@ -38,20 +38,29 @@ private:
     uint16_t mask_ = 0;
 };
 
-// Minimal EE timer model (3 channels). Each enabled timer increments every EE
-// cycle. When it reaches its compare value it sets a flag and raises its INTC
-// line. Not a full PS2 timer implementation (no prescalers/modes yet).
+// Simplified EE timer model (3 channels). Each enabled timer increments by
+// EE cycles divided by the CLKS prescaler (1/1, 1/16, 1/256, 1/1024).
+// On compare match it sets CMPE (and IRQ if enabled); counter overflow sets COF.
+// Not a full PS2 timer implementation (no gate/source selection yet).
 enum TimerModeFlags : uint32_t {
-    TimerEnabled = 1u << 0,
-    TimerIrqOnTarget = 1u << 1,
-    TimerResetOnTarget = 1u << 2
+    TimerEnabled = 1u << 0,       // legacy simplified enable bit
+    TimerIrqOnTarget = 1u << 1,   // legacy simplified IRQ bit
+    TimerResetOnTarget = 1u << 2, // legacy simplified reset bit
+    TimerClksShift = 2,           // PS2 CLKS bits [3:2]: 1, 1/16, 1/256, 1/1024
+    TimerZret = 1u << 6,          // reset counter on compare/overflow
+    TimerCue = 1u << 7,           // counter enable
+    TimerCmpe = 1u << 8,          // compare-match interrupt enable
+    TimerCof = 1u << 10,          // counter overflow flag (readback)
+    TimerCmpeFlag = 1u << 11      // compare-match flag (readback)
 };
 
 struct TimerChannel {
     uint32_t count = 0;
     uint32_t compare = 0;
-    uint32_t mode = 0; // raw mode register value
+    uint32_t mode = 0; // raw mode register value (status flags masked out)
     bool targetReached = false;
+    bool counterOverflow = false;
+    uint64_t prescaleAccum = 0;
 };
 
 class Timers {

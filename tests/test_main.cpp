@@ -559,6 +559,37 @@ static void test_memory_intc_mmio_handler() {
     CHECK(mem.read32(0x1000F000u) == (1u << 10), "INTC MMIO status read after acknowledge");
 }
 
+static void test_timer_prescaler_and_status_flags() {
+    retrops2::sched::Timers timers;
+    retrops2::sched::InterruptController intc;
+    timers.reset(); intc.reset();
+    intc.setMask(1u << 9);
+    // CLKS=1 => 1/16 prescaler; CUE|ZRET|CMPE enabled.
+    const uint32_t mode = (1u << 2) | (1u << 6) | (1u << 7) | (1u << 8);
+    CHECK(timers.configure(0, 10, mode), "timer prescaler configure ok");
+    timers.tick(15, intc);
+    CHECK(timers.count(0) == 0 && intc.pending() == 0, "prescaler accumulates fractional cycles");
+    timers.tick(1, intc);
+    CHECK(timers.count(0) == 1, "prescaler increments every 16 EE cycles");
+    timers.tick(16 * 8, intc);
+    CHECK(timers.count(0) == 9 && !intc.isPending(9), "prescaler approaches compare without early IRQ");
+    timers.tick(16, intc);
+    CHECK(timers.targetReached(0) && intc.isPending(9), "prescaled compare raises INTC line");
+    CHECK(timers.count(0) == 0, "ZRET resets counter after prescaled compare");
+    uint32_t v = 0;
+    CHECK(timers.mmioRead(0x10000010u, v) && (v & (1u << 11)) != 0, "MODE readback reports CMPE flag");
+    intc.acknowledgeMask(1u << 9);
+    // Without ZRET, IRQ must not re-fire every subsequent tick while above compare.
+    CHECK(timers.mmioWrite(0x10000010u, (1u << 2) | (1u << 7) | (1u << 8)), "MODE write clears flags");
+    CHECK(timers.mmioRead(0x10000010u, v) && (v & (1u << 11)) == 0, "MODE write clears CMPE readback");
+    CHECK(timers.mmioWrite(0x10000020u, 50), "COMP write for free-run check");
+    timers.tick(16 * 60, intc);
+    CHECK(intc.isPending(9), "free-running compare crossing raises IRQ once");
+    intc.acknowledgeMask(1u << 9);
+    timers.tick(16 * 10, intc);
+    CHECK(!intc.isPending(9), "free-running timer does not spam IRQ past compare");
+}
+
 static void test_timer_mmio_regs() {
     retrops2::sched::Timers timers;
     retrops2::sched::InterruptController intc;
@@ -1200,6 +1231,7 @@ int main() {
     test_ee_runs_elf_entry_instructions();
     test_mmio_logging_records_unmapped_access();
     test_memory_intc_mmio_handler();
+    test_timer_prescaler_and_status_flags();
     test_timer_mmio_regs();
     test_emulator_mmio_log_names();
     test_emulator_known_mmio_filter();
