@@ -356,6 +356,18 @@ JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeClearTrace(JNIEnv*, 
     g_emulator.clearTrace();
 }
 
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetTraceMax(JNIEnv*, jobject, jint maxItems) {
+    if (maxItems > 0) g_emulator.setTraceMax(static_cast<size_t>(maxItems));
+}
+
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeRaiseIntcLine(JNIEnv*, jobject, jint line) {
+    if (line >= 0 && line < 16) g_emulator.intcRaise(static_cast<uint32_t>(line));
+}
+
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetIntcStatus(JNIEnv* env, jobject) {
+    return env->NewStringUTF(g_emulator.intcStatusText().c_str());
+}
+
 JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeSetRenderer(JNIEnv*, jobject, jint renderer) {
     // Record selection; actual renderer init will be wired when backends exist.
     switch (renderer) {

@@ -1199,6 +1199,47 @@ static void test_emulator_boot_diagnostic_report() {
 }
 
 
+static void test_emulator_trace_capacity_and_intc_raise() {
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "trace capacity/init ok");
+    emu.clearTrace();
+    emu.setTraceMax(16);
+    CHECK(emu.traceMax() == 16, "setTraceMax clamps to minimum 16");
+    emu.setTraceMax(100000);
+    CHECK(emu.traceMax() == 65536, "setTraceMax clamps to maximum 65536");
+
+    // Infinite loop ELF with traceEvery=1 fills the trace quickly.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,12); write_u32le(elf,ph+20,12);
+    write_u32le(elf,0x80,0x1000FFFF); // BEQ r0,r0,-1
+    const char* path = "tmp_trace_cap.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+    CHECK(emu.loadElf(path), "trace capacity ELF loads");
+    std::remove(path);
+
+    emu.setTraceMax(32);
+    emu.runEEDiagnostic(80, 1);
+    CHECK(emu.traceEntryCount() == 32, "trace capacity trims to configured max");
+    CHECK(emu.traceDroppedCount() == 48, "trace drop counter accounts for trimmed entries");
+    emu.setTraceMax(64);
+    CHECK(emu.traceEntryCount() == 32 && emu.traceDroppedCount() == 48, "increasing trace limit keeps existing entries");
+
+    emu.intcSetMask(1u << 9);
+    emu.intcRaise(9);
+    CHECK(emu.intcStatus() == (1u << 9) && emu.intcPending() == (1u << 9), "intcRaise sets status and pending");
+    std::string st = emu.intcStatusText();
+    CHECK(st.find("intc_pending=0x0200") != std::string::npos, "intcStatusText reports pending mask");
+    emu.intcAcknowledge(9);
+    CHECK(emu.intcStatus() == 0 && emu.intcPending() == 0, "intcAcknowledge clears status");
+}
+
 int main() {
     std::cout << "RetroPS2 basic tests\n";
     test_bios_validator_rejects_bad_size();
@@ -1248,6 +1289,7 @@ int main() {
     test_emulator_elf_report_stop_on_exception();
     test_emulator_cycle_budget();
     test_emulator_trace_controls();
+    test_emulator_trace_capacity_and_intc_raise();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;

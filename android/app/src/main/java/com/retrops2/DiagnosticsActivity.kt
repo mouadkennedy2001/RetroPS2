@@ -120,6 +120,17 @@ class DiagnosticsActivity : AppCompatActivity() {
             try { NativeBridge.nativeClearTrace(); append("Trace cleared (including drop counter).") }
             catch (e: Throwable) { append("clear trace error: ${e.message}") }
         })
+        layout.addView(btn("Set trace limit (1024)") {
+            try { NativeBridge.nativeSetTraceMax(1024); append("Trace limit set to 1024 entries.") }
+            catch (e: Throwable) { append("set trace limit error: ${e.message}") }
+        })
+        layout.addView(btn("Raise INTC Timer0 line (9) + status") {
+            try {
+                NativeBridge.nativeRaiseIntcLine(9)
+                append(safe { NativeBridge.nativeGetIntcStatus() } ?: "intc status unavailable")
+            } catch (e: Throwable) { append("raise INTC error: ${e.message}") }
+        })
+        layout.addView(btn("Show INTC status") { append(safe { NativeBridge.nativeGetIntcStatus() } ?: "intc status unavailable") })
         layout.addView(btn("Show run summary") { append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable") })
         layout.addView(btn("Show boot diagnostic report (MMIO top 24)") {
             append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")

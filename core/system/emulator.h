@@ -101,12 +101,16 @@ public:
     uint16_t intcMask() const { return intc_.mask(); }
     uint16_t intcPending() const { return intc_.pending(); }
     void intcSetMask(uint16_t mask) { intc_.setMask(mask); }
+    void intcRaise(uint32_t line) { intc_.raise(line); }
     void intcAcknowledge(uint32_t line) { intc_.acknowledge(line); }
+    std::string intcStatusText() const;
 
     struct TraceEntry { uint32_t pc; uint32_t instr; bool ok; char note[48]; };
     std::vector<TraceEntry> lastTrace(size_t maxItems = 64) const;
     // Long-run trace controls (Stage 3 diagnostics).
     void clearTrace();
+    void setTraceMax(size_t maxItems);
+    size_t traceMax() const { return traceMax_; }
     size_t traceEntryCount() const { return trace_.size(); }
     size_t traceDroppedCount() const { return traceDropped_; }
     std::string traceText(size_t maxItems = 16) const;

@@ -186,6 +186,24 @@ void Emulator::clearTrace() {
     traceDropped_ = 0;
 }
 
+void Emulator::setTraceMax(size_t maxItems) {
+    if (maxItems < 16) maxItems = 16;
+    if (maxItems > 65536) maxItems = 65536;
+    traceMax_ = maxItems;
+    if (trace_.size() > traceMax_) {
+        const size_t excess = trace_.size() - traceMax_;
+        traceDropped_ += excess;
+        trace_.erase(trace_.begin(), trace_.begin() + static_cast<std::vector<TraceEntry>::difference_type>(excess));
+    }
+}
+
+std::string Emulator::intcStatusText() const {
+    char buf[96];
+    std::snprintf(buf, sizeof(buf), "intc_status=0x%04X intc_mask=0x%04X intc_pending=0x%04X\n",
+        (unsigned)intc_.status(), (unsigned)intc_.mask(), (unsigned)intc_.pending());
+    return std::string(buf);
+}
+
 std::vector<Emulator::TraceEntry> Emulator::lastTrace(size_t maxItems) const {
     if (maxItems >= trace_.size()) return trace_;
     const size_t start = trace_.size() - maxItems;

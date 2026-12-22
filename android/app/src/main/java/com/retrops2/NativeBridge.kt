@@ -70,6 +70,9 @@ object NativeBridge {
     external fun nativeGetCpuState(): String
     external fun nativeGetTrace(maxItems: Int): String
     external fun nativeClearTrace()
+    external fun nativeSetTraceMax(maxItems: Int)
+    external fun nativeRaiseIntcLine(line: Int)
+    external fun nativeGetIntcStatus(): String
 
     // Renderer
     external fun nativeSetRenderer(renderer: Int): Boolean // 0=auto,1=sw,2=gles2,3=gles3
