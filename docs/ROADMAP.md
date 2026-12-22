@@ -82,10 +82,12 @@
 - Multiple EE breakpoints (add/remove/list) + JNI/NativeBridge + Android buttons + host test
 - Reproducible ELF diagnostic sample + host CLI + host test (see [ELF_DIAGNOSTICS.md](ELF_DIAGNOSTICS.md))
 - MMIO known/unknown statistics + known-only log filter + JNI/NativeBridge + Android buttons + host test (see [MMIO_DIAGNOSTICS.md](MMIO_DIAGNOSTICS.md))
+- EE timer prescalers (CLKS 1/1..1/1024), MODE COF/CMPE flags, single-shot compare IRQ + host test
+- Trace capacity control (`setTraceMax/traceMax`) + manual INTC raise/status (`intcRaise/intcStatusText`) + JNI/NativeBridge + Android buttons + host test
 
 **EN (remaining)**
 - More complete EE execution loop integration (cycle budget is available, full scheduler alignment is not)
-- Scheduler/timer accuracy improvements (prescalers/modes)
+- Accurate timer clock gating/edge cases and automatic interrupt sources
 - Broader MMIO register coverage beyond named stubs / known-only filtering
 - Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games)
 - Long-run trace filtering/export controls (basic clear/drop counters are in place)
@@ -101,10 +103,12 @@
 - نقاط توقف EE متعددة (إضافة/إزالة/عرض) + JNI/NativeBridge + أزرار Android + اختبار مضيف
 - عيّنة ELF تشخيصية قابلة للتكرار + CLI مضيف + اختبار مضيف (انظر [ELF_DIAGNOSTICS.md](ELF_DIAGNOSTICS.md))
 - إحصاء MMIO معروف/غير معروف + عرض المعروف فقط + JNI/NativeBridge + أزرار Android + اختبار مضيف (انظر [MMIO_DIAGNOSTICS.md](MMIO_DIAGNOSTICS.md))
+- مقياسات توقيت EE (CLKS 1/1..1/1024) + أعلام COF/CMPE في MODE + مقاطعة مقارنة لمرة واحدة + اختبار مضيف
+- التحكم بسعة التتبع (`setTraceMax/traceMax`) + رفع/عرض حالة INTC يدويًا (`intcRaise/intcStatusText`) + JNI/NativeBridge + أزرار Android + اختبار مضيف
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE (ميزانية الدورات متوفرة، لكن المحاذاة الكاملة للمجدول لم تكتمل)
-- تحسين دقة المجدول/المؤقتات (prescalers/modes)
+- دقة بوابات/حالات المؤقتات الحدّية ومصادر المقاطعات التلقائية
 - تغطية أوسع لسجلات MMIO تتجاوز الستubs المسماة وعرض المعروف فقط
 - تغطية أوسع لـ homebrew تتجاوز العيّنة التشخيصية الصغيرة (وليس ألعاب تجارية)
 - تصفية/تصدير trace/log للتشغيل الطويل (المسح وعدّاد الإسقاط الأساسي متوفران)

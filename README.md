@@ -159,7 +159,7 @@ RetroPS2 is built in numbered stages. Each stage must ship testable code before 
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC/timers, MMIO logging, host tests | 🔄 Code-complete (synthetic-BIOS path tested on host; manual real-BIOS/device validation pending — see [validation protocol](docs/STAGE2_VALIDATION.md)) / مكتملة برمجياً (مسار BIOS اصطناعي مُختبر على المضيف؛ تحقق يدوي بـBIOS حقيقي وجهاز قيد الانتظار — انظر [بروتوكول التحقق](docs/STAGE2_VALIDATION.md)) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: one-call BIOS report + multi-breakpoints + stop-on-exception + trace/cycle-budget controls + reproducible ELF sample + MMIO filtering) / جارية (تشخيصات: تقرير BIOS بنداء واحد + نقاط توقف متعددة + إيقاف عند الاستثناء + أدوات التتبع وميزانية الدورات + عيّنة ELF قابلة للتكرار + تصفية MMIO) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: one-call BIOS report + multi-breakpoints + stop-on-exception + trace/cycle-budget/capacity controls + timer prescalers/flags + INTC raise + reproducible ELF sample + MMIO filtering) / جارية (تشخيصات: تقرير BIOS بنداء واحد + نقاط توقف متعددة + إيقاف عند الاستثناء + أدوات التتبع وميزانية الدورات والسعة + مقياسات وأعلام المؤقتات + رفع INTC + عيّنة ELF قابلة للتكرار + تصفية MMIO) |
 | **4** | Graphics: software framebuffer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -190,6 +190,8 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 - [x] Multiple EE breakpoints (add/remove/list) + JNI/Android controls + host test / نقاط توقف EE متعددة (إضافة/إزالة/عرض) + JNI/أزرار Android + اختبار مضيف
 - [x] Reproducible ELF homebrew diagnostic sample + host CLI + host test / عيّنة ELF homebrew تشخيصية قابلة للتكرار + CLI مضيف + اختبار مضيف
 - [x] MMIO known/unknown statistics + known-only log filter + JNI/Android buttons + host test / إحصاء MMIO معروف/غير معروف + عرض المعروف فقط + JNI/أزرار Android + اختبار مضيف
+- [x] EE timer prescalers (CLKS), MODE COF/CMPE flags, single-shot compare IRQ + host test / مقياسات توقيت EE (CLKS) + أعلام MODE + مقاطعة مقارنة لمرة واحدة + اختبار مضيف
+- [x] Trace capacity control + manual INTC raise/status diagnostics + JNI/Android buttons + host test / التحكم بسعة التتبع + رفع/عرض حالة INTC يدويًا + JNI/أزرار Android + اختبار مضيف
 - [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
 - [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
 - [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games) / تغطية أوسع لـ homebrew تتجاوز العيّنة التشخيصية الصغيرة (وليس ألعاب تجارية)

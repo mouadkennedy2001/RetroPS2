@@ -77,10 +77,12 @@
 - [x] Multiple EE breakpoints: `addBreakpoint/removeBreakpoint/clearBreakpoint/breakpointsText()` + JNI/NativeBridge + Android Diagnostics buttons + host test.
 - [x] Reproducible ELF diagnostic sample: `scripts/make_diagnostic_elf.py` + `retrops2_elf_diagnostics_cli` + host test + bilingual [docs/ELF_DIAGNOSTICS.md](docs/ELF_DIAGNOSTICS.md).
 - [x] MMIO diagnostics: `mmioStatisticsText()` + `mmioLogText(maxItems, knownOnly)` + JNI/NativeBridge + Android buttons + host test + bilingual [docs/MMIO_DIAGNOSTICS.md](docs/MMIO_DIAGNOSTICS.md).
+- [x] EE timer prescalers (CLKS 1/1, 1/16, 1/256, 1/1024), MODE COF/CMPE status flags, and single-shot compare IRQ + host test.
+- [x] Trace capacity control (`setTraceMax/traceMax`) + manual INTC raise/status diagnostics (`intcRaise/intcStatusText`) + JNI/NativeBridge + Android buttons + host test.
 - [ ] Complete EE execution loop + scheduler integration.
-- [ ] Full timer prescalers/accurate modes, MMIO register coverage beyond named stubs/known-only filtering, more interrupt sources.
+- [ ] Accurate timer clock gating/prescaler edge cases, broader MMIO register coverage beyond named stubs/known-only filtering, more automatic interrupt sources.
 - [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games).
-- [ ] Better trace/log controls for long BIOS runs.
+- [ ] Trace filtering/export controls for long BIOS runs (basic clear/drop/capacity controls are in place).
 
 ### Stage 4 — Graphics/audio/input (Planned / مخطط)
 - [ ] Software framebuffer renderer + Android surface.
