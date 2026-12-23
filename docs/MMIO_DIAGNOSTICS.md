@@ -59,8 +59,18 @@ Existing **Show MMIO log (last 64)** still shows everything, including unknown a
 
 ---
 
+## Expanded register names / توسيع أسماء السجلات
+
+The report now names additional commonly polled EE-visible registers (stubbed read/write storage only): `GS_PMODE`, `GS_SMODE1`, `GS_SMODE2`, `GS_SRFSH`, `GS_SYNCH1`, `GS_SYNCH2`, `GS_SYNCV`, `GS_SIGLBLID`, `IPU_CMD`, `IPU_CTRL`, `IPU_BP`, `IPU_TOP`, `MCH_RICM`, `MCH_DRD`, `SBUS_F180`, `SIF_SB_SMFLG`, `VIF0/VIF1_FBRST`, `VIF0/VIF1_MARK`, `VIF0/VIF1_CYCLE`, `VIF0/VIF1_MODE`, plus GIF/SIF/DMAC registers. Host test `test_emulator_trace_events_filter_and_mmio_names` verifies `GS_SIGLBLID`, `MCH_RICM` and `IPU_CMD` naming.
+
+**AR:** أصبحت التقارير تسمّي سجلات إضافية شائعة (تخزين stub للقراءة/الكتابة فقط)، ويغطيها الاختبار `test_emulator_trace_events_filter_and_mmio_names`.
+
+---
+
 ## Scope / النطاق
 
-Filtering changes **what the diagnostic report shows**. It does not add a new device model, does not make unknown addresses valid, and does not imply game compatibility.
+Filtering and register naming change **what the diagnostic report shows**. They do not add a new device model, do not make unknown addresses valid, and do not imply game compatibility.
+
+**AR:** التصفية وتسمية السجلات تغيّران **ما يعرضه التقرير فقط**. لا تضيفان نموذج جهاز جديداً، ولا تجعلان العنوان غير المعروف صالحاً، ولا تعنيان توافق ألعاب.
 
 **AR:** التصفية تغيّر **ما يعرضه التقرير فقط**. لا تضيف نموذج جهاز جديداً، ولا تجعل العنوان غير المعروف صالحاً، ولا تعني توافق ألعاب.

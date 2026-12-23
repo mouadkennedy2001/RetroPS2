@@ -56,7 +56,7 @@
 | Native core foundation (memory/EE/ELF/COP0/JNI) / أساس النواة الأصلية | ✅ |
 | Boot diagnostics path (reset vector, MMIO, trace, report) / مسار تشخيص الإقلاع | ✅ |
 | Android diagnostics workflow / سير عمل التشخيص في Android | ✅ |
-| Stage 3 diagnostic controls (wrappers + breakpoints + stop-on-exception) / أدوات تشخيص Stage 3 | ✅ |
+| Stage 3 diagnostic controls (wrappers/breakpoints/stop-on-exception/cycle-budget/trace/MMIO/timer/INTC) / أدوات تشخيص Stage 3 | ✅ |
 | Real BIOS/device validation / تحقق على BIOS وجهاز حقيقي | ⏳ |
 | ELF homebrew diagnostic sample + documented run / عينة ELF homebrew وتشغيل موثق | ✅ |
 | Signed/tagged alpha APK release / إصدار APK Alpha موقع وموسوم | ⏳ |
@@ -159,12 +159,12 @@ RetroPS2 is built in numbered stages. Each stage must ship testable code before 
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC/timers, MMIO logging, host tests | 🔄 Code-complete (synthetic-BIOS path tested on host; manual real-BIOS/device validation pending — see [validation protocol](docs/STAGE2_VALIDATION.md)) / مكتملة برمجياً (مسار BIOS اصطناعي مُختبر على المضيف؛ تحقق يدوي بـBIOS حقيقي وجهاز قيد الانتظار — انظر [بروتوكول التحقق](docs/STAGE2_VALIDATION.md)) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: one-call BIOS report + multi-breakpoints + stop-on-exception + trace/cycle-budget/capacity controls + timer prescalers/flags + INTC raise + reproducible ELF sample + MMIO filtering) / جارية (تشخيصات: تقرير BIOS بنداء واحد + نقاط توقف متعددة + إيقاف عند الاستثناء + أدوات التتبع وميزانية الدورات والسعة + مقياسات وأعلام المؤقتات + رفع INTC + عيّنة ELF قابلة للتكرار + تصفية MMIO) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: one-call BIOS report + multi-breakpoints + stop-on-exception + trace/cycle-budget/capacity/event-filter/full-export controls + timer prescalers/flags + INTC raise + reproducible ELF sample + MMIO filtering/expanded names) / جارية (تشخيصات: تقرير BIOS بنداء واحد + نقاط توقف متعددة + إيقاف عند الاستثناء + أدوات التتبع وميزانية الدورات والسعة وتصفية الأحداث والتصدير الكامل + مقياسات وأعلام المؤقتات + رفع INTC + عيّنة ELF قابلة للتكرار + تصفية MMIO وتوسيع أسماء السجلات) |
 | **4** | Graphics: software framebuffer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
 
-Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [docs/ROADMAP.md](docs/ROADMAP.md) • [Stage 2 validation](docs/STAGE2_VALIDATION.md) • [ELF diagnostics](docs/ELF_DIAGNOSTICS.md) • [MMIO diagnostics](docs/MMIO_DIAGNOSTICS.md)
+Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [docs/ROADMAP.md](docs/ROADMAP.md) • [Stage 2 validation](docs/STAGE2_VALIDATION.md) • [ELF diagnostics](docs/ELF_DIAGNOSTICS.md) • [MMIO diagnostics](docs/MMIO_DIAGNOSTICS.md) • [Trace diagnostics](docs/TRACE_DIAGNOSTICS.md)
 
 ---
 
@@ -192,6 +192,8 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 - [x] MMIO known/unknown statistics + known-only log filter + JNI/Android buttons + host test / إحصاء MMIO معروف/غير معروف + عرض المعروف فقط + JNI/أزرار Android + اختبار مضيف
 - [x] EE timer prescalers (CLKS), MODE COF/CMPE flags, single-shot compare IRQ + host test / مقياسات توقيت EE (CLKS) + أعلام MODE + مقاطعة مقارنة لمرة واحدة + اختبار مضيف
 - [x] Trace capacity control + manual INTC raise/status diagnostics + JNI/Android buttons + host test / التحكم بسعة التتبع + رفع/عرض حالة INTC يدويًا + JNI/أزرار Android + اختبار مضيف
+- [x] Trace events filter + expanded MMIO register naming (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/Android button + host test / تصفية أحداث التتبع + توسيع أسماء سجلات MMIO + JNI/زر Android + اختبار مضيف
+- [x] Full trace export controls (`traceExportText` / `nativeExportTrace`) + JNI/Android buttons + host test / تصدير كامل للتتبع + JNI/أزرار Android + اختبار مضيف
 - [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
 - [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
 - [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games) / تغطية أوسع لـ homebrew تتجاوز العيّنة التشخيصية الصغيرة (وليس ألعاب تجارية)
@@ -270,6 +272,10 @@ PRs are welcome for small, testable, honest improvements.
 - [docs/ROADMAP.md](docs/ROADMAP.md) — roadmap / خارطة الطريق
 - [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — detailed status / الحالة التفصيلية
 - [CONTRIBUTING.md](CONTRIBUTING.md) — contribution rules / قواعد المساهمة
+- [docs/STAGE2_VALIDATION.md](docs/STAGE2_VALIDATION.md) — Stage 2 manual BIOS/device validation protocol / بروتوكول تحقق المرحلة 2
+- [docs/ELF_DIAGNOSTICS.md](docs/ELF_DIAGNOSTICS.md) — reproducible ELF diagnostic sample / عيّنة ELF تشخيصية
+- [docs/MMIO_DIAGNOSTICS.md](docs/MMIO_DIAGNOSTICS.md) — MMIO known/unknown diagnostics / تشخيص MMIO
+- [docs/TRACE_DIAGNOSTICS.md](docs/TRACE_DIAGNOSTICS.md) — trace buffer, event filter & export / التتبع وتصفية الأحداث والتصدير
 - [docs/index.html](docs/index.html) — GitHub Pages page source
 
 ## License

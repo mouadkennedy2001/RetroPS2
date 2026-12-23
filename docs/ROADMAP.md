@@ -84,13 +84,14 @@
 - MMIO known/unknown statistics + known-only log filter + JNI/NativeBridge + Android buttons + host test (see [MMIO_DIAGNOSTICS.md](MMIO_DIAGNOSTICS.md))
 - EE timer prescalers (CLKS 1/1..1/1024), MODE COF/CMPE flags, single-shot compare IRQ + host test
 - Trace capacity control (`setTraceMax/traceMax`) + manual INTC raise/status (`intcRaise/intcStatusText`) + JNI/NativeBridge + Android buttons + host test
+- Trace events filter (`traceText(..., eventsOnly)` / `nativeGetTraceEvents`) + expanded MMIO register naming (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/NativeBridge + Android button + host test
+- Full trace export (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + Android export buttons + host test (see [TRACE_DIAGNOSTICS.md](TRACE_DIAGNOSTICS.md))
 
 **EN (remaining)**
 - More complete EE execution loop integration (cycle budget is available, full scheduler alignment is not)
 - Accurate timer clock gating/edge cases and automatic interrupt sources
-- Broader MMIO register coverage beyond named stubs / known-only filtering
+- Broader MMIO device behavior beyond named stubs / known-only filtering
 - Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games)
-- Long-run trace filtering/export controls (basic clear/drop counters are in place)
 
 **AR (منجز حتى الآن)**
 - تقرير تشخيص BIOS بنداء واحد (`runBiosDiagnosticAndReport`) عبر core/JNI/Android
@@ -105,13 +106,14 @@
 - إحصاء MMIO معروف/غير معروف + عرض المعروف فقط + JNI/NativeBridge + أزرار Android + اختبار مضيف (انظر [MMIO_DIAGNOSTICS.md](MMIO_DIAGNOSTICS.md))
 - مقياسات توقيت EE (CLKS 1/1..1/1024) + أعلام COF/CMPE في MODE + مقاطعة مقارنة لمرة واحدة + اختبار مضيف
 - التحكم بسعة التتبع (`setTraceMax/traceMax`) + رفع/عرض حالة INTC يدويًا (`intcRaise/intcStatusText`) + JNI/NativeBridge + أزرار Android + اختبار مضيف
+- تصفية أحداث التتبع (`traceText(..., eventsOnly)` / `nativeGetTraceEvents`) + توسيع أسماء سجلات MMIO (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/NativeBridge + زر Android + اختبار مضيف
+- التصدير الكامل للتتبع (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + أزرار Android + اختبار مضيف
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE (ميزانية الدورات متوفرة، لكن المحاذاة الكاملة للمجدول لم تكتمل)
 - دقة بوابات/حالات المؤقتات الحدّية ومصادر المقاطعات التلقائية
-- تغطية أوسع لسجلات MMIO تتجاوز الستubs المسماة وعرض المعروف فقط
+- سلوك أوسع لأجهزة MMIO تتجاوز الستubs المسماة وعرض المعروف فقط
 - تغطية أوسع لـ homebrew تتجاوز العيّنة التشخيصية الصغيرة (وليس ألعاب تجارية)
-- تصفية/تصدير trace/log للتشغيل الطويل (المسح وعدّاد الإسقاط الأساسي متوفران)
 
 ---
 

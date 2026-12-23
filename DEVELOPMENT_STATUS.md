@@ -1,13 +1,13 @@
 # RetroPS2 — Development Status / حالة التطوير
 
-**Date / التاريخ:** 2026-12-17  
+**Date / التاريخ:** 2026-12-22  
 **Current Stage / المرحلة الحالية:** Stage 2 code-complete (pending real BIOS/device validation) + Stage 3 in progress (diagnostics) / المرحلة 2 مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) + المرحلة 3 جارية (تشخيصات)
 
 ## Progress / التقدم (Real / واقعي)
 ### A) First diagnostic alpha APK (`v0.1.0-alpha`)
 - **Progress / التقدم:** 70% `███████░░░`
-- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception (including report wrappers + JNI/Android) + trace clear/drop counters + EE cycle budget
-- **Remaining / المتبقي:** real BIOS/device validation, ELF homebrew sample + documented run, signed/tagged alpha release
+- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception + trace controls (clear/drop/capacity/event filter/full export) + EE cycle budget + reproducible ELF diagnostic sample + MMIO known/unknown filtering & expanded register naming + EE timer prescalers/MODE flags/single-shot compare IRQ + manual INTC raise/status diagnostics
+- **Remaining / المتبقي:** real BIOS/device validation, signed/tagged alpha release (and continued Stage 3 bring-up)
 
 ### B) Stable release (`v1.0-stable`, meaningful compatibility)
 - **Progress / التقدم:** 4% `░░░░░░░░░░`
@@ -25,8 +25,8 @@
 |---|---|---|
 | **0** | Skeleton & UI shell + JNI bridge + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
-| **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, boot diagnostics path, INTC timers/interrupts, MMIO logging, host tests | 🔄 In progress / جارية (برمجياً شبه مكتملة؛ المتبقي تحقق BIOS حقيقي على جهاز) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers + breakpoints + reproducible ELF sample + MMIO filtering) / جارية (تشخيصات: أغلفة تقارير + نقاط توقف + عيّنة ELF قابلة للتكرار + تصفية MMIO) |
+| **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, boot diagnostics path, INTC timers/interrupts, MMIO logging, host tests | 🔄 Code-complete (pending real BIOS/device validation) / مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace controls, event filter & full export, ELF sample, MMIO filtering & expanded names, timer prescalers/flags, INTC raise/status) / جارية (تشخيصات) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -45,7 +45,7 @@
 - [x] Game Library: SAF ISO import, basic scan/metadata, rescan/remove, JSON persistence.
 - [x] Honest "not bootable yet" behavior for game load.
 
-### Stage 2 — Core Foundation (In progress / جارية)
+### Stage 2 — Core Foundation (Code-complete, pending real BIOS/device validation / مكتملة برمجياً، بانتظار تحقق BIOS/جهاز حقيقي)
 - [x] Memory map foundation (RAM/Scratchpad/BIOS mirror, R/W helpers).
 - [x] EE interpreter skeleton (MIPS subset) + tests.
 - [x] ELF32 loader + test.
@@ -79,10 +79,11 @@
 - [x] MMIO diagnostics: `mmioStatisticsText()` + `mmioLogText(maxItems, knownOnly)` + JNI/NativeBridge + Android buttons + host test + bilingual [docs/MMIO_DIAGNOSTICS.md](docs/MMIO_DIAGNOSTICS.md).
 - [x] EE timer prescalers (CLKS 1/1, 1/16, 1/256, 1/1024), MODE COF/CMPE status flags, and single-shot compare IRQ + host test.
 - [x] Trace capacity control (`setTraceMax/traceMax`) + manual INTC raise/status diagnostics (`intcRaise/intcStatusText`) + JNI/NativeBridge + Android buttons + host test.
+- [x] Trace event filter (`traceText(..., eventsOnly)` / `nativeGetTraceEvents`) + expanded MMIO register naming (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/NativeBridge + Android button + host test.
+- [x] Full trace export (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + Android export buttons + host test + bilingual [docs/TRACE_DIAGNOSTICS.md](docs/TRACE_DIAGNOSTICS.md).
 - [ ] Complete EE execution loop + scheduler integration.
-- [ ] Accurate timer clock gating/prescaler edge cases, broader MMIO register coverage beyond named stubs/known-only filtering, more automatic interrupt sources.
+- [ ] Accurate timer clock gating/prescaler edge cases, broader MMIO device behavior beyond named stubs/known-only filtering, more automatic interrupt sources.
 - [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games).
-- [ ] Trace filtering/export controls for long BIOS runs (basic clear/drop/capacity controls are in place).
 
 ### Stage 4 — Graphics/audio/input (Planned / مخطط)
 - [ ] Software framebuffer renderer + Android surface.

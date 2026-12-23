@@ -13,14 +13,27 @@ Thanks for your interest! / شكراً لاهتمامك!
 |---|---|---|
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import | ✅ Done / مكتملة |
-| **2** | Core foundation: memory map, EE interpreter, ELF, COP0, boot diagnostics, INTC, MMIO | 🔄 In progress / جارية (بانتظار تحقق BIOS حقيقي على جهاز) |
-| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew run) | 🔄 In progress / جارية (بداية) |
+| **2** | Core foundation: memory map, EE interpreter, ELF, COP0, boot diagnostics, INTC, MMIO | 🔄 Code-complete (pending real BIOS/device validation) / مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) |
+| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace controls, ELF sample, MMIO filtering, timer prescalers, INTC raise) / جارية (تشخيصات) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
 
-## New/Key API (Stage 2)
-- `NativeBridge.nativeGetBootDiagnosticReport(maxMmioItems)` → returns `Emulator::bootDiagnosticReport()` text (run summary + MMIO top-access summary).
+## Key APIs / واجهات مهمة (Stage 2-3)
+- `NativeBridge.nativeGetBootDiagnosticReport(maxMmioItems)` → `Emulator::bootDiagnosticReport()` (run summary + MMIO top-access summary).
+- `Emulator::runBiosDiagnosticAndReport()` / `runDiagnosticAndReport()` / `runElfDiagnosticAndReport()` → one-call diagnostic reports (core/JNI/Android).
+- Breakpoints: `addBreakpoint/removeBreakpoint/clearBreakpoint/breakpointsText()` (multiple breakpoints supported).
+- Trace controls: `clearTrace()`, `traceText(maxItems, eventsOnly)`, `traceExportText(maxItems=0, eventsOnly)`, `traceEntryCount()`, `traceDroppedCount()`, `setTraceMax()/traceMax()` (`nativeGetTraceEvents`, `nativeExportTrace` on JNI/Android).
+- MMIO diagnostics: `mmioStatisticsText()`, `mmioLogText(maxItems, knownOnly)` (expanded named register coverage).
+- INTC/timers: `intcRaise()/intcStatusText()`, EE timer prescalers (CLKS), MODE COF/CMPE flags, single-shot compare IRQ.
+
+Use the MD docs as the source of truth for behavior and scope:
+- [docs/ROADMAP.md](docs/ROADMAP.md) — roadmap / خارطة الطريق
+- [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) — detailed status / الحالة التفصيلية
+- [docs/STAGE2_VALIDATION.md](docs/STAGE2_VALIDATION.md) — Stage 2 manual validation protocol / بروتوكول تحقق المرحلة 2
+- [docs/ELF_DIAGNOSTICS.md](docs/ELF_DIAGNOSTICS.md) — reproducible ELF diagnostic sample / عيّنة ELF تشخيصية
+- [docs/MMIO_DIAGNOSTICS.md](docs/MMIO_DIAGNOSTICS.md) — MMIO known/unknown diagnostics / تشخيص MMIO
+- [docs/TRACE_DIAGNOSTICS.md](docs/TRACE_DIAGNOSTICS.md) — trace buffer, event filter & export / التتبع وتصفية الأحداث والتصدير
 
 ## Rules / القواعد
 - **No copyrighted BIOS or commercial game files.** / لا تضف BIOS أو ألعاب تجارية محفوظة الحقوق.
