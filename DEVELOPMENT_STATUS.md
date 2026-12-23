@@ -6,7 +6,7 @@
 ## Progress / التقدم (Real / واقعي)
 ### A) First diagnostic alpha APK (`v0.1.0-alpha`)
 - **Progress / التقدم:** 70% `███████░░░`
-- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception + trace controls (clear/drop/capacity/event filter/full export) + EE cycle budget + reproducible ELF diagnostic sample + MMIO known/unknown filtering & expanded register naming + EE timer prescalers/MODE flags/single-shot compare IRQ + manual INTC raise/status diagnostics
+- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception + trace controls (clear/drop/capacity/event filter/full export) + EE cycle budget + reproducible ELF diagnostic sample + MMIO known/unknown filtering & expanded register naming + EE timer prescalers/MODE flags/single-shot compare IRQ + manual INTC raise/status diagnostics + optional diagnostic VBlank clock
 - **Remaining / المتبقي:** real BIOS/device validation, signed/tagged alpha release (and continued Stage 3 bring-up)
 
 ### B) Stable release (`v1.0-stable`, meaningful compatibility)
@@ -26,7 +26,7 @@
 | **0** | Skeleton & UI shell + JNI bridge + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, boot diagnostics path, INTC timers/interrupts, MMIO logging, host tests | 🔄 Code-complete (pending real BIOS/device validation) / مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace controls, event filter & full export, ELF sample, MMIO filtering & expanded names, timer prescalers/flags, INTC raise/status) / جارية (تشخيصات) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace controls, event filter & full export, ELF sample, MMIO filtering & expanded names, timer prescalers/flags, INTC raise/status, diagnostic VBlank clock) / جارية (تشخيصات) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -81,6 +81,7 @@
 - [x] Trace capacity control (`setTraceMax/traceMax`) + manual INTC raise/status diagnostics (`intcRaise/intcStatusText`) + JNI/NativeBridge + Android buttons + host test.
 - [x] Trace event filter (`traceText(..., eventsOnly)` / `nativeGetTraceEvents`) + expanded MMIO register naming (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/NativeBridge + Android button + host test.
 - [x] Full trace export (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + Android export buttons + host test + bilingual [docs/TRACE_DIAGNOSTICS.md](docs/TRACE_DIAGNOSTICS.md).
+- [x] Optional cycle-driven VBlank diagnostic clock (`setVBlankEnabled` / `nativeGetVBlankStatus`) + Android buttons + host test + bilingual [docs/VBLANK_DIAGNOSTICS.md](docs/VBLANK_DIAGNOSTICS.md).
 - [ ] Complete EE execution loop + scheduler integration.
 - [ ] Accurate timer clock gating/prescaler edge cases, broader MMIO device behavior beyond named stubs/known-only filtering, more automatic interrupt sources.
 - [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games).

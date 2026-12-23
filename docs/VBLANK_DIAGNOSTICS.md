@@ -1,0 +1,56 @@
+# VBlank Diagnostic Clock / ساعة VBlank التشخيصية
+
+**EN** — Stage 3 adds an optional, cycle-driven VBlank event source for diagnostic runs. When enabled, EE cycles raise INTC `VBlankStart` (line 2) once per configured frame period and `VBlankEnd` (line 3) after a configurable end delay. It is **disabled by default**, so existing diagnostic runs remain deterministic.
+
+**AR** — تضيف المرحلة 3 مصدر أحداث VBlank اختيارياً يُدار بدورات EE أثناء التشغيلات التشخيصية. عند تفعيله، يرفع INTC `VBlankStart` (الخط 2) مرة كل فترة إطار قابلة للضبط، و`VBlankEnd` (الخط 3) بعد تأخير قابل للضبط. وهو **معطّل افتراضياً** لتبقى التشغيلات التشخيصية السابقة حتمية.
+
+---
+
+## Host API / واجهة المضيف
+
+```cpp
+void setVBlankEnabled(bool enabled);
+bool vBlankEnabled() const;
+void setVBlankFrameCycles(uint64_t cycles);      // clamped to [1024, 1<<30]
+uint64_t vBlankFrameCycles() const;
+void setVBlankEndDelayCycles(uint64_t cycles);   // clamped to [1, frameCycles-1]
+uint64_t vBlankEndDelayCycles() const;
+uint64_t vBlankFrameCount() const;
+std::string vBlankStatusText() const;
+```
+
+- Defaults: `frameCycles = 2457600` (~147.456 MHz / 60 Hz) and `endDelayCycles = 245760` (~1/10 frame). These are **diagnostic defaults only**, not validated PS2 video timing.
+- `init()`, `loadBios()`, and `loadElf()` reset runtime counters (`frameCount`, phase, end-fired) while **preserving** the enabled flag and configured periods.
+- Both `stepEE()` and `runEEDiagnostic()` tick the source with the EE cycles consumed by each instruction, immediately after the timer tick.
+- `vBlankStatusText()` prints `vblank enabled=<0|1> frame_cycles=... end_delay=... frames=... phase=... start_mask=0x... end_mask=0x...` plus the current `intcStatusText()`.
+
+**AR:** القيم الافتراضية `frameCycles=2457600` و`endDelayCycles=245760` للتشخيص فقط، وليست توقيت فيديو PS2 مُتحققاً منه. إعادة التحميل تُصفّر العدّادات التشغيلية مع الحفاظ على الإعدادات. كل من `stepEE()` و`runEEDiagnostic()` يقدّم الساعة بدورات EE بعد تحديث المؤقتات.
+
+---
+
+## Android / أندرويد
+
+**Diagnostics** buttons / أزرار شاشة التشخيص:
+
+- **Enable VBlank events (diagnostic clock)** → `nativeSetVBlankEnabled(true)` + status
+- **Disable VBlank events** → `nativeSetVBlankEnabled(false)` + status
+- **Show VBlank status** → `nativeGetVBlankStatus()`
+
+`nativeSetVBlankFrameCycles(cycles)` is exposed on JNI/NativeBridge for custom periods (clamped in core).
+
+---
+
+## Host tests / اختبارات المضيف
+
+- `test_vblank_source_frame_events` — disabled-by-default behavior, `VBlankEnd` then `VBlankStart` ordering, multi-frame ticks, period/delay clamping, and `reset()` semantics.
+- `test_emulator_vblank_diagnostic_events` — cycle-driven events through `runEEDiagnostic()` and `stepEE()`, `vBlankStatusText()`, disable gating, and configuration preservation across `loadElf()`.
+
+Both run automatically in GitHub Actions (`host-tests`).
+
+---
+
+## Scope / النطاق
+
+This is a simplified automatic interrupt source for bring-up diagnostics. It does **not** model GS/CRT video modes, scanline timing, VBlank INTC mask semantics beyond the shared `InterruptController`, or EE Cause.IP routing for VBlank lines (non-timer INTC lines are recorded in INTC status/mask only). It is **not** proof of real BIOS/device boot or game compatibility.
+
+**AR:** هذا مصدر مقاطعة تلقائي مبسّط للتشخيص فقط. لا يُنمذج أوضاع فيديو GS/CRT أو توقيت الأسطر أو توجيه خطوط VBlank إلى EE Cause.IP (خطوط INTC غير المؤقتة تُسجّل في حالة/قناع INTC فقط)، ولا يُعدّ دليلاً على إقلاع BIOS/جهاز حقيقي أو توافق ألعاب.

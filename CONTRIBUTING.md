@@ -24,6 +24,7 @@ Thanks for your interest! / شكراً لاهتمامك!
 - `Emulator::runBiosDiagnosticAndReport()` / `runDiagnosticAndReport()` / `runElfDiagnosticAndReport()` → one-call diagnostic reports (core/JNI/Android).
 - Breakpoints: `addBreakpoint/removeBreakpoint/clearBreakpoint/breakpointsText()` (multiple breakpoints supported).
 - Trace controls: `clearTrace()`, `traceText(maxItems, eventsOnly)`, `traceExportText(maxItems=0, eventsOnly)`, `traceEntryCount()`, `traceDroppedCount()`, `setTraceMax()/traceMax()` (`nativeGetTraceEvents`, `nativeExportTrace` on JNI/Android).
+- VBlank diagnostics: `setVBlankEnabled()`, `setVBlankFrameCycles()`, `setVBlankEndDelayCycles()`, `vBlankStatusText()` (`nativeSetVBlankEnabled`, `nativeSetVBlankFrameCycles`, `nativeGetVBlankStatus` on JNI/Android).
 - MMIO diagnostics: `mmioStatisticsText()`, `mmioLogText(maxItems, knownOnly)` (expanded named register coverage).
 - INTC/timers: `intcRaise()/intcStatusText()`, EE timer prescalers (CLKS), MODE COF/CMPE flags, single-shot compare IRQ.
 
@@ -34,6 +35,7 @@ Use the MD docs as the source of truth for behavior and scope:
 - [docs/ELF_DIAGNOSTICS.md](docs/ELF_DIAGNOSTICS.md) — reproducible ELF diagnostic sample / عيّنة ELF تشخيصية
 - [docs/MMIO_DIAGNOSTICS.md](docs/MMIO_DIAGNOSTICS.md) — MMIO known/unknown diagnostics / تشخيص MMIO
 - [docs/TRACE_DIAGNOSTICS.md](docs/TRACE_DIAGNOSTICS.md) — trace buffer, event filter & export / التتبع وتصفية الأحداث والتصدير
+- [docs/VBLANK_DIAGNOSTICS.md](docs/VBLANK_DIAGNOSTICS.md) — diagnostic VBlank clock & INTC lines / ساعة VBlank التشخيصية وخطوط INTC
 
 ## Rules / القواعد
 - **No copyrighted BIOS or commercial game files.** / لا تضف BIOS أو ألعاب تجارية محفوظة الحقوق.

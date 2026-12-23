@@ -86,10 +86,11 @@
 - Trace capacity control (`setTraceMax/traceMax`) + manual INTC raise/status (`intcRaise/intcStatusText`) + JNI/NativeBridge + Android buttons + host test
 - Trace events filter (`traceText(..., eventsOnly)` / `nativeGetTraceEvents`) + expanded MMIO register naming (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/NativeBridge + Android button + host test
 - Full trace export (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + Android export buttons + host test (see [TRACE_DIAGNOSTICS.md](TRACE_DIAGNOSTICS.md))
+- Optional cycle-driven VBlank diagnostic clock (`setVBlankEnabled` / `nativeGetVBlankStatus`) + JNI/NativeBridge + Android buttons + host test (see [VBLANK_DIAGNOSTICS.md](VBLANK_DIAGNOSTICS.md))
 
 **EN (remaining)**
 - More complete EE execution loop integration (cycle budget is available, full scheduler alignment is not)
-- Accurate timer clock gating/edge cases and automatic interrupt sources
+- Accurate timer clock gating/edge cases and video-accurate automatic interrupt sources (a configurable diagnostic VBlank clock is in place)
 - Broader MMIO device behavior beyond named stubs / known-only filtering
 - Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games)
 
@@ -107,11 +108,12 @@
 - مقياسات توقيت EE (CLKS 1/1..1/1024) + أعلام COF/CMPE في MODE + مقاطعة مقارنة لمرة واحدة + اختبار مضيف
 - التحكم بسعة التتبع (`setTraceMax/traceMax`) + رفع/عرض حالة INTC يدويًا (`intcRaise/intcStatusText`) + JNI/NativeBridge + أزرار Android + اختبار مضيف
 - تصفية أحداث التتبع (`traceText(..., eventsOnly)` / `nativeGetTraceEvents`) + توسيع أسماء سجلات MMIO (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/NativeBridge + زر Android + اختبار مضيف
-- التصدير الكامل للتتبع (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + أزرار Android + اختبار مضيف
+- التصدير الكامل للتتبع (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + أزرار Android + اختبار مضيف (انظر [TRACE_DIAGNOSTICS.md](TRACE_DIAGNOSTICS.md))
+- ساعة VBlank تشخيصية اختيارية بدورات EE (`setVBlankEnabled` / `nativeGetVBlankStatus`) + JNI/NativeBridge + أزرار Android + اختبار مضيف (انظر [VBLANK_DIAGNOSTICS.md](VBLANK_DIAGNOSTICS.md))
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE (ميزانية الدورات متوفرة، لكن المحاذاة الكاملة للمجدول لم تكتمل)
-- دقة بوابات/حالات المؤقتات الحدّية ومصادر المقاطعات التلقائية
+- دقة بوابات/حالات المؤقتات الحدّية ومصادر المقاطعات التلقائية الدقيقة لفيديو PS2 (تتوفر ساعة VBlank تشخيصية قابلة للضبط)
 - سلوك أوسع لأجهزة MMIO تتجاوز الستubs المسماة وعرض المعروف فقط
 - تغطية أوسع لـ homebrew تتجاوز العيّنة التشخيصية الصغيرة (وليس ألعاب تجارية)
 
