@@ -51,7 +51,7 @@ Use the MD docs as the source of truth for behavior and scope:
 6. JIT only after interpreter correctness
 
 ## Build / البناء
-See `README.md` and `DEVELOPMENT_STATUS.md`.
+Android builds pin **NDK r30 (`30.0.16248370`)** + CMake 3.22.1 (see `android/app/build.gradle` and `.github/workflows/android.yml`). For a local NDK outside the SDK, set `sdk.dir`/`ndk.dir` in the gitignored `android/local.properties` (escape Windows backslashes). See `README.md` and `DEVELOPMENT_STATUS.md`.
 
 ## Good first contributions / مساهمات مناسبة للبداية
 - Host tests for EE/Memory/loader edge cases

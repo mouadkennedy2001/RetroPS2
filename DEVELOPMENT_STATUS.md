@@ -108,6 +108,7 @@
 - ELF32 loader + diagnostic stepping.
 - Boot diagnostics path (BIOS load at reset vector, trace/CPU state/MMIO top-access summary).
 - Host tests (CTest) covering validators/memory/EE/ELF/INTC/timers/MMIO/boot report.
+- Android debug APK builds with NDK r30 (`30.0.16248370`) for `arm64-v8a`, `armeabi-v7a`, `x86_64` (build/packaging verified; **not** device boot validation).
 
 **AR**
 - واجهة Android + مدير BIOS + مكتبة الألعاب (تدفقات SAF حقيقية للاستيراد/التحقق/الحفظ).
@@ -116,6 +117,7 @@
 - محمل ELF32 + تنفيذ تشخيصي بالخطوات.
 - مسار تشخيص الإقلاع (تحميل BIOS عند reset vector، trace/حالة CPU/ملخص MMIO).
 - اختبارات المضيف (CTest) للمدققات/الذاكرة/EE/ELF/INTC/Timers/MMIO/تقرير الإقلاع.
+- بناء APK تصحيح أندرويد بنجاح بـ NDK r30 (`30.0.16248370`) للمعماريات `arm64-v8a` و`armeabi-v7a` و`x86_64` (تحقق ترجمة/تغليف فقط، **وليس** تحقق إقلاع على جهاز).
 
 ## What is NOT implemented / ما لم يُنفذ بعد
 **EN**

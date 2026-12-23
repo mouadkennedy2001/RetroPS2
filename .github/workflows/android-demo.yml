@@ -28,7 +28,7 @@ jobs:
 
       - name: Install Android build tools and GIF encoder
         run: |
-          sdkmanager "ndk;26.1.10909125" "cmake;3.22.1" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          sdkmanager "ndk;30.0.16248370" "cmake;3.22.1" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 

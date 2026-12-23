@@ -207,20 +207,25 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 ## 🛠️ Build / البناء
 
 ### Android (Debug APK)
-Requirements: Android SDK + NDK + CMake + JDK 17.
+Requirements: Android SDK (platform 34, build-tools 34+, CMake 3.22.1) + **NDK r30 (`30.0.16248370`)** + JDK 17. The NDK version is pinned in `android/app/build.gradle` and installed by CI workflows.
 
 ```bash
 cd android
 ./gradlew :app:assembleDebug
 ```
 
-Windows PowerShell:
+Windows PowerShell (if your NDK is outside the Android SDK, point to it in gitignored `android/local.properties`):
 ```powershell
+# android/local.properties — escape Windows backslashes!
+# sdk.dir=D:\\Android\\Sdk
+# ndk.dir=C:\\path\\to\\android-ndk-r30
 cd android
 .\gradlew.bat :app:assembleDebug
 ```
 
-APK output: `android/app/build/outputs/apk/debug/app-debug.apk`
+APK output: `android/app/build/outputs/apk/debug/app-debug.apk` (includes `libretrops2_core.so` for `arm64-v8a`, `armeabi-v7a`, `x86_64`).
+
+> **Note / ملاحظة:** A successful APK build verifies compilation and packaging only; it is **not** proof of real BIOS/device boot validation. / نجاح بناء APK يتحقق من الترجمة والتغليف فقط، وليس دليلاً على تحقق الإقلاع على BIOS/جهاز حقيقي.
 
 ### Host tests (CMake + C++ compiler)
 ```bash
