@@ -13,6 +13,7 @@
   <img alt="Status" src="https://img.shields.io/badge/Status-Alpha%20Foundation-f39c12?style=for-the-badge">
   <img alt="v0.1 Alpha Progress" src="https://img.shields.io/badge/v0.1_Alpha_Diagnostic-70%25-f39c12?style=for-the-badge">
   <img alt="v1.0 Stable Progress" src="https://img.shields.io/badge/v1.0_Stable-4%25-8b0000?style=for-the-badge">
+  <a href="https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1"><img alt="Diagnostic Alpha Release" src="https://img.shields.io/badge/Release-v0.1.0--alpha.1-f39c12?style=for-the-badge&logo=github"></a>
   <img alt="License" src="https://img.shields.io/badge/License-MIT-1f8f4e?style=for-the-badge">
 </p>
 
@@ -30,6 +31,7 @@
   <a href="#-english">English</a> •
   <a href="#-العربية">العربية</a> •
   <a href="#-screenshots--صور">Screenshots</a> •
+  <a href="#-download--التحميل">Download</a> •
   <a href="#-project-phases--مراحل-المشروع">Phases</a> •
   <a href="#-build--البناء">Build</a>
 </p>
@@ -56,17 +58,18 @@
 | Native core foundation (memory/EE/ELF/COP0/JNI) / أساس النواة الأصلية | ✅ |
 | Boot diagnostics path (reset vector, MMIO, trace, report) / مسار تشخيص الإقلاع | ✅ |
 | Android diagnostics workflow / سير عمل التشخيص في Android | ✅ |
-| Stage 3 diagnostic controls (wrappers/breakpoints/stop-on-exception/cycle-budget/trace/MMIO/timer/INTC) / أدوات تشخيص Stage 3 | ✅ |
+| Stage 3 diagnostic controls (wrappers/breakpoints/stop-on-exception/cycle-budget/trace/MMIO/timer/INTC/VBlank clock) / أدوات تشخيص Stage 3 | ✅ |
 | Real BIOS/device validation / تحقق على BIOS وجهاز حقيقي | ⏳ |
 | ELF homebrew diagnostic sample + documented run / عينة ELF homebrew وتشغيل موثق | ✅ |
-| Signed/tagged alpha APK release / إصدار APK Alpha موقع وموسوم | ⏳ |
+| Tagged diagnostic alpha APK release (`v0.1.0-alpha.1`, unsigned debug build) / إصدار APK Alpha تشخيصي موسوم (بناء debug غير موقع) | ✅ |
+| Signed release build + real BIOS/device validation / بناء إصدار موقع + تحقق على BIOS/جهاز حقيقي | ⏳ |
 
 ### B) Stable release / الإصدار المستقر (`v1.0-stable`)
 **Progress / التقدم:** **4%** `░░░░░░░░░░` (long-term / بعيد المدى)
 
 | Stable milestone / معلم الاستقرار | Status / الحالة |
 |---|---|
-| Foundation + diagnostics (Stages 0-2 partial) / الأساس + التشخيص | 🔄 |
+| Foundation + diagnostics (Stages 0-1 done; Stage 2 code-complete pending real BIOS/device validation) / الأساس + التشخيص (المرحلتان 0-1 مكتملتان؛ المرحلة 2 مكتملة برمجياً بانتظار تحقق BIOS/جهاز حقيقي) | 🔄 |
 | Full CPU/system emulation (EE/IOP/VU/DMA/timers/interrupts) / اكتمال محاكاة النظام | ⏳ |
 | GS/GPU + audio + input + save states / الرسوميات + الصوت + الإدخال + الحفظ | ⏳ |
 | Homebrew compatibility / توافق Homebrew | ⏳ |
@@ -144,8 +147,18 @@ RetroPS2 هو مشروع محاكي PlayStation 2 مستقل يُبنى من ا�
 |---|---|---|
 | ![Home UI](docs/assets/ui-home.svg) | ![BIOS Manager UI](docs/assets/ui-bios.svg) | ![Game Library UI](docs/assets/ui-games.svg) |
 
-> These are UI mockups/direction assets in the repo (not proof of game compatibility). Real Android emulator captures can be produced by the [Android Demo Capture workflow](https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android-demo.yml).  
-> هذه صور توضيحية لواجهة المشروع (وليست دليلاً على تشغيل الألعاب). يمكن توليد لقطات Android حقيقية عبر Workflow الخاص بالعرض.
+> These are UI mockups/direction assets in the repo (not proof of game compatibility). Real Android emulator captures can be produced by the [Android Demo Capture workflow](https://github.com/mouadkennedy2001/RetroPS2/actions/workflows/android-demo.yml) (its emulator UI capture step currently fails; `host-tests` and `android-debug-apk` in Android CI pass).  
+> هذه صور توضيحية لواجهة المشروع (وليست دليلاً على تشغيل الألعاب). يمكن توليد لقطات Android حقيقية عبر Workflow الخاص بالعرض (خطوة التقاط واجهة المحاكي تفشل حالياً؛ بينما ينجح `host-tests` و`android-debug-apk` في Android CI).
+
+---
+
+## 📦 Download (Diagnostic Alpha) / التحميل (Alpha تشخيصي)
+
+- **Release:** [v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1) — pre-release, **unsigned debug APK**, diagnostic build only.
+- **Direct APK:** [RetroPS2-v0.1.0-alpha.1-debug.apk](https://github.com/mouadkennedy2001/RetroPS2/releases/download/v0.1.0-alpha.1/RetroPS2-v0.1.0-alpha.1-debug.apk) (`arm64-v8a`, `armeabi-v7a`, `x86_64`).
+
+**EN:** This APK is for UI/BIOS/ISO/diagnostics bring-up only. It is **not** a signed production release and **cannot run commercial PS2 games**.  
+**AR:** هذا APK مخصص لتجربة الواجهة/BIOS/ISO/التشخيص فقط. **ليس** إنتاجاً موقعاً و**لا يشغل ألعاب PS2 التجارية**.
 
 ---
 

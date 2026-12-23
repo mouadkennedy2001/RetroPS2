@@ -60,3 +60,6 @@ All run automatically in GitHub Actions (`host-tests`).
 Trace diagnostics observe the currently implemented EE interpreter subset. They do **not** add full disassembly, symbol decoding, cycle-accurate scheduler alignment, or game compatibility.
 
 **AR:** يراقب تتبع التشخيص مجموعة تعليمات EE المُنفّذة حالياً فقط. لا يضيف تفكيكاً كاملاً أو رموزاً أو محاذاة مجدول دقيقة أو توافق ألعاب.
+
+These diagnostics are included in the [v0.1.0-alpha.1 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1).  
+**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1).

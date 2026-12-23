@@ -63,3 +63,6 @@ In **Diagnostics**: pick an ELF, then use **Run 10000 (until error)** or **Run l
 This advances the Stage 3 milestone “ELF homebrew diagnostic run”. It does **not** mean PS2 homebrew compatibility in general, and it does **not** touch commercial games.
 
 **AR:** هذا يغطي بند "تشخيص ELF homebrew" في المرحلة 3، ولا يعني توافق homebrew بشكل عام، ولا يتعلق بالألعاب التجارية.
+
+These diagnostics are included in the [v0.1.0-alpha.1 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1).  
+**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1).

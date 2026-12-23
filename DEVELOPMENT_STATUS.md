@@ -1,13 +1,14 @@
 # RetroPS2 — Development Status / حالة التطوير
 
-**Date / التاريخ:** 2026-12-22  
-**Current Stage / المرحلة الحالية:** Stage 2 code-complete (pending real BIOS/device validation) + Stage 3 in progress (diagnostics) / المرحلة 2 مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) + المرحلة 3 جارية (تشخيصات)
+**Date / التاريخ:** 2026-12-23  
+**Current Stage / المرحلة الحالية:** Stage 2 code-complete (pending real BIOS/device validation) + Stage 3 in progress (diagnostics) / المرحلة 2 مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) + المرحلة 3 جارية (تشخيصات)  
+**Diagnostic Alpha Release / إصدار Alpha تشخيصي:** [v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1) — unsigned debug APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`), pre-release for diagnostics only / بناء debug غير موقع للتشخيص فقط
 
 ## Progress / التقدم (Real / واقعي)
 ### A) First diagnostic alpha APK (`v0.1.0-alpha`)
 - **Progress / التقدم:** 70% `███████░░░`
 - **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception + trace controls (clear/drop/capacity/event filter/full export) + EE cycle budget + reproducible ELF diagnostic sample + MMIO known/unknown filtering & expanded register naming + EE timer prescalers/MODE flags/single-shot compare IRQ + manual INTC raise/status diagnostics + optional diagnostic VBlank clock
-- **Remaining / المتبقي:** real BIOS/device validation, signed/tagged alpha release (and continued Stage 3 bring-up)
+- **Remaining / المتبقي:** real BIOS/device validation, signed production release build (unsigned diagnostic alpha `v0.1.0-alpha.1` is published), and continued Stage 3 bring-up / التحقق على BIOS وجهاز حقيقي، بناء إنتاج موقع (نُشر Alpha تشخيصي غير موقع)، ومواصلة أعمال المرحلة 3
 
 ### B) Stable release (`v1.0-stable`, meaningful compatibility)
 - **Progress / التقدم:** 4% `░░░░░░░░░░`
@@ -83,7 +84,7 @@
 - [x] Full trace export (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + Android export buttons + host test + bilingual [docs/TRACE_DIAGNOSTICS.md](docs/TRACE_DIAGNOSTICS.md).
 - [x] Optional cycle-driven VBlank diagnostic clock (`setVBlankEnabled` / `nativeGetVBlankStatus`) + Android buttons + host test + bilingual [docs/VBLANK_DIAGNOSTICS.md](docs/VBLANK_DIAGNOSTICS.md).
 - [ ] Complete EE execution loop + scheduler integration.
-- [ ] Accurate timer clock gating/prescaler edge cases, broader MMIO device behavior beyond named stubs/known-only filtering, more automatic interrupt sources.
+- [ ] Accurate timer clock gating/prescaler edge cases, broader MMIO device behavior beyond named stubs/known-only filtering, video-accurate automatic interrupt sources (a configurable diagnostic VBlank clock is in place).
 - [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games).
 
 ### Stage 4 — Graphics/audio/input (Planned / مخطط)
@@ -143,25 +144,28 @@ cmake --build build_host -j
 ctest --test-dir build_host --output-on-failure
 ```
 
-### Android APK
+### Android APK (NDK r30 `30.0.16248370` pinned)
 ```bash
 cd android
 ./gradlew :app:assembleDebug
 ```
-Windows PowerShell: `cd android; .\gradlew.bat :app:assembleDebug`
+Windows PowerShell: `cd android; .\gradlew.bat :app:assembleDebug`  
+Prebuilt diagnostic APK: [v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1) (unsigned debug build).
 
 ## Known limitations / قيود معروفة
 **EN**
 - BIOS validation is heuristic (not a full authenticity check).
 - ISO import copies files into app storage (SAF streaming planned).
-- No automated UI tests yet.
+- No automated UI tests yet; the `Android Demo Capture` workflow currently fails at its emulator UI capture step (pre-existing; Android CI `host-tests` and `android-debug-apk` pass).
 - Real BIOS boot-path validation requires a user-supplied BIOS and Android device.
+- Published `v0.1.0-alpha.1` APK is an unsigned debug diagnostic build, not a signed production release.
 
 **AR**
 - تحقق BIOS تقريبي (ليس تحقق أصالة كامل).
 - استيراد ISO ينسخ الملفات إلى مساحة التطبيق (دعم SAF streaming مخطط).
-- لا توجد اختبارات UI مؤتمتة بعد.
+- لا توجد اختبارات UI مؤتمتة بعد؛ وWorkflow `Android Demo Capture` يفشل حالياً في خطوة التقاط واجهة المحاكي (فشل سابق؛ بينما ينجح `host-tests` و`android-debug-apk` في Android CI).
 - التحقق من مسار إقلاع BIOS الحقيقي يتطلب BIOS من المستخدم وجهاز Android.
+- APK المنشور `v0.1.0-alpha.1` بناء debug غير موقع للتشخيص، وليس إصدار إنتاج موقعاً.
 
 ## Honest limitation / قيد صريح
 **EN:** Completing a full PS2 emulator is a long multi-stage effort. This repo progresses in real, testable increments; it does **not** claim commercial game compatibility yet.  

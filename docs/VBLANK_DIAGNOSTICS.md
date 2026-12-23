@@ -54,3 +54,6 @@ Both run automatically in GitHub Actions (`host-tests`).
 This is a simplified automatic interrupt source for bring-up diagnostics. It does **not** model GS/CRT video modes, scanline timing, VBlank INTC mask semantics beyond the shared `InterruptController`, or EE Cause.IP routing for VBlank lines (non-timer INTC lines are recorded in INTC status/mask only). It is **not** proof of real BIOS/device boot or game compatibility.
 
 **AR:** هذا مصدر مقاطعة تلقائي مبسّط للتشخيص فقط. لا يُنمذج أوضاع فيديو GS/CRT أو توقيت الأسطر أو توجيه خطوط VBlank إلى EE Cause.IP (خطوط INTC غير المؤقتة تُسجّل في حالة/قناع INTC فقط)، ولا يُعدّ دليلاً على إقلاع BIOS/جهاز حقيقي أو توافق ألعاب.
+
+This diagnostic clock is included in the [v0.1.0-alpha.1 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1).  
+**AR:** هذه الساعة التشخيصية متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1).

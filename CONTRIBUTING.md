@@ -7,6 +7,8 @@ Thanks for your interest! / شكراً لاهتمامك!
 
 **AR:** RetroPS2 في تطوير مبكر. يوفر حالياً أساساً حقيقياً (واجهة Android، استيراد/تحقق BIOS/ISO، جسر JNI، خريطة الذاكرة/مفسر EE، loaders) بالإضافة إلى **تشخيصات الإقلاع** (ملخص التشغيل، ملخص أعلى وصول MMIO، تتبع CPU من متجه reset `0xBFC00000`، و `nativeGetBootDiagnosticReport`). **لا يشغل ألعاب PS2 التجارية بعد**.
 
+**Diagnostic alpha:** [v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1) is published as an unsigned debug APK for diagnostics only / نُشر إصدار Alpha تشخيصي `v0.1.0-alpha.1` كـAPK debug غير موقع للتشخيص فقط.
+
 ## Project Phases / مراحل المشروع
 
 | Stage / المرحلة | Focus / التركيز | Status / الحالة |
@@ -14,7 +16,7 @@ Thanks for your interest! / شكراً لاهتمامك!
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF, COP0, boot diagnostics, INTC, MMIO | 🔄 Code-complete (pending real BIOS/device validation) / مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) |
-| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace controls, ELF sample, MMIO filtering, timer prescalers, INTC raise) / جارية (تشخيصات) |
+| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace & export, ELF sample, MMIO filtering/names, timer prescalers, INTC raise, VBlank diagnostic clock) / جارية (تشخيصات: أغلفة/نقاط توقف/إيقاف عند الاستثناء/ميزانية دورات/تتبع وتصدير، عيّنة ELF، تصفية وتسمية MMIO، مقياسات المؤقتات، رفع INTC، ساعة VBlank تشخيصية) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON + JIT (after interpreter correctness) | ⏳ Planned / مخطط |

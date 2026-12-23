@@ -4,7 +4,8 @@
 > **AR:** هذه خارطة طريق واقعية ومرحلية. مشروع RetroPS2 **لا يشغل** ألعاب PS2 التجارية بعد.
 
 **Progress / التقدم (real):** `v0.1.0-alpha` diagnostic APK = **70%** (`███████░░░`) | `v1.0-stable` meaningful compatibility = **4%** (`░░░░░░░░░░`).  
-**AR:** تقدم واقعي: إصدار Alpha تشخيصي 70%، والإصدار المستقر v1.0 (توافق فعلي) 4% فقط.
+**AR:** تقدم واقعي: إصدار Alpha تشخيصي 70%، والإصدار المستقر v1.0 (توافق فعلي) 4% فقط.  
+**Diagnostic alpha APK / APK Alpha تشخيصي:** [v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1) (unsigned debug build, diagnostics only / بناء debug غير موقع للتشخيص فقط).
 
 ## Stages / المراحل
 
@@ -39,7 +40,7 @@
 ---
 
 ## Stage 2 — Core Foundation + Boot Diagnostics / أساس النواة + تشخيص الإقلاع
-**Status / الحالة:** 🔄 In progress (code-complete, pending real BIOS/device validation) / جارية (مكتملة برمجياً، بانتظار تحقق BIOS حقيقي على جهاز)
+**Status / الحالة:** 🔄 Code-complete (pending real BIOS/device validation) / مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي)
 
 **EN (done)**
 - Memory map (RAM/Scratchpad/BIOS, KSEG mirrors, R/W 8/16/32/64)
@@ -69,7 +70,7 @@
 ---
 
 ## Stage 3 — Execution Loop & Scheduler / حلقة التنفيذ والمجدول
-**Status / الحالة:** 🔄 In progress / جارية (initial diagnostics)
+**Status / الحالة:** 🔄 In progress / جارية (diagnostics implemented; full execution loop & scheduler pending / التشخيصات منفذة؛ حلقة التنفيذ والمجدول الكاملان قيد الانتظار)
 
 **EN (done so far)**
 - One-call BIOS diagnostic report (`runBiosDiagnosticAndReport`) across core/JNI/Android
