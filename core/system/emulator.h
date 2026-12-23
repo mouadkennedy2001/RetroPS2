@@ -113,7 +113,10 @@ public:
     size_t traceMax() const { return traceMax_; }
     size_t traceEntryCount() const { return trace_.size(); }
     size_t traceDroppedCount() const { return traceDropped_; }
-    std::string traceText(size_t maxItems = 16) const;
+    // eventsOnly=true keeps errors and notable events (exceptions/breakpoints/stops), skipping plain "run" entries.
+    std::string traceText(size_t maxItems = 16, bool eventsOnly = false) const;
+    // Export retained trace entries (bounded by traceMax_); maxItems=0 exports all retained entries.
+    std::string traceExportText(size_t maxItems = 0, bool eventsOnly = false) const;
 
     const RunSummary& lastRunSummary() const { return lastRun_; }
     std::string runSummaryText() const;

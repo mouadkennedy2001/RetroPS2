@@ -352,6 +352,15 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetTrace(JNIEnv* 
     return env->NewStringUTF(g_emulator.traceText(n).c_str());
 }
 
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetTraceEvents(JNIEnv* env, jobject, jint maxItems) {
+    size_t n = (maxItems > 0) ? static_cast<size_t>(maxItems) : 32;
+    return env->NewStringUTF(g_emulator.traceText(n, true).c_str());
+}
+
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeExportTrace(JNIEnv* env, jobject, jboolean eventsOnly) {
+    return env->NewStringUTF(g_emulator.traceExportText(0, eventsOnly == JNI_TRUE).c_str());
+}
+
 JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeClearTrace(JNIEnv*, jobject) {
     g_emulator.clearTrace();
 }

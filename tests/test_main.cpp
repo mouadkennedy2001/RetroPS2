@@ -10,6 +10,8 @@
 #include <cstdio>
 #include <fstream>
 #include <cassert>
+#include <algorithm>
+#include <string>
 
 static int g_fail = 0;
 #define CHECK(cond, msg) do { if (!(cond)) { std::cerr << "[FAIL] " << msg << "\n"; ++g_fail; } else { std::cout << "[OK] " << msg << "\n"; } } while(0)
@@ -1199,6 +1201,118 @@ static void test_emulator_boot_diagnostic_report() {
 }
 
 
+static void test_emulator_trace_events_filter_and_mmio_names() {
+    // Trace events filter: plain "run" entries are hidden, notable events remain.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,12); write_u32le(elf,ph+20,12);
+    write_u32le(elf,0x80,0x1000FFFF); // BEQ r0,r0,-1
+    write_u32le(elf,0x84,0x00000000); // NOP
+    const char* path = "tmp_trace_events.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "trace events filter init/load");
+    std::remove(path);
+    emu.clearTrace();
+    emu.runEEDiagnostic(10, 1); // plain run entries
+    emu.setBreakpoint(emu.eePc());
+    emu.runEEDiagnostic(1, 1); // breakpoint event
+    std::string all = emu.traceText(32, false);
+    std::string events = emu.traceText(32, true);
+    CHECK(all.find("OK run") != std::string::npos, "traceText includes run entries by default");
+    CHECK(events.find("filter=events") != std::string::npos, "traceText events filter marks header");
+    CHECK(events.find("breakpoint") != std::string::npos, "traceText events filter keeps breakpoint event");
+    CHECK(events.find("OK run") == std::string::npos, "traceText events filter hides plain run entries");
+
+    // MMIO name coverage for newly named registers.
+    retrops2::system::Emulator emu2;
+    CHECK(emu2.init(), "mmio name coverage init");
+    emu2.setMmioLogging(true);
+    emu2.clearMmioLog();
+    std::vector<uint8_t> elf2(0x140, 0);
+    elf2[0]=0x7F; elf2[1]='E'; elf2[2]='L'; elf2[3]='F';
+    elf2[4]=1; elf2[5]=1; elf2[6]=1;
+    write_u16le(elf2,16,2); write_u16le(elf2,18,8); write_u32le(elf2,20,1);
+    write_u32le(elf2,24,0x00100000); write_u32le(elf2,28,0x34);
+    write_u16le(elf2,40,52); write_u16le(elf2,42,32); write_u16le(elf2,44,1);
+    size_t ph2=0x34;
+    write_u32le(elf2,ph2+0,1); write_u32le(elf2,ph2+4,0x80); write_u32le(elf2,ph2+8,0x00100000);
+    write_u32le(elf2,ph2+12,0x00100000); write_u32le(elf2,ph2+16,40); write_u32le(elf2,ph2+20,40);
+    auto put32=[&](size_t o,uint32_t v){ write_u32le(elf2,o,v); };
+    put32(0x80, 0x3C011200); // LUI r1,0x1200
+    put32(0x84, 0x34211030); // ORI r1,0x1030 -> GS_SIGLBLID
+    put32(0x88, 0x8C220000); // LW r2,0(r1)
+    put32(0x8C, 0x3C031000); // LUI r3,0x1000
+    put32(0x90, 0x3463F430); // ORI r3,0xF430 -> MCH_RICM
+    put32(0x94, 0x8C640000); // LW r4,0(r3)
+    put32(0x98, 0x3C051000); // LUI r5,0x1000
+    put32(0x9C, 0x34A52000); // ORI r5,0x2000 -> IPU_CMD
+    put32(0xA0, 0x8CA60000); // LW r6,0(r5)
+    put32(0xA4, 0x00000000); // NOP
+    const char* path2 = "tmp_mmio_names.elf";
+    { std::ofstream f(path2, std::ios::binary); f.write(reinterpret_cast<const char*>(elf2.data()), (std::streamsize)elf2.size()); }
+    CHECK(emu2.loadElf(path2), "mmio name coverage ELF loads");
+    std::remove(path2);
+    emu2.runEEDiagnostic(10, 1);
+    std::string log = emu2.mmioLogText(32);
+    CHECK(log.find("GS_SIGLBLID") != std::string::npos, "mmio log names GS_SIGLBLID");
+    CHECK(log.find("MCH_RICM") != std::string::npos, "mmio log names MCH_RICM");
+    CHECK(log.find("IPU_CMD") != std::string::npos, "mmio log names IPU_CMD");
+}
+
+static void test_emulator_trace_export_controls() {
+    // Loop ELF produces plain run entries; a breakpoint produces a notable event.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,12); write_u32le(elf,ph+20,12);
+    write_u32le(elf,0x80,0x1000FFFF); // BEQ r0,r0,-1
+    write_u32le(elf,0x84,0x00000000); // NOP
+    const char* path = "tmp_trace_export.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "trace export init/load");
+    std::remove(path);
+    emu.clearTrace();
+    emu.setTraceMax(64);
+    emu.runEEDiagnostic(200, 1); // 200 entries -> 64 retained, 136 dropped
+    std::string all = emu.traceExportText();
+    CHECK(all.find("trace_export count=64 shown=64 dropped=136 capacity=64 filter=all") != std::string::npos,
+        "trace export header reports full retained count and capacity");
+    const size_t pcLines = std::count(all.begin(), all.end(), '\n');
+    CHECK(pcLines == 65, "trace export includes every retained entry");
+    CHECK(all.find("OK run") != std::string::npos, "trace export includes run entries by default");
+
+    std::string tail = emu.traceExportText(10);
+    CHECK(tail.find("count=64 shown=10") != std::string::npos, "trace export respects optional maxItems");
+    CHECK(std::count(tail.begin(), tail.end(), '\n') == 11, "trace export emits requested entry count");
+
+    emu.setBreakpoint(emu.eePc());
+    emu.runEEDiagnostic(1, 1); // adds a breakpoint event
+    std::string events = emu.traceExportText(0, true);
+    CHECK(events.find("filter=events") != std::string::npos, "trace event export marks header filter");
+    CHECK(events.find("breakpoint") != std::string::npos, "trace event export keeps breakpoint event");
+    CHECK(events.find("OK run") == std::string::npos, "trace event export hides plain run entries");
+
+    emu.clearTrace();
+    std::string empty = emu.traceExportText();
+    CHECK(empty.find("trace_export count=0 shown=0 dropped=0") != std::string::npos, "trace export after clear reports zero");
+    CHECK(empty.find("(no matching trace entries)") != std::string::npos, "trace export after clear has empty marker");
+}
+
 static void test_emulator_trace_capacity_and_intc_raise() {
     retrops2::system::Emulator emu;
     CHECK(emu.init(), "trace capacity/init ok");
@@ -1289,6 +1403,8 @@ int main() {
     test_emulator_elf_report_stop_on_exception();
     test_emulator_cycle_budget();
     test_emulator_trace_controls();
+    test_emulator_trace_events_filter_and_mmio_names();
+    test_emulator_trace_export_controls();
     test_emulator_trace_capacity_and_intc_raise();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";

@@ -27,13 +27,25 @@ struct CoreMmioHandler final : retrops2::memory::IMmioHandler {
         if (phys == 0x1000F000u) { value = intc.status(); return true; } // INTC_STAT
         if (phys == 0x1000F010u) { value = intc.mask(); return true; }   // INTC_MASK
         if (timers.mmioRead(phys, value)) return true;
-        // SIF + DMAC + GIF/VIF basic stored registers (stub).
+        // SIF + DMAC + GIF/VIF/GS/IPU/MCH basic stored registers (stub).
         switch (phys) {
+            case 0x1000F130u: case 0x1000F180u:
             case 0x1000F200u: case 0x1000F210u: case 0x1000F220u: case 0x1000F230u:
             case 0x1000F240u: case 0x1000F260u:
+            case 0x1000F430u: case 0x1000F440u:
             case 0x1000E000u: case 0x1000E010u: case 0x1000E020u: case 0x1000E030u:
             case 0x1000E040u: case 0x1000E050u: case 0x1000F520u: case 0x1000F590u:
-            case 0x10003020u: case 0x10003C00u: case 0x10003C80u:
+            case 0x10002000u: case 0x10002010u: case 0x10002020u: case 0x10002030u:
+            case 0x10003000u: case 0x10003010u: case 0x10003020u:
+            case 0x10003040u: case 0x10003050u: case 0x10003060u: case 0x10003070u:
+            case 0x10003080u: case 0x10003090u: case 0x100030A0u:
+            case 0x10003C00u: case 0x10003C10u: case 0x10003C20u: case 0x10003C30u:
+            case 0x10003C40u: case 0x10003C50u:
+            case 0x10003C80u: case 0x10003C90u: case 0x10003CA0u: case 0x10003CB0u:
+            case 0x10003CC0u: case 0x10003CD0u:
+            case 0x12000000u: case 0x12000020u: case 0x12000030u: case 0x12000040u:
+            case 0x12000050u: case 0x12000060u: case 0x12000070u:
+            case 0x12001000u: case 0x12001010u: case 0x12001020u: case 0x12001030u:
                 value = regs.count(phys) ? regs[phys] : 0u;
                 return true;
             default:
@@ -46,11 +58,23 @@ struct CoreMmioHandler final : retrops2::memory::IMmioHandler {
         if (phys == 0x1000F010u) { intc.toggleMask(static_cast<uint16_t>(value & 0xFFFFu)); return true; }      // write-1-to-toggle
         if (timers.mmioWrite(phys, value)) return true;
         switch (phys) {
+            case 0x1000F130u: case 0x1000F180u:
             case 0x1000F200u: case 0x1000F210u: case 0x1000F220u: case 0x1000F230u:
             case 0x1000F240u: case 0x1000F260u:
+            case 0x1000F430u: case 0x1000F440u:
             case 0x1000E000u: case 0x1000E010u: case 0x1000E020u: case 0x1000E030u:
             case 0x1000E040u: case 0x1000E050u: case 0x1000F520u: case 0x1000F590u:
-            case 0x10003020u: case 0x10003C00u: case 0x10003C80u:
+            case 0x10002000u: case 0x10002010u: case 0x10002020u: case 0x10002030u:
+            case 0x10003000u: case 0x10003010u: case 0x10003020u:
+            case 0x10003040u: case 0x10003050u: case 0x10003060u: case 0x10003070u:
+            case 0x10003080u: case 0x10003090u: case 0x100030A0u:
+            case 0x10003C00u: case 0x10003C10u: case 0x10003C20u: case 0x10003C30u:
+            case 0x10003C40u: case 0x10003C50u:
+            case 0x10003C80u: case 0x10003C90u: case 0x10003CA0u: case 0x10003CB0u:
+            case 0x10003CC0u: case 0x10003CD0u:
+            case 0x12000000u: case 0x12000020u: case 0x12000030u: case 0x12000040u:
+            case 0x12000050u: case 0x12000060u: case 0x12000070u:
+            case 0x12001000u: case 0x12001010u: case 0x12001020u: case 0x12001030u:
                 regs[phys] = value;
                 return true;
             default:
@@ -59,6 +83,22 @@ struct CoreMmioHandler final : retrops2::memory::IMmioHandler {
         return false;
     }
 };
+
+inline bool isTraceEvent(const Emulator::TraceEntry& e) {
+    return !e.ok || (e.note[0] != '\0' && std::strcmp(e.note, "run") != 0);
+}
+
+std::string traceEntriesText(const std::vector<Emulator::TraceEntry>& entries, size_t start, size_t end) {
+    char line[176];
+    std::string out;
+    for (size_t i = start; i < end; ++i) {
+        const auto& e = entries[i];
+        std::snprintf(line, sizeof(line), "pc=0x%08X instr=0x%08X %s %s\n",
+            (unsigned)e.pc, (unsigned)e.instr, e.ok ? "OK" : "ERR", e.note);
+        out += line;
+    }
+    return out;
+}
 } // namespace
 
 Emulator::Emulator() : ee_(memory_) {
@@ -210,22 +250,48 @@ std::vector<Emulator::TraceEntry> Emulator::lastTrace(size_t maxItems) const {
     return std::vector<TraceEntry>(trace_.begin() + static_cast<std::vector<TraceEntry>::difference_type>(start), trace_.end());
 }
 
-std::string Emulator::traceText(size_t maxItems) const {
+std::string Emulator::traceText(size_t maxItems, bool eventsOnly) const {
     char line[176];
-    std::snprintf(line, sizeof(line), "trace_count=%u dropped=%u\n",
-        (unsigned)trace_.size(), (unsigned)traceDropped_);
+    std::snprintf(line, sizeof(line), "trace_count=%u dropped=%u%s\n",
+        (unsigned)trace_.size(), (unsigned)traceDropped_, eventsOnly ? " filter=events" : "");
     std::string out(line);
-    const auto entries = lastTrace(maxItems);
+    std::vector<TraceEntry> entries;
+    if (eventsOnly) {
+        for (const auto& e : trace_) {
+            if (isTraceEvent(e)) entries.push_back(e);
+        }
+        if (entries.size() > maxItems) {
+            entries.erase(entries.begin(), entries.begin() + static_cast<std::vector<TraceEntry>::difference_type>(entries.size() - maxItems));
+        }
+    } else {
+        entries = lastTrace(maxItems);
+    }
     if (entries.empty()) {
-        out += "(no trace)\n";
+        out += eventsOnly ? "(no matching trace events)\n" : "(no trace)\n";
         return out;
     }
-    for (const auto& e : entries) {
-        std::snprintf(line, sizeof(line), "pc=0x%08X instr=0x%08X %s %s\n",
-            (unsigned)e.pc, (unsigned)e.instr, e.ok ? "OK" : "ERR", e.note);
-        out += line;
+    return out + traceEntriesText(entries, 0, entries.size());
+}
+
+std::string Emulator::traceExportText(size_t maxItems, bool eventsOnly) const {
+    std::vector<TraceEntry> entries;
+    entries.reserve(trace_.size());
+    for (const auto& e : trace_) {
+        if (!eventsOnly || isTraceEvent(e)) entries.push_back(e);
     }
-    return out;
+    const size_t total = entries.size();
+    const size_t shown = (maxItems == 0 || maxItems > total) ? total : maxItems;
+    const size_t start = total - shown;
+    char line[192];
+    std::snprintf(line, sizeof(line), "trace_export count=%u shown=%u dropped=%u capacity=%u filter=%s\n",
+        (unsigned)total, (unsigned)shown, (unsigned)traceDropped_, (unsigned)traceMax_,
+        eventsOnly ? "events" : "all");
+    std::string out(line);
+    if (shown == 0) {
+        out += "(no matching trace entries)\n";
+        return out;
+    }
+    return out + traceEntriesText(entries, start, total);
 }
 
 int Emulator::stepEE(int steps) {
@@ -415,12 +481,16 @@ static const char* mmioName(uint32_t addr) {
     switch (addr & ~3u) {
         case 0x1000F000u: return "INTC_STAT";
         case 0x1000F010u: return "INTC_MASK";
+        case 0x1000F130u: return "SIF_SB_SMFLG";
+        case 0x1000F180u: return "SBUS_F180";
         case 0x1000F200u: return "SIF_MSMAIL";
         case 0x1000F210u: return "SIF_SMMAIL";
         case 0x1000F220u: return "SIF_MSFLAG";
         case 0x1000F230u: return "SIF_SMFLAG";
         case 0x1000F240u: return "SIF_CTRL";
         case 0x1000F260u: return "SIF_BD6";
+        case 0x1000F430u: return "MCH_RICM";
+        case 0x1000F440u: return "MCH_DRD";
         case 0x1000E000u: return "DMAC_CTRL";
         case 0x1000E010u: return "DMAC_STAT";
         case 0x1000E020u: return "DMAC_PCR";
@@ -429,6 +499,10 @@ static const char* mmioName(uint32_t addr) {
         case 0x1000E050u: return "DMAC_RBOR";
         case 0x1000F520u: return "DMAC_ENABLER";
         case 0x1000F590u: return "DMAC_ENABLEW";
+        case 0x10002000u: return "IPU_CMD";
+        case 0x10002010u: return "IPU_CTRL";
+        case 0x10002020u: return "IPU_BP";
+        case 0x10002030u: return "IPU_TOP";
         case 0x10003000u: return "GIF_CTRL";
         case 0x10003010u: return "GIF_MODE";
         case 0x10003020u: return "GIF_STAT";
@@ -440,12 +514,28 @@ static const char* mmioName(uint32_t addr) {
         case 0x10003090u: return "GIF_P3CNT";
         case 0x100030A0u: return "GIF_P3TAG";
         case 0x10003C00u: return "VIF0_STAT";
+        case 0x10003C10u: return "VIF0_FBRST";
         case 0x10003C20u: return "VIF0_ERR";
+        case 0x10003C30u: return "VIF0_MARK";
+        case 0x10003C40u: return "VIF0_CYCLE";
+        case 0x10003C50u: return "VIF0_MODE";
         case 0x10003C80u: return "VIF1_STAT";
+        case 0x10003C90u: return "VIF1_FBRST";
         case 0x10003CA0u: return "VIF1_ERR";
+        case 0x10003CB0u: return "VIF1_MARK";
+        case 0x10003CC0u: return "VIF1_CYCLE";
+        case 0x10003CD0u: return "VIF1_MODE";
+        case 0x12000000u: return "GS_PMODE";
+        case 0x12000020u: return "GS_SMODE1";
+        case 0x12000030u: return "GS_SMODE2";
+        case 0x12000040u: return "GS_SRFSH";
+        case 0x12000050u: return "GS_SYNCH1";
+        case 0x12000060u: return "GS_SYNCH2";
+        case 0x12000070u: return "GS_SYNCV";
         case 0x12001000u: return "GS_CSR";
         case 0x12001010u: return "GS_IMR";
         case 0x12001020u: return "GS_BUSDIR";
+        case 0x12001030u: return "GS_SIGLBLID";
         default: break;
     }
     // Timers

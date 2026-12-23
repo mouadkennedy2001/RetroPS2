@@ -116,6 +116,9 @@ class DiagnosticsActivity : AppCompatActivity() {
         })
         layout.addView(btn("Show CPU state") { append(safe { NativeBridge.nativeGetCpuState() } ?: "cpu state unavailable") })
         layout.addView(btn("Show trace (last 32)") { append(safe { NativeBridge.nativeGetTrace(32) } ?: "trace unavailable") })
+        layout.addView(btn("Show trace events (last 32)") { append(safe { NativeBridge.nativeGetTraceEvents(32) } ?: "trace events unavailable") })
+        layout.addView(btn("Export full trace (all retained)") { append(safe { NativeBridge.nativeExportTrace(false) } ?: "trace export unavailable") })
+        layout.addView(btn("Export trace events (all retained)") { append(safe { NativeBridge.nativeExportTrace(true) } ?: "trace event export unavailable") })
         layout.addView(btn("Clear trace") {
             try { NativeBridge.nativeClearTrace(); append("Trace cleared (including drop counter).") }
             catch (e: Throwable) { append("clear trace error: ${e.message}") }

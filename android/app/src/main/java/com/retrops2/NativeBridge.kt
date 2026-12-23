@@ -69,6 +69,8 @@ object NativeBridge {
     external fun nativeGetLastError(): String
     external fun nativeGetCpuState(): String
     external fun nativeGetTrace(maxItems: Int): String
+    external fun nativeGetTraceEvents(maxItems: Int): String
+    external fun nativeExportTrace(eventsOnly: Boolean): String
     external fun nativeClearTrace()
     external fun nativeSetTraceMax(maxItems: Int)
     external fun nativeRaiseIntcLine(line: Int)
