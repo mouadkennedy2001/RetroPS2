@@ -134,6 +134,21 @@ class DiagnosticsActivity : AppCompatActivity() {
             } catch (e: Throwable) { append("raise INTC error: ${e.message}") }
         })
         layout.addView(btn("Show INTC status") { append(safe { NativeBridge.nativeGetIntcStatus() } ?: "intc status unavailable") })
+        layout.addView(btn("Enable VBlank events (diagnostic clock)") {
+            try {
+                NativeBridge.nativeSetVBlankEnabled(true)
+                append("VBlank events enabled (diagnostic frame clock).")
+                append(safe { NativeBridge.nativeGetVBlankStatus() } ?: "vblank status unavailable")
+            } catch (e: Throwable) { append("enable VBlank error: ${e.message}") }
+        })
+        layout.addView(btn("Disable VBlank events") {
+            try {
+                NativeBridge.nativeSetVBlankEnabled(false)
+                append("VBlank events disabled.")
+                append(safe { NativeBridge.nativeGetVBlankStatus() } ?: "vblank status unavailable")
+            } catch (e: Throwable) { append("disable VBlank error: ${e.message}") }
+        })
+        layout.addView(btn("Show VBlank status") { append(safe { NativeBridge.nativeGetVBlankStatus() } ?: "vblank status unavailable") })
         layout.addView(btn("Show run summary") { append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable") })
         layout.addView(btn("Show boot diagnostic report (MMIO top 24)") {
             append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")

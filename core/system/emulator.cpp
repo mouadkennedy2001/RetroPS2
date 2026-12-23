@@ -122,6 +122,7 @@ bool Emulator::init() {
     memory_.reset();
     intc_.reset();
     timers_.reset();
+    vblank_.reset();
     clearTrace();
     status_.state = EmulatorState::Ready;
     return true;
@@ -169,6 +170,7 @@ bool Emulator::loadBios(const std::string& path) {
     memory_.clearMmioLog();
     intc_.reset();
     timers_.reset();
+    vblank_.reset();
     ee_.reset(0xBFC00000);
     status_.state = EmulatorState::BiosLoaded;
     status_.lastError.clear();
@@ -244,6 +246,10 @@ std::string Emulator::intcStatusText() const {
     return std::string(buf);
 }
 
+std::string Emulator::vBlankStatusText() const {
+    return vblank_.statusText() + "\n" + intcStatusText();
+}
+
 std::vector<Emulator::TraceEntry> Emulator::lastTrace(size_t maxItems) const {
     if (maxItems >= trace_.size()) return trace_;
     const size_t start = trace_.size() - maxItems;
@@ -304,7 +310,9 @@ int Emulator::stepEE(int steps) {
         const uint64_t cyclesBefore = ee_.regs().cycles;
         ee_.setInterruptPending(eeIpFromIntc(intc_.pending()));
         auto r = ee_.step();
-        timers_.tick(ee_.regs().cycles - cyclesBefore, intc_);
+        const uint64_t stepCycles = ee_.regs().cycles - cyclesBefore;
+        timers_.tick(stepCycles, intc_);
+        vblank_.tick(stepCycles, intc_);
         if (!r.ok) {
             status_.state = EmulatorState::Error;
             status_.lastError = r.error;
@@ -394,6 +402,7 @@ Emulator::RunSummary Emulator::runEEDiagnostic(int maxSteps, int traceEvery, boo
         auto r = ee_.step();
         const uint64_t stepCycles = ee_.regs().cycles - cyclesBefore;
         timers_.tick(stepCycles, intc_);
+        vblank_.tick(stepCycles, intc_);
         summary.cyclesExecuted += stepCycles;
         const bool cycleBudgetReached = (maxCycles > 0 && summary.cyclesExecuted >= maxCycles);
         summary.lastPc = pc;
@@ -454,6 +463,7 @@ bool Emulator::loadElf(const std::string& path) {
     memory_.clearMmioLog();
     intc_.reset();
     timers_.reset();
+    vblank_.reset();
     ee_.reset(r.entryPoint);
     status_.gamePath = path;
     status_.state = EmulatorState::GameLoaded;

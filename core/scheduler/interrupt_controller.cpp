@@ -1,4 +1,6 @@
 #include "core/scheduler/interrupt_controller.h"
+#include <algorithm>
+#include <cstdio>
 
 namespace retrops2::sched {
 
@@ -154,6 +156,62 @@ bool Timers::mmioWrite(uint32_t phys, uint32_t value) {
         case 0x30: return true; // HOLD ignored
         default: return false;
     }
+}
+
+void VBlankSource::reset() {
+    framePos_ = 0;
+    frameCount_ = 0;
+    endFired_ = false;
+}
+
+void VBlankSource::setFrameCycles(uint64_t cycles) {
+    frameCycles_ = std::min(std::max(cycles, kMinFrameCycles), kMaxFrameCycles);
+    if (endDelay_ >= frameCycles_) endDelay_ = frameCycles_ - 1;
+    if (framePos_ >= frameCycles_) framePos_ = frameCycles_ - 1;
+    if (endFired_ && endDelay_ > framePos_) endFired_ = false;
+}
+
+void VBlankSource::setEndDelayCycles(uint64_t cycles) {
+    endDelay_ = std::min(std::max<uint64_t>(cycles, 1), frameCycles_ - 1);
+    if (endFired_ && endDelay_ > framePos_) endFired_ = false;
+}
+
+uint32_t VBlankSource::tick(uint64_t eeCycles, InterruptController& intc) {
+    if (!enabled_ || eeCycles == 0) return 0;
+    uint64_t remaining = eeCycles;
+    uint32_t starts = 0;
+    while (remaining > 0) {
+        const uint64_t boundary = (!endFired_ && framePos_ < endDelay_) ? endDelay_ : frameCycles_;
+        const uint64_t step = std::min(remaining, boundary - framePos_);
+        framePos_ += step;
+        remaining -= step;
+        if (framePos_ == boundary) {
+            if (boundary == frameCycles_) {
+                intc.raise(static_cast<uint32_t>(IntcLine::VBlankStart));
+                ++frameCount_;
+                framePos_ = 0;
+                endFired_ = false;
+                ++starts;
+            } else {
+                intc.raise(static_cast<uint32_t>(IntcLine::VBlankEnd));
+                endFired_ = true;
+            }
+        }
+    }
+    return starts;
+}
+
+std::string VBlankSource::statusText() const {
+    char buf[256];
+    const uint16_t startBit = static_cast<uint16_t>(1u << static_cast<uint32_t>(IntcLine::VBlankStart));
+    const uint16_t endBit = static_cast<uint16_t>(1u << static_cast<uint32_t>(IntcLine::VBlankEnd));
+    std::snprintf(buf, sizeof(buf),
+        "vblank enabled=%d frame_cycles=%llu end_delay=%llu frames=%llu phase=%llu start_mask=0x%04X end_mask=0x%04X",
+        enabled_ ? 1 : 0,
+        (unsigned long long)frameCycles_, (unsigned long long)endDelay_,
+        (unsigned long long)frameCount_, (unsigned long long)framePos_,
+        (unsigned)startBit, (unsigned)endBit);
+    return std::string(buf);
 }
 
 } // namespace retrops2::sched

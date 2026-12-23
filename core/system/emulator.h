@@ -105,6 +105,17 @@ public:
     void intcAcknowledge(uint32_t line) { intc_.acknowledge(line); }
     std::string intcStatusText() const;
 
+    // Simplified automatic VBlank interrupt source (disabled by default).
+    // Drives INTC lines 2/3 from EE cycles during diagnostic runs; see docs/VBLANK_DIAGNOSTICS.md.
+    void setVBlankEnabled(bool enabled) { vblank_.setEnabled(enabled); }
+    bool vBlankEnabled() const { return vblank_.enabled(); }
+    void setVBlankFrameCycles(uint64_t cycles) { vblank_.setFrameCycles(cycles); }
+    uint64_t vBlankFrameCycles() const { return vblank_.frameCycles(); }
+    void setVBlankEndDelayCycles(uint64_t cycles) { vblank_.setEndDelayCycles(cycles); }
+    uint64_t vBlankEndDelayCycles() const { return vblank_.endDelayCycles(); }
+    uint64_t vBlankFrameCount() const { return vblank_.frameCount(); }
+    std::string vBlankStatusText() const;
+
     struct TraceEntry { uint32_t pc; uint32_t instr; bool ok; char note[48]; };
     std::vector<TraceEntry> lastTrace(size_t maxItems = 64) const;
     // Long-run trace controls (Stage 3 diagnostics).
@@ -147,6 +158,7 @@ private:
     retrops2::ee::EEInterpreter ee_;
     retrops2::sched::InterruptController intc_;
     retrops2::sched::Timers timers_;
+    retrops2::sched::VBlankSource vblank_;
     std::vector<TraceEntry> trace_;
     size_t traceMax_ = 256;
     size_t traceDropped_ = 0;

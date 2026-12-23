@@ -333,6 +333,48 @@ static void test_intc_raise_mask_ack() {
     CHECK(intc.status() == 0, "INTC ignores out-of-range line");
 }
 
+static void test_vblank_source_frame_events() {
+    using retrops2::sched::IntcLine;
+    using retrops2::sched::VBlankSource;
+    const uint16_t startBit = static_cast<uint16_t>(1u << static_cast<uint32_t>(IntcLine::VBlankStart));
+    const uint16_t endBit = static_cast<uint16_t>(1u << static_cast<uint32_t>(IntcLine::VBlankEnd));
+    retrops2::sched::InterruptController intc;
+    VBlankSource vb;
+    intc.reset(); vb.reset();
+    CHECK(!vb.enabled(), "VBlank source disabled by default");
+    CHECK(vb.tick(100000, intc) == 0 && intc.status() == 0, "disabled VBlank source raises no INTC lines");
+
+    vb.setFrameCycles(2048);
+    vb.setEndDelayCycles(128);
+    vb.setEnabled(true);
+    CHECK(vb.frameCycles() == 2048 && vb.endDelayCycles() == 128, "VBlank period and end delay configured");
+    intc.setMask(static_cast<uint16_t>(startBit | endBit));
+
+    CHECK(vb.tick(127, intc) == 0 && intc.status() == 0, "VBlankEnd not raised before end delay");
+    CHECK(vb.tick(1, intc) == 0 && intc.pending() == endBit, "VBlankEnd raised at end delay");
+    CHECK(vb.tick(1919, intc) == 0 && intc.pending() == endBit, "VBlankStart not raised before frame end");
+    CHECK(vb.tick(1, intc) == 1 && (intc.pending() & startBit) != 0, "VBlankStart raised at frame boundary");
+    CHECK(vb.frameCount() == 1 && vb.cyclesIntoFrame() == 0, "VBlank frame count increments and phase wraps");
+    CHECK(vb.tick(2 * 2048, intc) == 2 && vb.frameCount() == 3, "multi-frame tick raises one start per frame");
+    CHECK((intc.pending() & (startBit | endBit)) == (startBit | endBit), "both VBlank lines pending after multi-frame tick");
+
+    vb.setEndDelayCycles(2000);
+    vb.setFrameCycles(1);
+    CHECK(vb.frameCycles() == VBlankSource::kMinFrameCycles, "frame period clamped to minimum");
+    CHECK(vb.endDelayCycles() == VBlankSource::kMinFrameCycles - 1, "end delay adjusted below frame period");
+    vb.setFrameCycles(1ull << 40);
+    CHECK(vb.frameCycles() == VBlankSource::kMaxFrameCycles, "frame period clamped to maximum");
+    vb.setEndDelayCycles(0);
+    CHECK(vb.endDelayCycles() == 1, "end delay clamped to at least one cycle");
+    vb.setEndDelayCycles(1ull << 40);
+    CHECK(vb.endDelayCycles() == vb.frameCycles() - 1, "end delay clamped below frame period");
+
+    vb.reset();
+    CHECK(vb.frameCount() == 0 && vb.cyclesIntoFrame() == 0, "VBlank reset clears counters");
+    CHECK(vb.enabled() && vb.frameCycles() == VBlankSource::kMaxFrameCycles, "VBlank reset preserves configuration");
+    CHECK(vb.statusText().find("frame_cycles=") != std::string::npos, "VBlank statusText reports configuration");
+}
+
 static void test_timers_raise_intc_line() {
     retrops2::sched::InterruptController intc;
     retrops2::sched::Timers timers;
@@ -1354,6 +1396,60 @@ static void test_emulator_trace_capacity_and_intc_raise() {
     CHECK(emu.intcStatus() == 0 && emu.intcPending() == 0, "intcAcknowledge clears status");
 }
 
+static void test_emulator_vblank_diagnostic_events() {
+    // Loop ELF: BEQ r0,r0,-1 ; NOP (2 EE cycles per step).
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,12); write_u32le(elf,ph+20,12);
+    write_u32le(elf,0x80,0x1000FFFF); // BEQ r0,r0,-1
+    write_u32le(elf,0x84,0x00000000); // NOP
+    const char* path = "tmp_vblank_diag.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "VBlank diagnostic ELF loads");
+    CHECK(!emu.vBlankEnabled(), "emulator VBlank source disabled by default");
+    emu.setVBlankFrameCycles(1024);
+    emu.setVBlankEndDelayCycles(256);
+    emu.intcSetMask((1u << 2) | (1u << 3));
+    CHECK(emu.vBlankFrameCycles() == 1024 && emu.vBlankEndDelayCycles() == 256, "emulator VBlank settings applied");
+    emu.setVBlankEnabled(true);
+
+    // 128 steps * 2 cycles = 256 cycles -> VBlankEnd only.
+    emu.runEEDiagnostic(128, 1024);
+    CHECK(emu.intcPending() == (1u << 3) && emu.vBlankFrameCount() == 0, "VBlankEnd raised before first frame boundary");
+    // Another 384 steps -> 1024 cycles -> VBlankStart.
+    emu.runEEDiagnostic(384, 1024);
+    CHECK((emu.intcPending() & (1u << 2)) != 0 && emu.vBlankFrameCount() == 1, "VBlankStart raised at frame boundary");
+    emu.runEEDiagnostic(512, 1024);
+    CHECK(emu.vBlankFrameCount() == 2, "second frame boundary increments VBlank frame count");
+
+    // stepEE also drives the VBlank clock (512 steps * 2 cycles = one full frame).
+    CHECK(emu.stepEE(512) == 512, "stepEE runs with VBlank enabled");
+    CHECK(emu.vBlankFrameCount() == 3 && (emu.intcPending() & (1u << 2)) != 0, "stepEE advances VBlank past third frame");
+
+    std::string st = emu.vBlankStatusText();
+    CHECK(st.find("vblank enabled=1 frame_cycles=1024 end_delay=256 frames=3") != std::string::npos,
+        "vBlankStatusText reports VBlank clock state");
+    CHECK(st.find("intc_status=") != std::string::npos, "vBlankStatusText includes INTC status");
+
+    emu.setVBlankEnabled(false);
+    emu.runEEDiagnostic(1024, 1024);
+    CHECK(emu.vBlankFrameCount() == 3, "disabled VBlank source does not raise further frames");
+
+    // Reload preserves configuration but resets runtime counters.
+    emu.setVBlankEnabled(true);
+    CHECK(emu.loadElf(path), "VBlank diagnostic ELF reloads");
+    CHECK(emu.vBlankEnabled() && emu.vBlankFrameCount() == 0, "loadElf keeps VBlank settings and resets frame count");
+    std::remove(path);
+}
+
 int main() {
     std::cout << "RetroPS2 basic tests\n";
     test_bios_validator_rejects_bad_size();
@@ -1406,6 +1502,8 @@ int main() {
     test_emulator_trace_events_filter_and_mmio_names();
     test_emulator_trace_export_controls();
     test_emulator_trace_capacity_and_intc_raise();
+    test_vblank_source_frame_events();
+    test_emulator_vblank_diagnostic_events();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;

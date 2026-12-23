@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <array>
+#include <string>
 
 namespace retrops2::sched {
 
@@ -85,6 +86,43 @@ public:
 private:
     std::array<TimerChannel, NUM_TIMERS> channels_{};
     static uint32_t lineFor(uint32_t idx) { return static_cast<uint32_t>(IntcLine::Timer0) + idx; }
+};
+
+// Simplified cycle-driven VBlank event source for diagnostic runs.
+// Raises INTC VBlankStart (line 2) once per frame period and VBlankEnd
+// (line 3) after the configured end delay. Disabled by default so existing
+// diagnostic runs stay deterministic. This is a configurable diagnostic
+// clock, NOT cycle-accurate video timing (no GS/CRT mode modeling).
+class VBlankSource {
+public:
+    // ~147.456 MHz EE / 60 Hz; diagnostic default only.
+    static constexpr uint64_t kDefaultFrameCycles = 2457600ull;
+    static constexpr uint64_t kDefaultEndDelayCycles = 245760ull; // ~1/10 frame
+    static constexpr uint64_t kMinFrameCycles = 1024ull;
+    static constexpr uint64_t kMaxFrameCycles = 1ull << 30;
+
+    void reset(); // clears runtime counters only; keeps enabled/period settings
+    void setEnabled(bool enabled) { enabled_ = enabled; }
+    bool enabled() const { return enabled_; }
+    void setFrameCycles(uint64_t cycles);
+    uint64_t frameCycles() const { return frameCycles_; }
+    void setEndDelayCycles(uint64_t cycles);
+    uint64_t endDelayCycles() const { return endDelay_; }
+
+    // Returns the number of VBlankStart events generated in this call.
+    uint32_t tick(uint64_t eeCycles, InterruptController& intc);
+
+    uint64_t frameCount() const { return frameCount_; }
+    uint64_t cyclesIntoFrame() const { return framePos_; }
+    std::string statusText() const;
+
+private:
+    bool enabled_ = false;
+    uint64_t frameCycles_ = kDefaultFrameCycles;
+    uint64_t endDelay_ = kDefaultEndDelayCycles;
+    uint64_t framePos_ = 0;
+    uint64_t frameCount_ = 0;
+    bool endFired_ = false;
 };
 
 } // namespace retrops2::sched

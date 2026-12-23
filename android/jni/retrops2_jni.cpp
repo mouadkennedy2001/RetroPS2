@@ -377,6 +377,18 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetIntcStatus(JNI
     return env->NewStringUTF(g_emulator.intcStatusText().c_str());
 }
 
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetVBlankEnabled(JNIEnv*, jobject, jboolean enabled) {
+    g_emulator.setVBlankEnabled(enabled == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetVBlankFrameCycles(JNIEnv*, jobject, jlong cycles) {
+    if (cycles > 0) g_emulator.setVBlankFrameCycles(static_cast<uint64_t>(cycles));
+}
+
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetVBlankStatus(JNIEnv* env, jobject) {
+    return env->NewStringUTF(g_emulator.vBlankStatusText().c_str());
+}
+
 JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeSetRenderer(JNIEnv*, jobject, jint renderer) {
     // Record selection; actual renderer init will be wired when backends exist.
     switch (renderer) {
