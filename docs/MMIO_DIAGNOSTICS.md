@@ -73,5 +73,5 @@ Filtering and register naming change **what the diagnostic report shows**. They 
 
 **AR:** التصفية وتسمية السجلات تغيّران **ما يعرضه التقرير فقط**. لا تضيفان نموذج جهاز جديداً، ولا تجعلان العنوان غير المعروف صالحاً، ولا تعنيان توافق ألعاب.
 
-These diagnostics are included in the [v0.1.0-alpha.1 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1).  
-**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1).
+These diagnostics are included in the [v0.1.0-alpha.2 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2).  
+**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2).

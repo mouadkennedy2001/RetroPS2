@@ -7,7 +7,7 @@ Thanks for your interest! / شكراً لاهتمامك!
 
 **AR:** RetroPS2 في تطوير مبكر. يوفر حالياً أساساً حقيقياً (واجهة Android، استيراد/تحقق BIOS/ISO، جسر JNI، خريطة الذاكرة/مفسر EE، loaders) بالإضافة إلى **تشخيصات الإقلاع** (ملخص التشغيل، ملخص أعلى وصول MMIO، تتبع CPU من متجه reset `0xBFC00000`، و `nativeGetBootDiagnosticReport`). **لا يشغل ألعاب PS2 التجارية بعد**.
 
-**Diagnostic alpha:** [v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1) is published as an unsigned debug APK for diagnostics only / نُشر إصدار Alpha تشخيصي `v0.1.0-alpha.1` كـAPK debug غير موقع للتشخيص فقط.
+**Diagnostic alpha:** [v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2) is published as an unsigned debug APK for diagnostics only / نُشر إصدار Alpha تشخيصي `v0.1.0-alpha.2` كـAPK debug غير موقع للتشخيص فقط.
 
 ## Project Phases / مراحل المشروع
 
@@ -16,7 +16,7 @@ Thanks for your interest! / شكراً لاهتمامك!
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF, COP0, boot diagnostics, INTC, MMIO | 🔄 Code-complete (pending real BIOS/device validation) / مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) |
-| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace & export, ELF sample, MMIO filtering/names, timer prescalers, INTC raise, VBlank diagnostic clock) / جارية (تشخيصات: أغلفة/نقاط توقف/إيقاف عند الاستثناء/ميزانية دورات/تتبع وتصدير، عيّنة ELF، تصفية وتسمية MMIO، مقياسات المؤقتات، رفع INTC، ساعة VBlank تشخيصية) |
+| **3** | Execution loop + scheduler + timers/interrupts (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace & export, ELF sample, MMIO filtering/names, timer prescalers, INTC raise, VBlank clock & EE IRQ routing) / جارية (تشخيصات: أغلفة/نقاط توقف/إيقاف عند الاستثناء/ميزانية دورات/تتبع وتصدير، عيّنة ELF، تصفية وتسمية MMIO، مقياسات المؤقتات، رفع INTC، ساعة VBlank تشخيصية وتوجيه مقاطعاتها إلى EE) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -27,6 +27,7 @@ Thanks for your interest! / شكراً لاهتمامك!
 - Breakpoints: `addBreakpoint/removeBreakpoint/clearBreakpoint/breakpointsText()` (multiple breakpoints supported).
 - Trace controls: `clearTrace()`, `traceText(maxItems, eventsOnly)`, `traceExportText(maxItems=0, eventsOnly)`, `traceEntryCount()`, `traceDroppedCount()`, `setTraceMax()/traceMax()` (`nativeGetTraceEvents`, `nativeExportTrace` on JNI/Android).
 - VBlank diagnostics: `setVBlankEnabled()`, `setVBlankFrameCycles()`, `setVBlankEndDelayCycles()`, `vBlankStatusText()` (`nativeSetVBlankEnabled`, `nativeSetVBlankFrameCycles`, `nativeGetVBlankStatus` on JNI/Android).
+- Scheduler/EE IRQ diagnostics: `eeInterruptPendingMask()`, `schedulerStatusText()` (`nativeGetSchedulerStatus` on JNI/Android) — simplified diagnostic INTC→Cause.IP mapping, see [docs/VBLANK_DIAGNOSTICS.md](docs/VBLANK_DIAGNOSTICS.md).
 - MMIO diagnostics: `mmioStatisticsText()`, `mmioLogText(maxItems, knownOnly)` (expanded named register coverage).
 - INTC/timers: `intcRaise()/intcStatusText()`, EE timer prescalers (CLKS), MODE COF/CMPE flags, single-shot compare IRQ.
 
@@ -37,7 +38,7 @@ Use the MD docs as the source of truth for behavior and scope:
 - [docs/ELF_DIAGNOSTICS.md](docs/ELF_DIAGNOSTICS.md) — reproducible ELF diagnostic sample / عيّنة ELF تشخيصية
 - [docs/MMIO_DIAGNOSTICS.md](docs/MMIO_DIAGNOSTICS.md) — MMIO known/unknown diagnostics / تشخيص MMIO
 - [docs/TRACE_DIAGNOSTICS.md](docs/TRACE_DIAGNOSTICS.md) — trace buffer, event filter & export / التتبع وتصفية الأحداث والتصدير
-- [docs/VBLANK_DIAGNOSTICS.md](docs/VBLANK_DIAGNOSTICS.md) — diagnostic VBlank clock & INTC lines / ساعة VBlank التشخيصية وخطوط INTC
+- [docs/VBLANK_DIAGNOSTICS.md](docs/VBLANK_DIAGNOSTICS.md) — diagnostic VBlank clock, INTC lines & EE IRQ routing / ساعة VBlank التشخيصية وخطوط INTC وتوجيه المقاطعات إلى EE
 
 ## Rules / القواعد
 - **No copyrighted BIOS or commercial game files.** / لا تضف BIOS أو ألعاب تجارية محفوظة الحقوق.

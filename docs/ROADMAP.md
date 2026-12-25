@@ -5,7 +5,7 @@
 
 **Progress / التقدم (real):** `v0.1.0-alpha` diagnostic APK = **70%** (`███████░░░`) | `v1.0-stable` meaningful compatibility = **4%** (`░░░░░░░░░░`).  
 **AR:** تقدم واقعي: إصدار Alpha تشخيصي 70%، والإصدار المستقر v1.0 (توافق فعلي) 4% فقط.  
-**Diagnostic alpha APK / APK Alpha تشخيصي:** [v0.1.0-alpha.1](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.1) (unsigned debug build, diagnostics only / بناء debug غير موقع للتشخيص فقط).
+**Diagnostic alpha APK / APK Alpha تشخيصي:** [v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2) (unsigned debug build, diagnostics only / بناء debug غير موقع للتشخيص فقط).
 
 ## Stages / المراحل
 
@@ -88,10 +88,11 @@
 - Trace events filter (`traceText(..., eventsOnly)` / `nativeGetTraceEvents`) + expanded MMIO register naming (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/NativeBridge + Android button + host test
 - Full trace export (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + Android export buttons + host test (see [TRACE_DIAGNOSTICS.md](TRACE_DIAGNOSTICS.md))
 - Optional cycle-driven VBlank diagnostic clock (`setVBlankEnabled` / `nativeGetVBlankStatus`) + JNI/NativeBridge + Android buttons + host test (see [VBLANK_DIAGNOSTICS.md](VBLANK_DIAGNOSTICS.md))
+- Diagnostic INTC → EE Cause.IP routing for VBlank lines (IP3/IP4) + `schedulerStatusText()` / `nativeGetSchedulerStatus` + Android button + host test
 
 **EN (remaining)**
 - More complete EE execution loop integration (cycle budget is available, full scheduler alignment is not)
-- Accurate timer clock gating/edge cases and video-accurate automatic interrupt sources (a configurable diagnostic VBlank clock is in place)
+- Accurate timer clock gating/edge cases, video-accurate automatic interrupt sources and real PS2 INTC→EE routing (configurable diagnostic VBlank clock and simplified IP mapping are in place)
 - Broader MMIO device behavior beyond named stubs / known-only filtering
 - Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games)
 
@@ -111,10 +112,11 @@
 - تصفية أحداث التتبع (`traceText(..., eventsOnly)` / `nativeGetTraceEvents`) + توسيع أسماء سجلات MMIO (GS/IPU/MCH/VIF/SIF/DMAC) + JNI/NativeBridge + زر Android + اختبار مضيف
 - التصدير الكامل للتتبع (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + أزرار Android + اختبار مضيف (انظر [TRACE_DIAGNOSTICS.md](TRACE_DIAGNOSTICS.md))
 - ساعة VBlank تشخيصية اختيارية بدورات EE (`setVBlankEnabled` / `nativeGetVBlankStatus`) + JNI/NativeBridge + أزرار Android + اختبار مضيف (انظر [VBLANK_DIAGNOSTICS.md](VBLANK_DIAGNOSTICS.md))
+- توجيه تشخيصي لخطوط VBlank من INTC إلى EE Cause.IP (IP3/IP4) + `schedulerStatusText()` / `nativeGetSchedulerStatus` + زر Android + اختبار مضيف
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE (ميزانية الدورات متوفرة، لكن المحاذاة الكاملة للمجدول لم تكتمل)
-- دقة بوابات/حالات المؤقتات الحدّية ومصادر المقاطعات التلقائية الدقيقة لفيديو PS2 (تتوفر ساعة VBlank تشخيصية قابلة للضبط)
+- دقة بوابات/حالات المؤقتات الحدّية ومصادر المقاطعات التلقائية الدقيقة لفيديو PS2 والتوجيه الحقيقي لـ INTC→EE (تتوفر ساعة VBlank تشخيصية قابلة للضبط وتوجيه مبسّط إلى Cause.IP)
 - سلوك أوسع لأجهزة MMIO تتجاوز الستubs المسماة وعرض المعروف فقط
 - تغطية أوسع لـ homebrew تتجاوز العيّنة التشخيصية الصغيرة (وليس ألعاب تجارية)
 
