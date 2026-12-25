@@ -64,5 +64,5 @@ This advances the Stage 3 milestone “ELF homebrew diagnostic run”. It does *
 
 **AR:** هذا يغطي بند "تشخيص ELF homebrew" في المرحلة 3، ولا يعني توافق homebrew بشكل عام، ولا يتعلق بالألعاب التجارية.
 
-These diagnostics are included in the [v0.1.0-alpha.2 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2).  
-**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2).
+These diagnostics are included in the [v0.1.0-alpha.3 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).  
+**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).

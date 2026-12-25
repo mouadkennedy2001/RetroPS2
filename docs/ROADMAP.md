@@ -5,7 +5,7 @@
 
 **Progress / التقدم (real):** `v0.1.0-alpha` diagnostic APK = **70%** (`███████░░░`) | `v1.0-stable` meaningful compatibility = **4%** (`░░░░░░░░░░`).  
 **AR:** تقدم واقعي: إصدار Alpha تشخيصي 70%، والإصدار المستقر v1.0 (توافق فعلي) 4% فقط.  
-**Diagnostic alpha APK / APK Alpha تشخيصي:** [v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2) (unsigned debug build, diagnostics only / بناء debug غير موقع للتشخيص فقط).
+**Diagnostic alpha APK / APK Alpha تشخيصي:** [v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3) (unsigned debug build, diagnostics only / بناء debug غير موقع للتشخيص فقط).
 
 ## Stages / المراحل
 
@@ -89,6 +89,7 @@
 - Full trace export (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + Android export buttons + host test (see [TRACE_DIAGNOSTICS.md](TRACE_DIAGNOSTICS.md))
 - Optional cycle-driven VBlank diagnostic clock (`setVBlankEnabled` / `nativeGetVBlankStatus`) + JNI/NativeBridge + Android buttons + host test (see [VBLANK_DIAGNOSTICS.md](VBLANK_DIAGNOSTICS.md))
 - Diagnostic INTC → EE Cause.IP routing for VBlank lines (IP3/IP4) + `schedulerStatusText()` / `nativeGetSchedulerStatus` + Android button + host test
+- MMIO timer → INTC → EE interrupt end-to-end diagnostic + `eeTimerStatusText()` / `nativeGetTimerStatus` + Android button + host test
 
 **EN (remaining)**
 - More complete EE execution loop integration (cycle budget is available, full scheduler alignment is not)
@@ -113,6 +114,7 @@
 - التصدير الكامل للتتبع (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + JNI/NativeBridge + أزرار Android + اختبار مضيف (انظر [TRACE_DIAGNOSTICS.md](TRACE_DIAGNOSTICS.md))
 - ساعة VBlank تشخيصية اختيارية بدورات EE (`setVBlankEnabled` / `nativeGetVBlankStatus`) + JNI/NativeBridge + أزرار Android + اختبار مضيف (انظر [VBLANK_DIAGNOSTICS.md](VBLANK_DIAGNOSTICS.md))
 - توجيه تشخيصي لخطوط VBlank من INTC إلى EE Cause.IP (IP3/IP4) + `schedulerStatusText()` / `nativeGetSchedulerStatus` + زر Android + اختبار مضيف
+- مسار مقاطعة المؤقت من MMIO إلى INTC ثم EE + `eeTimerStatusText()` / `nativeGetTimerStatus` + زر Android + اختبار مضيف
 
 **AR (المتبقي)**
 - تكامل أكمل لحلقة تنفيذ EE (ميزانية الدورات متوفرة، لكن المحاذاة الكاملة للمجدول لم تكتمل)

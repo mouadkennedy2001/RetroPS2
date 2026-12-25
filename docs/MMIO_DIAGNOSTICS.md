@@ -67,11 +67,19 @@ The report now names additional commonly polled EE-visible registers (stubbed re
 
 ---
 
+## Timer & INTC MMIO wiring / توصيل MMIO للمؤقتات وINTC
+
+`T0/T1/T2_COUNT`, `_MODE`, `_COMPARE` (`0x10000000/0x10000800/0x10001000` + `0x00/0x10/0x20`) and `INTC_STAT` (`0x1000F000`, write-1-to-clear) / `INTC_MASK` (`0x1000F010`, write-1-to-toggle) are connected to the scheduler and EE interrupt delivery path. `eeTimerStatusText()` / `nativeGetTimerStatus()` reports `tN count=... compare=... mode=... target=... overflow=... intc_line=...` for each of the 3 modeled channels. Host test `test_emulator_mmio_timer_ee_interrupt_delivery` configures a prescaled T0 interrupt entirely through MMIO `SW` instructions in a tiny ELF and verifies `INTC` line 9 → EE `Cause.IP0` → `0x80000180` vector (see [VBLANK_DIAGNOSTICS.md](VBLANK_DIAGNOSTICS.md) for the diagnostic IP mapping).
+
+**AR:** سجلات المؤقتات وINTC متصلة بمسار المجدول وتسليم المقاطعة إلى EE. تعرض `eeTimerStatusText()` / `nativeGetTimerStatus()` حالة القنوات الثلاث المُنمذجة. يختبر `test_emulator_mmio_timer_ee_interrupt_delivery` ضبط مقاطعة T0 كاملة عبر تعليمات `SW` على MMIO داخل ELF صغير، ويتحقق من انتقال الخط 9 إلى `Cause.IP0` ثم متجه `0x80000180` (انظر [VBLANK_DIAGNOSTICS.md](VBLANK_DIAGNOSTICS.md) لجدول التوجيه التشخيصي).
+
+---
+
 ## Scope / النطاق
 
 Filtering and register naming change **what the diagnostic report shows**. They do not add a new device model, do not make unknown addresses valid, and do not imply game compatibility.
 
 **AR:** التصفية وتسمية السجلات تغيّران **ما يعرضه التقرير فقط**. لا تضيفان نموذج جهاز جديداً، ولا تجعلان العنوان غير المعروف صالحاً، ولا تعنيان توافق ألعاب.
 
-These diagnostics are included in the [v0.1.0-alpha.2 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2).  
-**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2).
+These diagnostics are included in the [v0.1.0-alpha.3 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).  
+**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).

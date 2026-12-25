@@ -13,7 +13,7 @@
   <img alt="Status" src="https://img.shields.io/badge/Status-Alpha%20Foundation-f39c12?style=for-the-badge">
   <img alt="v0.1 Alpha Progress" src="https://img.shields.io/badge/v0.1_Alpha_Diagnostic-70%25-f39c12?style=for-the-badge">
   <img alt="v1.0 Stable Progress" src="https://img.shields.io/badge/v1.0_Stable-4%25-8b0000?style=for-the-badge">
-  <a href="https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2"><img alt="Diagnostic Alpha Release" src="https://img.shields.io/badge/Release-v0.1.0--alpha.2-f39c12?style=for-the-badge&logo=github"></a>
+  <a href="https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3"><img alt="Diagnostic Alpha Release" src="https://img.shields.io/badge/Release-v0.1.0--alpha.3-f39c12?style=for-the-badge&logo=github"></a>
   <img alt="License" src="https://img.shields.io/badge/License-MIT-1f8f4e?style=for-the-badge">
 </p>
 
@@ -61,7 +61,7 @@
 | Stage 3 diagnostic controls (wrappers/breakpoints/stop-on-exception/cycle-budget/trace/MMIO/timer/INTC/VBlank clock & EE IRQ) / أدوات تشخيص Stage 3 | ✅ |
 | Real BIOS/device validation / تحقق على BIOS وجهاز حقيقي | ⏳ |
 | ELF homebrew diagnostic sample + documented run / عينة ELF homebrew وتشغيل موثق | ✅ |
-| Tagged diagnostic alpha APK release (`v0.1.0-alpha.2`, unsigned debug build) / إصدار APK Alpha تشخيصي موسوم (بناء debug غير موقع) | ✅ |
+| Tagged diagnostic alpha APK release (`v0.1.0-alpha.3`, unsigned debug build) / إصدار APK Alpha تشخيصي موسوم (بناء debug غير موقع) | ✅ |
 | Signed release build + real BIOS/device validation / بناء إصدار موقع + تحقق على BIOS/جهاز حقيقي | ⏳ |
 
 ### B) Stable release / الإصدار المستقر (`v1.0-stable`)
@@ -154,8 +154,8 @@ RetroPS2 هو مشروع محاكي PlayStation 2 مستقل يُبنى من ا�
 
 ## 📦 Download (Diagnostic Alpha) / التحميل (Alpha تشخيصي)
 
-- **Release:** [v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2) — pre-release, **unsigned debug APK**, diagnostic build only.
-- **Direct APK:** [RetroPS2-v0.1.0-alpha.2-debug.apk](https://github.com/mouadkennedy2001/RetroPS2/releases/download/v0.1.0-alpha.2/RetroPS2-v0.1.0-alpha.2-debug.apk) (`arm64-v8a`, `armeabi-v7a`, `x86_64`).
+- **Release:** [v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3) — pre-release, **unsigned debug APK**, diagnostic build only.
+- **Direct APK:** [RetroPS2-v0.1.0-alpha.3-debug.apk](https://github.com/mouadkennedy2001/RetroPS2/releases/download/v0.1.0-alpha.3/RetroPS2-v0.1.0-alpha.3-debug.apk) (`arm64-v8a`, `armeabi-v7a`, `x86_64`).
 
 **EN:** This APK is for UI/BIOS/ISO/diagnostics bring-up only. It is **not** a signed production release and **cannot run commercial PS2 games**.  
 **AR:** هذا APK مخصص لتجربة الواجهة/BIOS/ISO/التشخيص فقط. **ليس** إنتاجاً موقعاً و**لا يشغل ألعاب PS2 التجارية**.
@@ -172,7 +172,7 @@ RetroPS2 is built in numbered stages. Each stage must ship testable code before 
 | **0** | Skeleton & UI shell + JNI + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, **boot diagnostics path**, INTC/timers, MMIO logging, host tests | 🔄 Code-complete (synthetic-BIOS path tested on host; manual real-BIOS/device validation pending — see [validation protocol](docs/STAGE2_VALIDATION.md)) / مكتملة برمجياً (مسار BIOS اصطناعي مُختبر على المضيف؛ تحقق يدوي بـBIOS حقيقي وجهاز قيد الانتظار — انظر [بروتوكول التحقق](docs/STAGE2_VALIDATION.md)) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: one-call BIOS report + multi-breakpoints + stop-on-exception + trace/cycle-budget/capacity/event-filter/full-export controls + timer prescalers/flags + INTC raise + diagnostic VBlank clock & EE IRQ routing + reproducible ELF sample + MMIO filtering/expanded names) / جارية (تشخيصات: تقرير BIOS بنداء واحد + نقاط توقف متعددة + إيقاف عند الاستثناء + أدوات التتبع وميزانية الدورات والسعة وتصفية الأحداث والتصدير الكامل + مقياسات وأعلام المؤقتات + رفع INTC + ساعة VBlank تشخيصية وتوجيه مقاطعاتها إلى EE + عيّنة ELF قابلة للتكرار + تصفية MMIO وتوسيع أسماء السجلات) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: one-call BIOS report + multi-breakpoints + stop-on-exception + trace/cycle-budget/capacity/event-filter/full-export controls + timer prescalers/flags + INTC raise + diagnostic VBlank clock & EE IRQ routing + MMIO timer→INTC→EE interrupt path & timer status + reproducible ELF sample + MMIO filtering/expanded names) / جارية (تشخيصات: تقرير BIOS بنداء واحد + نقاط توقف متعددة + إيقاف عند الاستثناء + أدوات التتبع وميزانية الدورات والسعة وتصفية الأحداث والتصدير الكامل + مقياسات وأعلام المؤقتات + رفع INTC + ساعة VBlank تشخيصية وتوجيه مقاطعاتها إلى EE + مسار مقاطعة المؤقت من MMIO إلى EE وحالة المؤقتات + عيّنة ELF قابلة للتكرار + تصفية MMIO وتوسيع أسماء السجلات) |
 | **4** | Graphics: software framebuffer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -209,6 +209,7 @@ Details / التفاصيل: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) • [
 - [x] Full trace export controls (`traceExportText` / `nativeExportTrace`) + JNI/Android buttons + host test / تصدير كامل للتتبع + JNI/أزرار Android + اختبار مضيف
 - [x] Optional cycle-driven VBlank diagnostic clock (`setVBlankEnabled` / `nativeGetVBlankStatus`) + JNI/Android buttons + host test / ساعة VBlank تشخيصية اختيارية بدورات EE + JNI/أزرار Android + اختبار مضيف
 - [x] VBlank INTC → EE Cause.IP diagnostic routing + `schedulerStatusText()` / `nativeGetSchedulerStatus` + Android button + host test / توجيه VBlank من INTC إلى EE Cause.IP تشخيصياً + حالة المجدول/المقاطعات + زر Android + اختبار مضيف
+- [x] MMIO timer → INTC → EE interrupt end-to-end diagnostic + `eeTimerStatusText()` / `nativeGetTimerStatus` + Android button + host test / مسار مقاطعة المؤقت من MMIO إلى EE + حالة المؤقتات + زر Android + اختبار مضيف
 - [ ] Validate BIOS diagnostics path on a real BIOS image + Android device / تحقق على BIOS حقيقي + جهاز Android
 - [ ] Complete BIOS boot path + execution loop diagnostics / إكمال مسار إقلاع BIOS + تشخيص حلقة التنفيذ
 - [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games) / تغطية أوسع لـ homebrew تتجاوز العيّنة التشخيصية الصغيرة (وليس ألعاب تجارية)

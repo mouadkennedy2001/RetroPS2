@@ -19,6 +19,8 @@ uint64_t vBlankFrameCount() const;
 std::string vBlankStatusText() const;
 uint8_t eeInterruptPendingMask() const;
 std::string schedulerStatusText() const;
+uint32_t eeTimerMode(uint32_t idx) const;
+std::string eeTimerStatusText() const;
 ```
 
 - Defaults: `frameCycles = 2457600` (~147.456 MHz / 60 Hz) and `endDelayCycles = 245760` (~1/10 frame). These are **diagnostic defaults only**, not validated PS2 video timing.
@@ -39,9 +41,17 @@ std::string schedulerStatusText() const;
 | 3 (`VBlankEnd`) | end delay / نهاية فترة VBlank | IP4 (bit 4) |
 | 9..11 (`Timer0..2`) | EE timers / مؤقتات EE | IP0..2 |
 
-Delivery still follows the simplified EE interrupt rule: the INTC line must be unmasked, `Status.IE=1`, `EXL=0`, `ERL=0`, and the corresponding `Status.IM` bit set. When taken, the EE records `Cause.ExcCode=0`, saves `EPC`, and vectors to `0x80000180` (`BEV=0`) or `0xBFC00180` (`BEV=1`).
+Delivery still follows the simplified EE interrupt rule: the INTC line must be unmasked, `Status.IE=1`, `EXL=0`, `ERL=0`, and the corresponding `Status.IM` bit set (in this simplified model `Status[15:8]` mirrors `Cause.IP[15:8]`, i.e. `IM0` is bit 8 = `0x0100`, **not** real PS2 `Status.IM` bit 16). When taken, the EE records `Cause.ExcCode=0`, saves `EPC`, and vectors to `0x80000180` (`BEV=0`) or `0xBFC00180` (`BEV=1`).
 
-**AR:** التسليم يتبع قاعدة المقاطعة المبسطة في EE: يجب ألا يكون خط INTC مقنّعاً، وأن يكون `Status.IE=1` و`EXL=0` و`ERL=0` مع تفعيل بت `Status.IM` المناسب. عند التسليم يسجّل EE `Cause.ExcCode=0` و`EPC` ويقفز إلى متجه الاستثناء.
+**AR:** التسليم يتبع قاعدة المقاطعة المبسطة في EE: يجب ألا يكون خط INTC مقنّعاً، وأن يكون `Status.IE=1` و`EXL=0` و`ERL=0` مع تفعيل بت `Status.IM` المناسب (في هذا النموذج المبسّط تعكس البتات `Status[15:8]` البتات `Cause.IP[15:8]`، أي أن `IM0` هو البت 8 = `0x0100` **وليس** البت 16 الحقيقي في PS2). عند التسليم يسجّل EE `Cause.ExcCode=0` و`EPC` ويقفز إلى متجه الاستثناء.
+
+---
+
+## Timer MMIO → EE interrupt path / مسار مقاطعة المؤقت من MMIO إلى EE
+
+The MMIO timer registers (`T0/T1/T2_COUNT`, `_MODE`, `_COMPARE` at `0x10000000/0x10000800/0x10001000` + `0x00/0x10/0x20`) and INTC registers (`INTC_STAT` `0x1000F000` write-1-to-clear, `INTC_MASK` `0x1000F010` write-1-to-toggle) are wired into the same scheduler/EE interrupt path as the VBlank clock. `eeTimerStatusText()` prints one line per timer (`tN count=... compare=... mode=... target=... overflow=... intc_line=...`). This is a simplified model (no gate/source selection), not full PS2 timer hardware.
+
+**AR:** سجلات المؤقتات عبر MMIO وسجلات INTC متصلة بنفس مسار المجدول/مقاطعة EE الخاص بساعة VBlank. تعرض `eeTimerStatusText()` سطراً لكل مؤقت. هذا نموذج مبسّط (دون بوابات/مصادر العد الحقيقية)، وليس محاكاة كاملة لمؤقتات PS2.
 
 ---
 
@@ -53,6 +63,7 @@ Delivery still follows the simplified EE interrupt rule: the INTC line must be u
 - **Disable VBlank events** → `nativeSetVBlankEnabled(false)` + status
 - **Show VBlank status** → `nativeGetVBlankStatus()`
 - **Show scheduler / EE IRQ status** → `nativeGetSchedulerStatus()`
+- **Show EE timer status** → `nativeGetTimerStatus()`
 
 `nativeSetVBlankFrameCycles(cycles)` is exposed on JNI/NativeBridge for custom periods (clamped in core).
 
@@ -63,6 +74,7 @@ Delivery still follows the simplified EE interrupt rule: the INTC line must be u
 - `test_vblank_source_frame_events` — disabled-by-default behavior, `VBlankEnd` then `VBlankStart` ordering, multi-frame ticks, period/delay clamping, and `reset()` semantics.
 - `test_emulator_vblank_diagnostic_events` — cycle-driven events through `runEEDiagnostic()` and `stepEE()`, `vBlankStatusText()`, disable gating, and configuration preservation across `loadElf()`.
 - `test_emulator_vblank_ee_interrupt_delivery` — `VBlankEnd` → IP4 and `VBlankStart` → IP3 interrupt delivery through the EE vector, `Cause.IP`/`EPC` checks, acknowledge gating, and `schedulerStatusText()`.
+- `test_emulator_mmio_timer_ee_interrupt_delivery` — end-to-end ELF configuring `T0_COMPARE`/`T0_MODE` and `INTC_MASK` via MMIO `SW` + `MTC0 Status`, verifying timer compare → INTC line 9 → `Cause.IP0` → EE vector with `EPC`, plus `eeTimerStatusText()` and INTC acknowledge gating.
 
 All run automatically in GitHub Actions (`host-tests`).
 
@@ -78,5 +90,5 @@ This is a simplified automatic interrupt source and a **diagnostic** INTC → EE
 
 ## Diagnostic alpha / إصدار Alpha تشخيصي
 
-This diagnostic clock is included in the [v0.1.0-alpha.2 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2).  
-**AR:** هذه الساعة التشخيصية متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2).
+This diagnostic clock is included in the [v0.1.0-alpha.3 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).  
+**AR:** هذه الساعة التشخيصية متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).

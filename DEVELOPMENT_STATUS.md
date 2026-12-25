@@ -2,13 +2,13 @@
 
 **Date / التاريخ:** 2026-12-25  
 **Current Stage / المرحلة الحالية:** Stage 2 code-complete (pending real BIOS/device validation) + Stage 3 in progress (diagnostics) / المرحلة 2 مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) + المرحلة 3 جارية (تشخيصات)  
-**Diagnostic Alpha Release / إصدار Alpha تشخيصي:** [v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2) — unsigned debug APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`), pre-release for diagnostics only / بناء debug غير موقع للتشخيص فقط
+**Diagnostic Alpha Release / إصدار Alpha تشخيصي:** [v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3) — unsigned debug APK (`arm64-v8a`, `armeabi-v7a`, `x86_64`), pre-release for diagnostics only / بناء debug غير موقع للتشخيص فقط
 
 ## Progress / التقدم (Real / واقعي)
 ### A) First diagnostic alpha APK (`v0.1.0-alpha`)
 - **Progress / التقدم:** 70% `███████░░░`
-- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception + trace controls (clear/drop/capacity/event filter/full export) + EE cycle budget + reproducible ELF diagnostic sample + MMIO known/unknown filtering & expanded register naming + EE timer prescalers/MODE flags/single-shot compare IRQ + manual INTC raise/status diagnostics + optional diagnostic VBlank clock & EE Cause.IP IRQ routing
-- **Remaining / المتبقي:** real BIOS/device validation, signed production release build (unsigned diagnostic alpha `v0.1.0-alpha.2` is published), and continued Stage 3 bring-up / التحقق على BIOS وجهاز حقيقي، بناء إنتاج موقع (نُشر Alpha تشخيصي غير موقع)، ومواصلة أعمال المرحلة 3
+- **Done / منجز:** UI, BIOS/ISO flows, JNI/core foundation, boot diagnostics, Android diagnostics, Stage 3 diagnostic wrappers/breakpoints/stop-on-exception + trace controls (clear/drop/capacity/event filter/full export) + EE cycle budget + reproducible ELF diagnostic sample + MMIO known/unknown filtering & expanded register naming + EE timer prescalers/MODE flags/single-shot compare IRQ + manual INTC raise/status diagnostics + optional diagnostic VBlank clock & EE Cause.IP IRQ routing + MMIO timer→INTC→EE interrupt path & timer status
+- **Remaining / المتبقي:** real BIOS/device validation, signed production release build (unsigned diagnostic alpha `v0.1.0-alpha.3` is published), and continued Stage 3 bring-up / التحقق على BIOS وجهاز حقيقي، بناء إنتاج موقع (نُشر Alpha تشخيصي غير موقع)، ومواصلة أعمال المرحلة 3
 
 ### B) Stable release (`v1.0-stable`, meaningful compatibility)
 - **Progress / التقدم:** 4% `░░░░░░░░░░`
@@ -27,7 +27,7 @@
 | **0** | Skeleton & UI shell + JNI bridge + CI + Pages | ✅ Done / مكتملة |
 | **1** | Foundation: project structure, Android UI, JNI, BIOS/ISO import flows | ✅ Done / مكتملة |
 | **2** | Core foundation: memory map, EE interpreter, ELF loader, COP0 exceptions, boot diagnostics path, INTC timers/interrupts, MMIO logging, host tests | 🔄 Code-complete (pending real BIOS/device validation) / مكتملة برمجياً (بانتظار تحقق BIOS/جهاز حقيقي) |
-| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace controls, event filter & full export, ELF sample, MMIO filtering & expanded names, timer prescalers/flags, INTC raise/status, diagnostic VBlank clock & EE IRQ routing) / جارية (تشخيصات) |
+| **3** | Execution loop + scheduler + timers/interrupt controller (ELF homebrew diagnostic run) | 🔄 In progress (diagnostics: wrappers/breakpoints/stop-on-exception/cycle-budget/trace controls, event filter & full export, ELF sample, MMIO filtering & expanded names, timer prescalers/flags, INTC raise/status, diagnostic VBlank clock & EE IRQ routing, MMIO timer→INTC→EE path & timer status) / جارية (تشخيصات) |
 | **4** | Graphics: software renderer + Android surface; GLES2 backend | ⏳ Planned / مخطط |
 | **5** | System completeness: DMA/VIF/GIF/GS/SPU2/IOP, memory cards/save states | ⏳ Planned / مخطط |
 | **6** | Performance: ARMv7/NEON optimizations + JIT (after interpreter correctness) | ⏳ Planned / مخطط |
@@ -84,6 +84,7 @@
 - [x] Full trace export (`traceExportText(maxItems=0, eventsOnly)` / `nativeExportTrace`) + Android export buttons + host test + bilingual [docs/TRACE_DIAGNOSTICS.md](docs/TRACE_DIAGNOSTICS.md).
 - [x] Optional cycle-driven VBlank diagnostic clock (`setVBlankEnabled` / `nativeGetVBlankStatus`) + Android buttons + host test + bilingual [docs/VBLANK_DIAGNOSTICS.md](docs/VBLANK_DIAGNOSTICS.md).
 - [x] VBlank INTC → EE Cause.IP diagnostic routing (IP3/IP4) + `schedulerStatusText()` / `nativeGetSchedulerStatus` + Android button + host test.
+- [x] MMIO timer → INTC → EE interrupt end-to-end diagnostic + `eeTimerStatusText()` / `nativeGetTimerStatus` + Android button + host test.
 - [ ] Complete EE execution loop + scheduler integration.
 - [ ] Accurate timer clock gating/prescaler edge cases, broader MMIO device behavior beyond named stubs/known-only filtering, video-accurate automatic interrupt sources and real PS2 INTC→EE routing (a simplified diagnostic VBlank clock/IRQ mapping is in place).
 - [ ] Broader homebrew coverage beyond the tiny diagnostic sample (not commercial games).
@@ -151,7 +152,7 @@ cd android
 ./gradlew :app:assembleDebug
 ```
 Windows PowerShell: `cd android; .\gradlew.bat :app:assembleDebug`  
-Prebuilt diagnostic APK: [v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2) (unsigned debug build).
+Prebuilt diagnostic APK: [v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3) (unsigned debug build).
 
 ## Known limitations / قيود معروفة
 **EN**
@@ -159,14 +160,14 @@ Prebuilt diagnostic APK: [v0.1.0-alpha.2](https://github.com/mouadkennedy2001/Re
 - ISO import copies files into app storage (SAF streaming planned).
 - No automated UI tests yet; the `Android Demo Capture` workflow currently fails at its emulator UI capture step (pre-existing; Android CI `host-tests` and `android-debug-apk` pass).
 - Real BIOS boot-path validation requires a user-supplied BIOS and Android device.
-- Published `v0.1.0-alpha.2` APK is an unsigned debug diagnostic build, not a signed production release.
+- Published `v0.1.0-alpha.3` APK is an unsigned debug diagnostic build, not a signed production release.
 
 **AR**
 - تحقق BIOS تقريبي (ليس تحقق أصالة كامل).
 - استيراد ISO ينسخ الملفات إلى مساحة التطبيق (دعم SAF streaming مخطط).
 - لا توجد اختبارات UI مؤتمتة بعد؛ وWorkflow `Android Demo Capture` يفشل حالياً في خطوة التقاط واجهة المحاكي (فشل سابق؛ بينما ينجح `host-tests` و`android-debug-apk` في Android CI).
 - التحقق من مسار إقلاع BIOS الحقيقي يتطلب BIOS من المستخدم وجهاز Android.
-- APK المنشور `v0.1.0-alpha.2` بناء debug غير موقع للتشخيص، وليس إصدار إنتاج موقعاً.
+- APK المنشور `v0.1.0-alpha.3` بناء debug غير موقع للتشخيص، وليس إصدار إنتاج موقعاً.
 
 ## Honest limitation / قيد صريح
 **EN:** Completing a full PS2 emulator is a long multi-stage effort. This repo progresses in real, testable increments; it does **not** claim commercial game compatibility yet.  

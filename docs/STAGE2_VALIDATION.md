@@ -44,7 +44,7 @@ Expected report fields / الحقول المتوقعة في التقرير:
 
 ## Manual device validation / تحقق على الجهاز
 
-1. Build locally, download the debug APK from CI (`RetroPS2-debug-apk` artifact), or download the published [v0.1.0-alpha.2 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2) (unsigned debug build).
+1. Build locally, download the debug APK from CI (`RetroPS2-debug-apk` artifact), or download the published [v0.1.0-alpha.3 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3) (unsigned debug build).
 2. Install it on your Android device.
 3. BIOS Manager → import your own BIOS → select it as active.
 4. Open **Diagnostics**.

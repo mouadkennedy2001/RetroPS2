@@ -7,7 +7,7 @@ Thanks for your interest! / شكراً لاهتمامك!
 
 **AR:** RetroPS2 في تطوير مبكر. يوفر حالياً أساساً حقيقياً (واجهة Android، استيراد/تحقق BIOS/ISO، جسر JNI، خريطة الذاكرة/مفسر EE، loaders) بالإضافة إلى **تشخيصات الإقلاع** (ملخص التشغيل، ملخص أعلى وصول MMIO، تتبع CPU من متجه reset `0xBFC00000`، و `nativeGetBootDiagnosticReport`). **لا يشغل ألعاب PS2 التجارية بعد**.
 
-**Diagnostic alpha:** [v0.1.0-alpha.2](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.2) is published as an unsigned debug APK for diagnostics only / نُشر إصدار Alpha تشخيصي `v0.1.0-alpha.2` كـAPK debug غير موقع للتشخيص فقط.
+**Diagnostic alpha:** [v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3) is published as an unsigned debug APK for diagnostics only / نُشر إصدار Alpha تشخيصي `v0.1.0-alpha.3` كـAPK debug غير موقع للتشخيص فقط.
 
 ## Project Phases / مراحل المشروع
 
@@ -29,7 +29,7 @@ Thanks for your interest! / شكراً لاهتمامك!
 - VBlank diagnostics: `setVBlankEnabled()`, `setVBlankFrameCycles()`, `setVBlankEndDelayCycles()`, `vBlankStatusText()` (`nativeSetVBlankEnabled`, `nativeSetVBlankFrameCycles`, `nativeGetVBlankStatus` on JNI/Android).
 - Scheduler/EE IRQ diagnostics: `eeInterruptPendingMask()`, `schedulerStatusText()` (`nativeGetSchedulerStatus` on JNI/Android) — simplified diagnostic INTC→Cause.IP mapping, see [docs/VBLANK_DIAGNOSTICS.md](docs/VBLANK_DIAGNOSTICS.md).
 - MMIO diagnostics: `mmioStatisticsText()`, `mmioLogText(maxItems, knownOnly)` (expanded named register coverage).
-- INTC/timers: `intcRaise()/intcStatusText()`, EE timer prescalers (CLKS), MODE COF/CMPE flags, single-shot compare IRQ.
+- INTC/timers: `intcRaise()/intcStatusText()`, `eeTimerMode()`, `eeTimerStatusText()` (`nativeGetTimerStatus` on JNI/Android), EE timer prescalers (CLKS), MODE COF/CMPE flags, single-shot compare IRQ, MMIO timer→INTC→EE interrupt path.
 
 Use the MD docs as the source of truth for behavior and scope:
 - [docs/ROADMAP.md](docs/ROADMAP.md) — roadmap / خارطة الطريق
