@@ -389,6 +389,10 @@ JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetVBlankStatus(J
     return env->NewStringUTF(g_emulator.vBlankStatusText().c_str());
 }
 
+JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetSchedulerStatus(JNIEnv* env, jobject) {
+    return env->NewStringUTF(g_emulator.schedulerStatusText().c_str());
+}
+
 JNIEXPORT jboolean JNICALL Java_com_retrops2_NativeBridge_nativeSetRenderer(JNIEnv*, jobject, jint renderer) {
     // Record selection; actual renderer init will be wired when backends exist.
     switch (renderer) {

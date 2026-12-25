@@ -104,6 +104,9 @@ public:
     void intcRaise(uint32_t line) { intc_.raise(line); }
     void intcAcknowledge(uint32_t line) { intc_.acknowledge(line); }
     std::string intcStatusText() const;
+    // Simplified INTC -> EE Cause.IP diagnostic mask (timers: IP0..2, VBlank: IP3..4).
+    uint8_t eeInterruptPendingMask() const;
+    std::string schedulerStatusText() const;
 
     // Simplified automatic VBlank interrupt source (disabled by default).
     // Drives INTC lines 2/3 from EE cycles during diagnostic runs; see docs/VBLANK_DIAGNOSTICS.md.

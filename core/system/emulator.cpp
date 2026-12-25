@@ -107,13 +107,18 @@ Emulator::Emulator() : ee_(memory_) {
 }
 Emulator::~Emulator() { shutdown(); }
 
-// Simplified wiring: INTC timer lines 9..11 appear on EE Cause.IP bits 0..2.
-// Other INTC lines are recorded in status/mask but not wired to the EE yet.
+// Simplified diagnostic wiring (NOT real PS2 INTC -> EE IRQ routing):
+//   INTC timer lines 9..11 -> EE Cause.IP bits 0..2
+//   INTC VBlankStart (2)    -> EE Cause.IP bit 3
+//   INTC VBlankEnd (3)      -> EE Cause.IP bit 4
+// All other INTC lines are recorded in status/mask but not wired to the EE yet.
 static uint8_t eeIpFromIntc(uint16_t pending) {
     uint8_t ip = 0;
     if (pending & (1u << static_cast<uint32_t>(retrops2::sched::IntcLine::Timer0))) ip |= 1u << 0;
     if (pending & (1u << static_cast<uint32_t>(retrops2::sched::IntcLine::Timer1))) ip |= 1u << 1;
     if (pending & (1u << static_cast<uint32_t>(retrops2::sched::IntcLine::Timer2))) ip |= 1u << 2;
+    if (pending & (1u << static_cast<uint32_t>(retrops2::sched::IntcLine::VBlankStart))) ip |= 1u << 3;
+    if (pending & (1u << static_cast<uint32_t>(retrops2::sched::IntcLine::VBlankEnd))) ip |= 1u << 4;
     return ip;
 }
 
@@ -246,8 +251,18 @@ std::string Emulator::intcStatusText() const {
     return std::string(buf);
 }
 
+uint8_t Emulator::eeInterruptPendingMask() const {
+    return eeIpFromIntc(intc_.pending());
+}
+
 std::string Emulator::vBlankStatusText() const {
     return vblank_.statusText() + "\n" + intcStatusText();
+}
+
+std::string Emulator::schedulerStatusText() const {
+    char buf[64];
+    std::snprintf(buf, sizeof(buf), "ee_ip=0x%02X\n", (unsigned)eeInterruptPendingMask());
+    return std::string(buf) + vBlankStatusText();
 }
 
 std::vector<Emulator::TraceEntry> Emulator::lastTrace(size_t maxItems) const {

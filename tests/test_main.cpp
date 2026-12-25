@@ -1450,6 +1450,67 @@ static void test_emulator_vblank_diagnostic_events() {
     std::remove(path);
 }
 
+static void test_emulator_vblank_ee_interrupt_delivery() {
+    // ELF: Status = IE + IM3 + IM4 (0x1801), then loop forever: BEQ r0,r0,-1 ; NOP.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,16); write_u32le(elf,ph+20,16);
+    write_u32le(elf,0x80,0x24011801); // ADDIU r1,r0,0x1801 (IE=1, IM3=1, IM4=1)
+    write_u32le(elf,0x84,0x40816000); // MTC0 r1, Status
+    write_u32le(elf,0x88,0x1000FFFF); // BEQ r0,r0,-1
+    write_u32le(elf,0x8C,0x00000000); // NOP
+    const char* path = "tmp_vblank_irq.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "VBlank IRQ ELF loads");
+    emu.setVBlankFrameCycles(1024);
+    emu.setVBlankEndDelayCycles(256);
+    emu.intcSetMask((1u << 2) | (1u << 3));
+    emu.setVBlankEnabled(true);
+    CHECK(emu.eeInterruptPendingMask() == 0, "no EE interrupt pending before VBlank events");
+
+    // 128 steps = 254 cycles (2 setup instructions + 126 loop steps): no event yet.
+    auto s1 = emu.runEEDiagnostic(128, 1024, true);
+    CHECK(s1.stepsExecuted == 128 && s1.exceptions == 0, "no interrupt before VBlankEnd delay");
+    // Step 129 reaches 256 cycles -> VBlankEnd; step 130 delivers EE interrupt via IP4.
+    auto s2 = emu.runEEDiagnostic(2, 1024, true);
+    CHECK(s2.stepsExecuted == 2 && s2.exceptions == 1 && s2.stopReason == "exception stop",
+        "VBlankEnd delivers one EE interrupt with stop-on-exception");
+    CHECK(emu.vBlankFrameCount() == 0 && (emu.intcPending() & (1u << 3)) != 0,
+        "VBlankEnd line remains pending until acknowledged");
+    CHECK(emu.eeInterruptPendingMask() == 0x10, "VBlankEnd maps to EE Cause.IP4");
+    CHECK(emu.eePc() == 0x80000180u && emu.eeCop0(14) == 0x00100008u,
+        "VBlank interrupt vectors to 0x80000180 with EPC at loop branch");
+    CHECK(((emu.eeCop0(13) >> 8) & 0xFFu) == 0x10 && ((emu.eeCop0(13) >> 2) & 0x1Fu) == 0,
+        "Cause.IP4 recorded with interrupt ExcCode 0");
+    std::string st = emu.schedulerStatusText();
+    CHECK(st.find("ee_ip=0x10") != std::string::npos, "schedulerStatusText reports EE pending IP mask");
+    CHECK(st.find("vblank enabled=1") != std::string::npos && st.find("intc_status=") != std::string::npos,
+        "schedulerStatusText includes VBlank and INTC state");
+
+    // Reload and unmask only VBlankStart to verify IP3 delivery without VBlankEnd.
+    emu.intcAcknowledge(3);
+    CHECK(emu.eeInterruptPendingMask() == 0, "acknowledging VBlankEnd clears EE pending IP4");
+    CHECK(emu.loadElf(path), "VBlank IRQ ELF reloads for VBlankStart phase");
+    emu.intcSetMask(1u << 2);
+    CHECK(emu.vBlankEnabled() && emu.vBlankFrameCount() == 0, "VBlank settings survive reload");
+    auto s3 = emu.runEEDiagnostic(514, 1024, true);
+    CHECK(s3.stepsExecuted == 514 && s3.exceptions == 1 && s3.stopReason == "exception stop",
+        "VBlankStart delivers one EE interrupt at frame boundary");
+    CHECK(emu.vBlankFrameCount() == 1 && emu.eeInterruptPendingMask() == 0x08,
+        "VBlankStart maps to EE Cause.IP3");
+    CHECK(((emu.eeCop0(13) >> 8) & 0xFFu) == 0x08 && emu.eePc() == 0x80000180u,
+        "Cause.IP3 recorded at interrupt vector");
+    std::remove(path);
+}
+
 int main() {
     std::cout << "RetroPS2 basic tests\n";
     test_bios_validator_rejects_bad_size();
@@ -1504,6 +1565,7 @@ int main() {
     test_emulator_trace_capacity_and_intc_raise();
     test_vblank_source_frame_events();
     test_emulator_vblank_diagnostic_events();
+    test_emulator_vblank_ee_interrupt_delivery();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;
