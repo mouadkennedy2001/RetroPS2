@@ -97,6 +97,8 @@ public:
     // Interrupt controller / timers (simplified model, see core/scheduler).
     bool configureEeTimer(uint32_t idx, uint32_t compare, uint32_t mode);
     uint32_t eeTimerCount(uint32_t idx) const;
+    uint32_t eeTimerMode(uint32_t idx) const;
+    std::string eeTimerStatusText() const;
     uint16_t intcStatus() const { return intc_.status(); }
     uint16_t intcMask() const { return intc_.mask(); }
     uint16_t intcPending() const { return intc_.pending(); }

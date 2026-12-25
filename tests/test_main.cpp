@@ -1511,6 +1511,65 @@ static void test_emulator_vblank_ee_interrupt_delivery() {
     std::remove(path);
 }
 
+static void test_emulator_mmio_timer_ee_interrupt_delivery() {
+    // ELF configures T0 and INTC_MASK through MMIO (SW), enables Status.IE + IM0
+    // via MTC0, then loops forever: BEQ r0,r0,-1 ; NOP.
+    // T0: COMPARE=8, MODE=CUE(0x80)|CMPE(0x100)|CLKS=1/16 (0x04) => 0x184.
+    // INTC_MASK: bit 9 (Timer0) = 0x200.
+    std::vector<uint8_t> elf(0x100, 0);
+    elf[0]=0x7F; elf[1]='E'; elf[2]='L'; elf[3]='F';
+    elf[4]=1; elf[5]=1; elf[6]=1;
+    write_u16le(elf,16,2); write_u16le(elf,18,8); write_u32le(elf,20,1);
+    write_u32le(elf,24,0x00100000); write_u32le(elf,28,0x34);
+    write_u16le(elf,40,52); write_u16le(elf,42,32); write_u16le(elf,44,1);
+    size_t ph=0x34;
+    write_u32le(elf,ph+0,1); write_u32le(elf,ph+4,0x80); write_u32le(elf,ph+8,0x00100000);
+    write_u32le(elf,ph+12,0x00100000); write_u32le(elf,ph+16,52); write_u32le(elf,ph+20,52);
+    write_u32le(elf,0x80,0x3C011000); // LUI r1,0x1000   -> 0x10000000 (T0 base)
+    write_u32le(elf,0x84,0x24020008); // ADDIU r2,r0,8
+    write_u32le(elf,0x88,0xAC220020); // SW r2,0x20(r1)  -> T0_COMPARE = 8
+    write_u32le(elf,0x8C,0x3C031000); // LUI r3,0x1000
+    write_u32le(elf,0x90,0x3463F010); // ORI r3,r3,0xF010 -> 0x1000F010 (INTC_MASK)
+    write_u32le(elf,0x94,0x24020200); // ADDIU r2,r0,0x200 (INTC line 9)
+    write_u32le(elf,0x98,0xAC620000); // SW r2,0(r3)     -> INTC_MASK = 0x200
+    write_u32le(elf,0x9C,0x24020101); // ADDIU r2,r0,0x0101 (IE=1, IM0=1 in simplified Status[15:8])
+    write_u32le(elf,0xA0,0x40826000); // MTC0 r2, Status
+    write_u32le(elf,0xA4,0x24020184); // ADDIU r2,r0,0x184 (CLKS=1/16, CUE, CMPE)
+    write_u32le(elf,0xA8,0xAC220010); // SW r2,0x10(r1)  -> T0_MODE = 0x184
+    write_u32le(elf,0xAC,0x1000FFFF); // BEQ r0,r0,-1
+    write_u32le(elf,0xB0,0x00000000); // NOP
+    const char* path = "tmp_timer_irq.elf";
+    { std::ofstream f(path, std::ios::binary); f.write(reinterpret_cast<const char*>(elf.data()), (std::streamsize)elf.size()); }
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init() && emu.loadElf(path), "MMIO timer IRQ ELF loads");
+    CHECK(emu.intcStatus() == 0 && emu.intcMask() == 0 && emu.eeTimerMode(0) == 0,
+        "INTC and T0 start clear");
+    auto s = emu.runEEDiagnostic(120, 4096, true);
+    std::remove(path);
+
+    CHECK(emu.intcMask() == 0x0200, "ELF MMIO SW sets INTC_MASK for Timer0");
+    CHECK(emu.eeTimerMode(0) == 0x0184, "ELF MMIO SW sets T0 MODE (CLKS=1/16, CUE, CMPE)");
+    CHECK(s.exceptions == 1 && s.stopReason == "exception stop",
+        "MMIO-configured T0 compare raises one EE interrupt");
+    CHECK(emu.intcPending() == 0x0200 && emu.eeInterruptPendingMask() == 0x01,
+        "Timer0 INTC line maps to EE Cause.IP0");
+    CHECK(emu.eePc() == 0x80000180u && emu.eeCop0(14) == 0x0010002Cu,
+        "timer interrupt vectors to 0x80000180 with EPC at loop branch");
+    CHECK(((emu.eeCop0(13) >> 8) & 0xFFu) == 0x01 && ((emu.eeCop0(13) >> 2) & 0x1Fu) == 0,
+        "Cause.IP0 recorded with interrupt ExcCode 0");
+    std::string ts = emu.eeTimerStatusText();
+    CHECK(ts.find("t0 count=") != std::string::npos && ts.find("compare=0x00000008") != std::string::npos
+        && ts.find("mode=0x0184") != std::string::npos && ts.find("target=1") != std::string::npos
+        && ts.find("intc_line=9") != std::string::npos,
+        "eeTimerStatusText reports T0 state and INTC line");
+    CHECK(emu.schedulerStatusText().find("ee_ip=0x01") != std::string::npos,
+        "schedulerStatusText reports Timer0 EE pending IP0");
+
+    emu.intcAcknowledge(9);
+    CHECK(emu.eeInterruptPendingMask() == 0, "acknowledging Timer0 INTC line clears EE IP0");
+}
+
 int main() {
     std::cout << "RetroPS2 basic tests\n";
     test_bios_validator_rejects_bad_size();
@@ -1566,6 +1625,7 @@ int main() {
     test_vblank_source_frame_events();
     test_emulator_vblank_diagnostic_events();
     test_emulator_vblank_ee_interrupt_delivery();
+    test_emulator_mmio_timer_ee_interrupt_delivery();
     test_emulator_boot_diagnostic_report();
     std::cout << "Failures: " << g_fail << "\n";
     return g_fail == 0 ? 0 : 1;

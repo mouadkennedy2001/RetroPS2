@@ -150,6 +150,7 @@ class DiagnosticsActivity : AppCompatActivity() {
         })
         layout.addView(btn("Show VBlank status") { append(safe { NativeBridge.nativeGetVBlankStatus() } ?: "vblank status unavailable") })
         layout.addView(btn("Show scheduler / EE IRQ status") { append(safe { NativeBridge.nativeGetSchedulerStatus() } ?: "scheduler status unavailable") })
+        layout.addView(btn("Show EE timer status") { append(safe { NativeBridge.nativeGetTimerStatus() } ?: "timer status unavailable") })
         layout.addView(btn("Show run summary") { append(safe { NativeBridge.nativeGetRunSummary() } ?: "summary unavailable") })
         layout.addView(btn("Show boot diagnostic report (MMIO top 24)") {
             append(safe { NativeBridge.nativeGetBootDiagnosticReport(24) } ?: "boot diagnostic report unavailable")

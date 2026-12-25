@@ -78,6 +78,7 @@ public:
     uint32_t mode(uint32_t idx) const;
     bool targetReached(uint32_t idx) const;
     void acknowledge(uint32_t idx); // clear the target flag (does not clear INTC)
+    std::string statusText() const;
 
     // MMIO access (simplified). Supports T0/T1/T2 at 0x10000000/0x10000800/0x10001000.
     bool mmioRead(uint32_t phys, uint32_t& value) const;

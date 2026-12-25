@@ -141,6 +141,14 @@ uint32_t Emulator::eeTimerCount(uint32_t idx) const {
     return timers_.count(idx);
 }
 
+uint32_t Emulator::eeTimerMode(uint32_t idx) const {
+    return timers_.mode(idx);
+}
+
+std::string Emulator::eeTimerStatusText() const {
+    return timers_.statusText();
+}
+
 void Emulator::shutdown() {
     status_.state = EmulatorState::Uninitialized;
     status_.biosPath.clear();

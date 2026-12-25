@@ -79,6 +79,7 @@ object NativeBridge {
     external fun nativeSetVBlankFrameCycles(cycles: Long)
     external fun nativeGetVBlankStatus(): String
     external fun nativeGetSchedulerStatus(): String
+    external fun nativeGetTimerStatus(): String
 
     // Renderer
     external fun nativeSetRenderer(renderer: Int): Boolean // 0=auto,1=sw,2=gles2,3=gles3

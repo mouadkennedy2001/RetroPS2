@@ -114,6 +114,21 @@ void Timers::acknowledge(uint32_t idx) {
     if (idx < NUM_TIMERS) channels_[idx].targetReached = false;
 }
 
+std::string Timers::statusText() const {
+    std::string out;
+    char line[192];
+    for (uint32_t i = 0; i < NUM_TIMERS; ++i) {
+        const TimerChannel& ch = channels_[i];
+        std::snprintf(line, sizeof(line),
+            "t%u count=0x%08X compare=0x%08X mode=0x%04X target=%d overflow=%d intc_line=%u\n",
+            (unsigned)i, (unsigned)ch.count, (unsigned)ch.compare, (unsigned)(ch.mode & 0xFFFFu),
+            ch.targetReached ? 1 : 0, ch.counterOverflow ? 1 : 0,
+            (unsigned)lineFor(i));
+        out += line;
+    }
+    return out;
+}
+
 static bool decodeTimerReg(uint32_t phys, uint32_t& idx, uint32_t& reg) {
     if (phys < 0x10000000u || phys > 0x10001FFFu) return false;
     const uint32_t off = phys - 0x10000000u;
