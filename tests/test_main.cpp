@@ -8,6 +8,7 @@
 #include <iostream>
 #include <vector>
 #include <cstdio>
+#include <cstring>
 #include <fstream>
 #include <cassert>
 #include <algorithm>
