@@ -61,5 +61,5 @@ Trace diagnostics observe the currently implemented EE interpreter subset. They 
 
 **AR:** يراقب تتبع التشخيص مجموعة تعليمات EE المُنفّذة حالياً فقط. لا يضيف تفكيكاً كاملاً أو رموزاً أو محاذاة مجدول دقيقة أو توافق ألعاب.
 
-These diagnostics are included in the [v0.1.0-alpha.3 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).  
-**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).
+These diagnostics are included in the [v0.1.0-alpha.4 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.4).  
+**AR:** هذه التشخيصات متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.4](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.4).

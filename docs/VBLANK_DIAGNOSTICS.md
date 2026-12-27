@@ -47,6 +47,16 @@ Delivery still follows the simplified EE interrupt rule: the INTC line must be u
 
 ---
 
+## INTC line names & diagnostic controls / أسماء خطوط INTC وأدوات التحكم
+
+`IntcLine` now names all 15 used PS2 EE INTC lines (bit positions 0..14; bit 15 reserved) and `intcLineName(line)` returns `GS`, `SBUS`, `VBLANK_START`, `VBLANK_END`, `VIF0`, `VIF1`, `VU0`, `VU1`, `IPU`, `TIMER0`, `TIMER1`, `TIMER2`, `TIMER3`, `SFIFO`, `VU0_WATCHDOG`, `RESERVED15`, or `Invalid` for `>=16`. `intcStatusText()` keeps its hex header (`intc_status=... intc_mask=... intc_pending=...`) and appends `intc_lines=...` listing **pending** (status & mask) line names in bit order, or `none`.
+
+Android Diagnostics also exposes `nativeAcknowledgeIntcLine(line)` and `nativeSetIntcMask(mask)` alongside `nativeRaiseIntcLine(line)`, so raised lines can be cleared and the INTC mask set/cleared from the UI.
+
+**AR:** أصبحت `IntcLine` تسمّي جميع خطوط EE INTC المستخدمة في PS2 (البتات 0..14، والبت 15 محجوز)، وتعرض `intcStatusText()` سطر الأسماء `intc_lines=...` للخطوط **المعلّقة** (status & mask) بترتيب البتات أو `none`. يضيف Android أزرار إقرار الخطوط وتعليم/مسح قناع INTC إلى جانب رفع الخطوط.
+
+---
+
 ## Timer MMIO → EE interrupt path / مسار مقاطعة المؤقت من MMIO إلى EE
 
 The MMIO timer registers (`T0/T1/T2_COUNT`, `_MODE`, `_COMPARE` at `0x10000000/0x10000800/0x10001000` + `0x00/0x10/0x20`) and INTC registers (`INTC_STAT` `0x1000F000` write-1-to-clear, `INTC_MASK` `0x1000F010` write-1-to-toggle) are wired into the same scheduler/EE interrupt path as the VBlank clock. `eeTimerStatusText()` prints one line per timer (`tN count=... compare=... mode=... target=... overflow=... intc_line=...`). This is a simplified model (no gate/source selection), not full PS2 timer hardware.
@@ -64,6 +74,8 @@ The MMIO timer registers (`T0/T1/T2_COUNT`, `_MODE`, `_COMPARE` at `0x10000000/0
 - **Show VBlank status** → `nativeGetVBlankStatus()`
 - **Show scheduler / EE IRQ status** → `nativeGetSchedulerStatus()`
 - **Show EE timer status** → `nativeGetTimerStatus()`
+- **Acknowledge INTC Timer0 line (9) + status** → `nativeAcknowledgeIntcLine(9)`
+- **Set INTC mask = 0x200 (Timer0) + status** / **Clear INTC mask (0x0000) + status** → `nativeSetIntcMask(mask)`
 
 `nativeSetVBlankFrameCycles(cycles)` is exposed on JNI/NativeBridge for custom periods (clamped in core).
 
@@ -75,6 +87,7 @@ The MMIO timer registers (`T0/T1/T2_COUNT`, `_MODE`, `_COMPARE` at `0x10000000/0
 - `test_emulator_vblank_diagnostic_events` — cycle-driven events through `runEEDiagnostic()` and `stepEE()`, `vBlankStatusText()`, disable gating, and configuration preservation across `loadElf()`.
 - `test_emulator_vblank_ee_interrupt_delivery` — `VBlankEnd` → IP4 and `VBlankStart` → IP3 interrupt delivery through the EE vector, `Cause.IP`/`EPC` checks, acknowledge gating, and `schedulerStatusText()`.
 - `test_emulator_mmio_timer_ee_interrupt_delivery` — end-to-end ELF configuring `T0_COMPARE`/`T0_MODE` and `INTC_MASK` via MMIO `SW` + `MTC0 Status`, verifying timer compare → INTC line 9 → `Cause.IP0` → EE vector with `EPC`, plus `eeTimerStatusText()` and INTC acknowledge gating.
+- `test_intc_line_names_and_status_text` — `intcLineName()` for lines 0..16, `intc_lines=` pending-name decoding in `intcStatusText()`/`schedulerStatusText()`, and acknowledge/mask gating.
 
 All run automatically in GitHub Actions (`host-tests`).
 
@@ -90,5 +103,5 @@ This is a simplified automatic interrupt source and a **diagnostic** INTC → EE
 
 ## Diagnostic alpha / إصدار Alpha تشخيصي
 
-This diagnostic clock is included in the [v0.1.0-alpha.3 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).  
-**AR:** هذه الساعة التشخيصية متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.3](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.3).
+This diagnostic clock is included in the [v0.1.0-alpha.4 diagnostic APK](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.4).  
+**AR:** هذه الساعة التشخيصية متوفرة في [APK Alpha التشخيصي v0.1.0-alpha.4](https://github.com/mouadkennedy2001/RetroPS2/releases/tag/v0.1.0-alpha.4).
