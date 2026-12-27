@@ -133,6 +133,25 @@ class DiagnosticsActivity : AppCompatActivity() {
                 append(safe { NativeBridge.nativeGetIntcStatus() } ?: "intc status unavailable")
             } catch (e: Throwable) { append("raise INTC error: ${e.message}") }
         })
+        layout.addView(btn("Acknowledge INTC Timer0 line (9) + status") {
+            try {
+                NativeBridge.nativeAcknowledgeIntcLine(9)
+                append(safe { NativeBridge.nativeGetIntcStatus() } ?: "intc status unavailable")
+                append(safe { NativeBridge.nativeGetSchedulerStatus() } ?: "scheduler status unavailable")
+            } catch (e: Throwable) { append("acknowledge INTC error: ${e.message}") }
+        })
+        layout.addView(btn("Set INTC mask = 0x200 (Timer0) + status") {
+            try {
+                NativeBridge.nativeSetIntcMask(0x200)
+                append(safe { NativeBridge.nativeGetIntcStatus() } ?: "intc status unavailable")
+            } catch (e: Throwable) { append("set INTC mask error: ${e.message}") }
+        })
+        layout.addView(btn("Clear INTC mask (0x0000) + status") {
+            try {
+                NativeBridge.nativeSetIntcMask(0)
+                append(safe { NativeBridge.nativeGetIntcStatus() } ?: "intc status unavailable")
+            } catch (e: Throwable) { append("clear INTC mask error: ${e.message}") }
+        })
         layout.addView(btn("Show INTC status") { append(safe { NativeBridge.nativeGetIntcStatus() } ?: "intc status unavailable") })
         layout.addView(btn("Enable VBlank events (diagnostic clock)") {
             try {

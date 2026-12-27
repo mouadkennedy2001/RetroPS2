@@ -256,7 +256,19 @@ std::string Emulator::intcStatusText() const {
     char buf[96];
     std::snprintf(buf, sizeof(buf), "intc_status=0x%04X intc_mask=0x%04X intc_pending=0x%04X\n",
         (unsigned)intc_.status(), (unsigned)intc_.mask(), (unsigned)intc_.pending());
-    return std::string(buf);
+    std::string out(buf);
+    const uint16_t pending = intc_.pending();
+    out += "intc_lines=";
+    bool any = false;
+    for (uint32_t line = 0; line < 16; ++line) {
+        if (!(pending & (1u << line))) continue;
+        if (any) out += ",";
+        out += retrops2::sched::intcLineName(line);
+        any = true;
+    }
+    if (!any) out += "none";
+    out += "\n";
+    return out;
 }
 
 uint8_t Emulator::eeInterruptPendingMask() const {

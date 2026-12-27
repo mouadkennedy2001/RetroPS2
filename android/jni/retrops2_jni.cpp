@@ -373,6 +373,14 @@ JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeRaiseIntcLine(JNIEnv
     if (line >= 0 && line < 16) g_emulator.intcRaise(static_cast<uint32_t>(line));
 }
 
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeAcknowledgeIntcLine(JNIEnv*, jobject, jint line) {
+    if (line >= 0 && line < 16) g_emulator.intcAcknowledge(static_cast<uint32_t>(line));
+}
+
+JNIEXPORT void JNICALL Java_com_retrops2_NativeBridge_nativeSetIntcMask(JNIEnv*, jobject, jint mask) {
+    g_emulator.intcSetMask(static_cast<uint16_t>(mask & 0xFFFF));
+}
+
 JNIEXPORT jstring JNICALL Java_com_retrops2_NativeBridge_nativeGetIntcStatus(JNIEnv* env, jobject) {
     return env->NewStringUTF(g_emulator.intcStatusText().c_str());
 }

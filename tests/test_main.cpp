@@ -333,6 +333,36 @@ static void test_intc_raise_mask_ack() {
     CHECK(intc.status() == 0, "INTC ignores out-of-range line");
 }
 
+static void test_intc_line_names_and_status_text() {
+    using retrops2::sched::IntcLine;
+    CHECK(std::strcmp(retrops2::sched::intcLineName(0), "GS") == 0, "INTC line 0 named GS");
+    CHECK(std::strcmp(retrops2::sched::intcLineName(2), "VBLANK_START") == 0, "INTC line 2 named VBLANK_START");
+    CHECK(std::strcmp(retrops2::sched::intcLineName(3), "VBLANK_END") == 0, "INTC line 3 named VBLANK_END");
+    CHECK(std::strcmp(retrops2::sched::intcLineName(9), "TIMER0") == 0, "INTC line 9 named TIMER0");
+    CHECK(std::strcmp(retrops2::sched::intcLineName(14), "VU0_WATCHDOG") == 0, "INTC line 14 named VU0_WATCHDOG");
+    CHECK(std::strcmp(retrops2::sched::intcLineName(15), "RESERVED15") == 0, "INTC line 15 is reserved");
+    CHECK(std::strcmp(retrops2::sched::intcLineName(16), "Invalid") == 0, "INTC line >= 16 is Invalid");
+
+    retrops2::system::Emulator emu;
+    CHECK(emu.init(), "emulator init for INTC status text");
+    CHECK(emu.intcStatusText().find("intc_lines=none") != std::string::npos, "intcStatusText reports no pending lines");
+    emu.intcRaise(static_cast<uint32_t>(IntcLine::VBlankStart));
+    emu.intcRaise(static_cast<uint32_t>(IntcLine::Timer0));
+    emu.intcRaise(static_cast<uint32_t>(IntcLine::Gs)); // raised but masked
+    CHECK(emu.intcStatusText().find("intc_lines=none") != std::string::npos, "masked lines are not listed as pending");
+    emu.intcSetMask((1u << 0) | (1u << 2) | (1u << 9));
+    std::string st = emu.intcStatusText();
+    CHECK(st.find("intc_status=0x0205") != std::string::npos && st.find("intc_mask=0x0205") != std::string::npos,
+        "intcStatusText keeps hex status/mask header");
+    CHECK(st.find("intc_lines=GS,VBLANK_START,TIMER0") != std::string::npos,
+        "intcStatusText lists pending line names in bit order");
+    CHECK(emu.schedulerStatusText().find("intc_lines=GS,VBLANK_START,TIMER0") != std::string::npos,
+        "schedulerStatusText includes decoded INTC line names");
+    emu.intcAcknowledge(static_cast<uint32_t>(IntcLine::Timer0));
+    CHECK(emu.intcStatusText().find("intc_lines=GS,VBLANK_START") != std::string::npos,
+        "acknowledging Timer0 removes it from pending line names");
+}
+
 static void test_vblank_source_frame_events() {
     using retrops2::sched::IntcLine;
     using retrops2::sched::VBlankSource;
@@ -1594,6 +1624,7 @@ int main() {
     test_ee_unimplemented_raises_ri();
     test_ee_sync_cache_pref_noop();
     test_intc_raise_mask_ack();
+    test_intc_line_names_and_status_text();
     test_timers_raise_intc_line();
     test_ee_takes_interrupt();
     test_ee_ignores_masked_interrupt();

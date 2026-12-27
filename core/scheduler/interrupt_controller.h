@@ -7,15 +7,29 @@
 
 namespace retrops2::sched {
 
-// Simplified INTC line numbers (following the PS2 INTC bit numbering for the
-// subset we model; this is NOT the full 16-line controller yet).
+// PS2 EE INTC line numbers (status/mask bit positions). Only the lines modeled
+// below generate events; other lines are recorded in status/mask for diagnostics.
 enum class IntcLine : uint32_t {
+    Gs = 0,
+    Sbus = 1,
     VBlankStart = 2,
     VBlankEnd = 3,
+    Vif0 = 4,
+    Vif1 = 5,
+    Vu0 = 6,
+    Vu1 = 7,
+    Ipu = 8,
     Timer0 = 9,
     Timer1 = 10,
-    Timer2 = 11
+    Timer2 = 11,
+    Timer3 = 12,
+    Sfifo = 13,
+    Vu0Watchdog = 14
+    // line 15 is reserved / unused on PS2 EE INTC
 };
+
+// Human-readable name for an INTC line (0..15); "Invalid" for >= 16.
+const char* intcLineName(uint32_t line);
 
 // Minimal interrupt controller model: status (raised lines) + mask.
 // pending() = status & mask. Not a full PS2 INTC implementation.

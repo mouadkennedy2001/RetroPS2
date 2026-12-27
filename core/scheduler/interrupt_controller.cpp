@@ -4,6 +4,28 @@
 
 namespace retrops2::sched {
 
+const char* intcLineName(uint32_t line) {
+    switch (line) {
+        case 0:  return "GS";
+        case 1:  return "SBUS";
+        case 2:  return "VBLANK_START";
+        case 3:  return "VBLANK_END";
+        case 4:  return "VIF0";
+        case 5:  return "VIF1";
+        case 6:  return "VU0";
+        case 7:  return "VU1";
+        case 8:  return "IPU";
+        case 9:  return "TIMER0";
+        case 10: return "TIMER1";
+        case 11: return "TIMER2";
+        case 12: return "TIMER3";
+        case 13: return "SFIFO";
+        case 14: return "VU0_WATCHDOG";
+        case 15: return "RESERVED15";
+        default: return "Invalid";
+    }
+}
+
 void InterruptController::reset() {
     status_ = 0;
     mask_ = 0;

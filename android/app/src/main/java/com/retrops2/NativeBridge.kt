@@ -74,6 +74,8 @@ object NativeBridge {
     external fun nativeClearTrace()
     external fun nativeSetTraceMax(maxItems: Int)
     external fun nativeRaiseIntcLine(line: Int)
+    external fun nativeAcknowledgeIntcLine(line: Int)
+    external fun nativeSetIntcMask(mask: Int)
     external fun nativeGetIntcStatus(): String
     external fun nativeSetVBlankEnabled(enabled: Boolean)
     external fun nativeSetVBlankFrameCycles(cycles: Long)
